@@ -7,6 +7,18 @@ import { ARABIC_NAME_SPLITTER_FAQS_BY_LANG } from './arabicNameSplitterStrings.t
 import { SHEET_SPLITTER_MERGER_FAQS_BY_LANG } from './sheetSplitterMergerStrings.ts';
 import { SCREEN_RECORDER_FAQS_BY_LANG } from './screenRecorderStrings.ts';
 import { VIDEO_TRIMMER_FAQS_BY_LANG } from './videoTrimmerStrings.ts';
+import {
+  DEVICE_MOCKUP_FAQS_BY_LANG,
+  PIXEL_MOSAIC_FAQS_BY_LANG,
+  RECEIPT_SCANNER_FAQS_BY_LANG,
+  SMART_OCR_FAQS_BY_LANG,
+} from './stage3ToolsStrings.ts';
+import {
+  EXCEL_CHART_FAQS_BY_LANG,
+  FONT_INSPECTOR_FAQS_BY_LANG,
+  PDF_TABLE_SPLITTER_FAQS_BY_LANG,
+  TABLE_BUILDER_FAQS_BY_LANG,
+} from './stage4ToolsStrings.ts';
 
 export interface LanguageMeta {
   code: Language;
@@ -1198,6 +1210,30 @@ export function buildLocalizedToolFaqs(
   }
   if (tool.id === 'video-trimmer-aspect-resizer' && VIDEO_TRIMMER_FAQS_BY_LANG[lang]) {
     return VIDEO_TRIMMER_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'device-mockup-studio' && DEVICE_MOCKUP_FAQS_BY_LANG[lang]) {
+    return DEVICE_MOCKUP_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'smart-image-ocr-docx' && SMART_OCR_FAQS_BY_LANG[lang]) {
+    return SMART_OCR_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'receipt-document-scanner' && RECEIPT_SCANNER_FAQS_BY_LANG[lang]) {
+    return RECEIPT_SCANNER_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'pixel-art-mosaic-studio' && PIXEL_MOSAIC_FAQS_BY_LANG[lang]) {
+    return PIXEL_MOSAIC_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'excel-to-charts-dashboard' && EXCEL_CHART_FAQS_BY_LANG[lang]) {
+    return EXCEL_CHART_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'markdown-ascii-table-builder' && TABLE_BUILDER_FAQS_BY_LANG[lang]) {
+    return TABLE_BUILDER_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'font-inspector-previewer' && FONT_INSPECTOR_FAQS_BY_LANG[lang]) {
+    return FONT_INSPECTOR_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'pdf-table-splitter-xlsx' && PDF_TABLE_SPLITTER_FAQS_BY_LANG[lang]) {
+    return PDF_TABLE_SPLITTER_FAQS_BY_LANG[lang]!;
   }
   const inFmt = tool.supportedInputFormats.join(', ');
   const outFmt = tool.supportedOutputFormats.join(', ');

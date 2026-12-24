@@ -17,10 +17,12 @@ export interface WorkflowTarget {
 
 export const IMAGE_HANDOFF_TARGETS: readonly WorkflowTarget[] = [
   { toolId: 'compress-image', slug: 'compress-image', kind: 'image', labelAr: 'ضغط الصورة', labelEn: 'Compress' },
+  { toolId: 'convert-image', slug: 'image-converter', kind: 'image', labelAr: 'تحويل الصيغة (WebP/PNG/JPG)', labelEn: 'Convert Format' },
   { toolId: 'resize-image', slug: 'resize-image', kind: 'image', labelAr: 'تغيير الحجم', labelEn: 'Resize' },
-  { toolId: 'convert-image', slug: 'image-converter', kind: 'image', labelAr: 'تحويل الصيغة', labelEn: 'Convert Format' },
-  { toolId: 'image-color-picker', slug: 'image-color-picker', kind: 'image', labelAr: 'منتقي الألوان', labelEn: 'Color Picker' },
+  { toolId: 'favicon-generator', slug: 'favicon-generator', kind: 'image', labelAr: 'إنشاء Favicon', labelEn: 'Favicon' },
+  { toolId: 'images-to-pdf', slug: 'images-to-pdf', kind: 'image', labelAr: 'إدراج في PDF', labelEn: 'Add to PDF' },
   { toolId: 'remove-solid-background', slug: 'remove-solid-background', kind: 'image', labelAr: 'إزالة الخلفية', labelEn: 'Remove Background' },
+  { toolId: 'image-color-picker', slug: 'image-color-picker', kind: 'image', labelAr: 'منتقي الألوان', labelEn: 'Color Picker' },
 ] as const;
 
 export const PDF_HANDOFF_TARGETS: readonly WorkflowTarget[] = [
@@ -28,6 +30,7 @@ export const PDF_HANDOFF_TARGETS: readonly WorkflowTarget[] = [
   { toolId: 'merge-pdf', slug: 'merge-pdf', kind: 'pdf', labelAr: 'دمج PDF', labelEn: 'Merge PDF' },
   { toolId: 'pdf-editor', slug: 'pdf-editor', kind: 'pdf', labelAr: 'محرر PDF', labelEn: 'PDF Editor' },
   { toolId: 'word-pdf-converter', slug: 'word-pdf-converter', kind: 'pdf', labelAr: 'تحويل إلى Word', labelEn: 'Convert to Word' },
+  { toolId: 'pdf-to-images', slug: 'pdf-to-images', kind: 'pdf', labelAr: 'تحويل إلى صور', labelEn: 'PDF to Images' },
 ] as const;
 
 export const DATA_HANDOFF_TARGETS: readonly WorkflowTarget[] = [
@@ -37,6 +40,59 @@ export const DATA_HANDOFF_TARGETS: readonly WorkflowTarget[] = [
   { toolId: 'data-format-converter', slug: 'data-format-converter', kind: 'data', labelAr: 'تحويل صيغ البيانات', labelEn: 'Data Converter' },
   { toolId: 'file-metadata-inspector', slug: 'file-metadata-inspector', kind: 'data', labelAr: 'فحص الملف', labelEn: 'Inspect File' },
 ] as const;
+
+// Smart next-step priority chains per source tool slug
+const IMAGE_WORKFLOW_CHAINS: Record<string, string[]> = {
+  'compress-image': ['image-converter', 'resize-image', 'favicon-generator', 'images-to-pdf', 'remove-solid-background', 'image-color-picker'],
+  'image-converter': ['compress-image', 'favicon-generator', 'images-to-pdf', 'resize-image', 'remove-solid-background', 'image-color-picker'],
+  'jpg-to-webp': ['compress-image', 'favicon-generator', 'images-to-pdf', 'resize-image', 'image-color-picker'],
+  'webp-to-jpg': ['compress-image', 'favicon-generator', 'images-to-pdf', 'resize-image', 'image-color-picker'],
+  'resize-image': ['compress-image', 'image-converter', 'favicon-generator', 'images-to-pdf', 'remove-solid-background', 'image-color-picker'],
+  'ai-image-generator': ['compress-image', 'resize-image', 'image-converter', 'favicon-generator', 'remove-solid-background', 'images-to-pdf'],
+  'remove-solid-background': ['compress-image', 'favicon-generator', 'resize-image', 'image-converter', 'images-to-pdf', 'image-color-picker'],
+  'remove-background': ['compress-image', 'favicon-generator', 'resize-image', 'image-converter', 'images-to-pdf', 'image-color-picker'],
+  'favicon-generator': ['compress-image', 'resize-image', 'image-converter', 'images-to-pdf', 'image-color-picker'],
+};
+
+const PDF_WORKFLOW_CHAINS: Record<string, string[]> = {
+  'compress-pdf': ['merge-pdf', 'pdf-editor', 'word-pdf-converter', 'pdf-to-images'],
+  'merge-pdf': ['compress-pdf', 'pdf-editor', 'word-pdf-converter', 'pdf-to-images'],
+  'pdf-editor': ['compress-pdf', 'merge-pdf', 'word-pdf-converter', 'pdf-to-images'],
+  'images-to-pdf': ['compress-pdf', 'merge-pdf', 'pdf-editor', 'word-pdf-converter'],
+  'word-pdf-converter': ['compress-pdf', 'merge-pdf', 'pdf-editor', 'pdf-to-images'],
+};
+
+export function getContextualWorkflowTargets(
+  kind: WorkflowKind,
+  currentSlug: string,
+  maxVisible = kind === 'image' ? 6 : 5
+): WorkflowTarget[] {
+  const baseTargets =
+    kind === 'pdf'
+      ? PDF_HANDOFF_TARGETS
+      : kind === 'data'
+      ? DATA_HANDOFF_TARGETS
+      : IMAGE_HANDOFF_TARGETS;
+
+  const preferredOrder =
+    kind === 'image'
+      ? IMAGE_WORKFLOW_CHAINS[currentSlug]
+      : kind === 'pdf'
+      ? PDF_WORKFLOW_CHAINS[currentSlug]
+      : undefined;
+
+  const ordered = preferredOrder
+    ? [...baseTargets].sort((a, b) => {
+        const ia = preferredOrder.indexOf(a.slug);
+        const ib = preferredOrder.indexOf(b.slug);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      })
+    : [...baseTargets];
+
+  return ordered
+    .filter((item) => item.slug !== currentSlug && item.toolId !== currentSlug)
+    .slice(0, maxVisible);
+}
 
 // In-memory store avoids sessionStorage's 5 MB cap for large images, PDFs, and data files.
 const pendingHandoffs = new Map<string, WorkflowHandoffPayload>();

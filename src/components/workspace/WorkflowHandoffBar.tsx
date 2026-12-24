@@ -3,16 +3,34 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Loader2, Sparkles } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { getToolSeoHref } from '../../config/seo-tools-config.ts';
-import { extractLangPrefix, stripLangPrefix } from '../../i18n/languages.ts';
+import { extractLangPrefix, getLanguageMeta, stripLangPrefix } from '../../i18n/languages.ts';
+import { getLocalizedTool } from '../../i18n/toolCatalogTranslations.ts';
 import { TOOLS } from '../../registry/tools.ts';
+import type { Language } from '../../types/tools.ts';
 import {
-  DATA_HANDOFF_TARGETS,
-  IMAGE_HANDOFF_TARGETS,
-  PDF_HANDOFF_TARGETS,
+  getContextualWorkflowTargets,
   setWorkflowHandoff,
   type WorkflowKind,
   type WorkflowTarget,
 } from '../../lib/workflowHandoff.ts';
+
+const WORKFLOW_HEADING_BY_LANG: Record<Language, string> = {
+  ar: 'أكمل العمل بأداة أخرى',
+  en: 'Continue with another tool',
+  es: 'Continuar con otra herramienta',
+  fr: 'Continuer avec un autre outil',
+  de: 'Mit einem anderen Tool fortfahren',
+  it: 'Continua con un altro strumento',
+  pt: 'Continuar com outra ferramenta',
+  ru: 'Продолжить в другом инструменте',
+  zh: '继续使用其他工具处理',
+  ja: '別のツールで続ける',
+  ko: '다른 도구로 이어서 작업',
+  hi: 'किसी अन्य टूल के साथ जारी रखें',
+  bn: 'অন্য টুল দিয়ে চালিয়ে যান',
+  tr: 'Başka bir araçla devam et',
+  id: 'Lanjutkan dengan alat lain',
+};
 
 interface WorkflowHandoffBarProps {
   kind: WorkflowKind;
@@ -43,30 +61,29 @@ export function WorkflowHandoffBar({
 
   const currentSlug = getCurrentSlug(location.pathname);
   const langPrefix = extractLangPrefix(location.pathname);
+  const isRtl = getLanguageMeta(lang).dir === 'rtl';
 
   const toolById = useMemo(() => new Map(TOOLS.map((tool) => [tool.id, tool])), []);
 
-  const allTargets =
-    kind === 'pdf'
-      ? PDF_HANDOFF_TARGETS
-      : kind === 'data'
-      ? DATA_HANDOFF_TARGETS
-      : IMAGE_HANDOFF_TARGETS;
-
-  const maxVisible = kind === 'pdf' ? 4 : 5;
-
-  const targets = allTargets
-    .filter((item) => {
-      if (item.slug === currentSlug || item.toolId === currentSlug) return false;
+  const targets = useMemo(() => {
+    const contextual = getContextualWorkflowTargets(kind, currentSlug);
+    return contextual.filter((item) => {
       const tool = toolById.get(item.toolId);
-      if (tool && tool.slug === currentSlug) return false;
-      return true;
-    })
-    .slice(0, maxVisible);
+      return !(tool && tool.slug === currentSlug);
+    });
+  }, [kind, currentSlug, toolById]);
 
-  const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
   if (targets.length === 0) return null;
+
+  const getTargetLabel = (target: WorkflowTarget): string => {
+    if (lang === 'ar') return target.labelAr;
+    if (lang === 'en') return target.labelEn;
+    const tool = toolById.get(target.toolId);
+    if (tool) return getLocalizedTool(tool, lang).name;
+    return target.labelEn;
+  };
 
   const handleTransfer = async (target: WorkflowTarget) => {
     if (busySlug) return;
@@ -106,7 +123,7 @@ export function WorkflowHandoffBar({
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-[var(--accent-text)]">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{t('الخطوة التالية المقترحة', 'Continue with this file')}</span>
+          <span>{WORKFLOW_HEADING_BY_LANG[lang] ?? WORKFLOW_HEADING_BY_LANG.en}</span>
         </span>
         <div className="flex flex-wrap items-center gap-1.5">
           {targets.map((target) => {
@@ -122,7 +139,7 @@ export function WorkflowHandoffBar({
                 {isBusy ? (
                   <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                 ) : null}
-                <span>{t(target.labelAr, target.labelEn)}</span>
+                <span>{getTargetLabel(target)}</span>
                 <ArrowIcon className="h-3 w-3 opacity-70" aria-hidden="true" />
               </button>
             );

@@ -197,6 +197,46 @@ const VideoTrimmerResizerWorkbench = lazy(() =>
     default: m.VideoTrimmerResizerWorkbench,
   }))
 );
+const DeviceMockupStudioWorkbench = lazy(() =>
+  import('../components/workspace/DeviceMockupStudioWorkbench.tsx').then((m) => ({
+    default: m.DeviceMockupStudioWorkbench,
+  }))
+);
+const SmartImageOcrWorkbench = lazy(() =>
+  import('../components/workspace/SmartImageOcrWorkbench.tsx').then((m) => ({
+    default: m.SmartImageOcrWorkbench,
+  }))
+);
+const ReceiptScannerWorkbench = lazy(() =>
+  import('../components/workspace/ReceiptScannerWorkbench.tsx').then((m) => ({
+    default: m.ReceiptScannerWorkbench,
+  }))
+);
+const PixelArtMosaicWorkbench = lazy(() =>
+  import('../components/workspace/PixelArtMosaicWorkbench.tsx').then((m) => ({
+    default: m.PixelArtMosaicWorkbench,
+  }))
+);
+const ExcelToChartsWorkbench = lazy(() =>
+  import('../components/workspace/ExcelToChartsWorkbench.tsx').then((m) => ({
+    default: m.ExcelToChartsWorkbench,
+  }))
+);
+const TableBuilderWorkbench = lazy(() =>
+  import('../components/workspace/TableBuilderWorkbench.tsx').then((m) => ({
+    default: m.TableBuilderWorkbench,
+  }))
+);
+const FontInspectorWorkbench = lazy(() =>
+  import('../components/workspace/FontInspectorWorkbench.tsx').then((m) => ({
+    default: m.FontInspectorWorkbench,
+  }))
+);
+const PdfTableSplitterWorkbench = lazy(() =>
+  import('../components/workspace/PdfTableSplitterWorkbench.tsx').then((m) => ({
+    default: m.PdfTableSplitterWorkbench,
+  }))
+);
 const ColorContrastWorkbench = lazy(() =>
   import('../components/workspace/ColorContrastWorkbench.tsx').then((m) => ({ default: m.ColorContrastWorkbench }))
 );
@@ -370,10 +410,17 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
             : t(tool.seo.descriptionAr, tool.seo.descriptionEn)
           : `${locTool.shortDesc} — ${locTool.engineLabel}. ${ui.inputFormats}: ${tool.supportedInputFormats.join(', ')}.`;
 
+      const pageKeywords =
+        effectiveLang === 'ar' || effectiveLang === 'en'
+          ? seoLocale
+            ? seoLocale.keywords
+            : undefined
+          : [locTool.name, locTool.category, ui.brandTitle];
+
       applyPageSeo({
         title: pageTitle,
         description: pageDescription,
-        keywords: seoLocale ? seoLocale.keywords : undefined,
+        keywords: pageKeywords,
         canonicalPath,
         lang: effectiveLang,
         robots: 'index, follow',
@@ -893,6 +940,38 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
       return <VideoTrimmerResizerWorkbench />;
     }
 
+    if (tool.workbenchMode === 'device-mockup-studio') {
+      return <DeviceMockupStudioWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'smart-image-ocr-docx') {
+      return <SmartImageOcrWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'receipt-document-scanner') {
+      return <ReceiptScannerWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'pixel-art-mosaic-studio') {
+      return <PixelArtMosaicWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'excel-to-charts-dashboard') {
+      return <ExcelToChartsWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'markdown-ascii-table-builder') {
+      return <TableBuilderWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'font-inspector-previewer') {
+      return <FontInspectorWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'pdf-table-splitter-xlsx') {
+      return <PdfTableSplitterWorkbench />;
+    }
+
     if (tool.workbenchMode === 'color-contrast-checker') {
       return <ColorContrastWorkbench />;
     }
@@ -1230,7 +1309,15 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
               tool.id === 'remove-background' ||
               tool.id === 'video-to-audio' ||
               tool.id === 'screen-audio-webcam-recorder' ||
-              tool.id === 'video-trimmer-aspect-resizer'
+              tool.id === 'video-trimmer-aspect-resizer' ||
+              tool.id === 'device-mockup-studio' ||
+              tool.id === 'smart-image-ocr-docx' ||
+              tool.id === 'receipt-document-scanner' ||
+              tool.id === 'pixel-art-mosaic-studio' ||
+              tool.id === 'excel-to-charts-dashboard' ||
+              tool.id === 'markdown-ascii-table-builder' ||
+              tool.id === 'font-inspector-previewer' ||
+              tool.id === 'pdf-table-splitter-xlsx'
             }
           >
             {renderWorkspace()}

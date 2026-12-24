@@ -102,6 +102,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [recentToolIds]);
 
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === FAVORITES_KEY) {
+        setFavoriteToolIds(readStringArrayStorage(FAVORITES_KEY));
+      } else if (event.key === RECENT_KEY) {
+        setRecentToolIds(readStringArrayStorage(RECENT_KEY).slice(0, MAX_RECENT_TOOLS));
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   const setLang = (next: Language) => setLangState(next);
   const toggleLang = () => setLangState((prev) => (prev === 'ar' ? 'en' : 'ar'));
 

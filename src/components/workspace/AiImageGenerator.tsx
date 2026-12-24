@@ -11,14 +11,16 @@ import {
   type MadyProjectManifest,
 } from '../../lib/madyProject.ts';
 import { consumePendingMadyProject } from '../../lib/projectBrowserBridge.ts';
+import { setWorkflowHandoff } from '../../lib/workflowHandoff.ts';
 import { ExportResultModal } from './ExportResultModal.tsx';
 import { ProjectSaveOpenBar } from './ProjectSaveOpenBar.tsx';
+import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
 
 type ImageResolution = '1K' | '2K' | '4K';
 type AspectOption = '1:1' | '16:9' | '9:16' | '4:3' | '3:4';
 
 export function AiImageGenerator() {
-  const { t } = useApp();
+  const { t, setPendingDroppedFile } = useApp();
   const navigate = useNavigate();
 
   const [prompt, setPrompt] = useState('');
@@ -76,10 +78,26 @@ export function AiImageGenerator() {
     }
   };
 
-  const sendToEditor = () => {
+  const buildGeneratedFile = useCallback(async (): Promise<File> => {
+    if (!generatedUrl) throw new Error('No generated image');
+    const resp = await fetch(generatedUrl);
+    const blob = await resp.blob();
+    const mime = blob.type || 'image/png';
+    const ext = mime.includes('jpeg') ? 'jpg' : mime.includes('webp') ? 'webp' : 'png';
+    return new File([blob], `image-solutions-ai-${imageSize.toLowerCase()}.${ext}`, { type: mime });
+  }, [generatedUrl, imageSize]);
+
+  const sendToEditor = async () => {
     if (!generatedUrl) return;
-    window.sessionStorage.setItem('image_solutions_handoff_image', generatedUrl);
-    navigate('/resize-image');
+    try {
+      const file = await buildGeneratedFile();
+      setWorkflowHandoff('resize-image', 'image', [file], `ai-${imageSize.toLowerCase()}`);
+      setPendingDroppedFile(file);
+      navigate('/resize-image');
+    } catch {
+      window.sessionStorage.setItem('image_solutions_handoff_image', generatedUrl);
+      navigate('/resize-image');
+    }
   };
 
   const buildAiProject = useCallback(
@@ -358,23 +376,30 @@ export function AiImageGenerator() {
           </div>
 
           {generatedUrl && (
-            <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--border-subtle)] pt-4">
-              <button
-                type="button"
-                onClick={sendToEditor}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
-              >
-                <ArrowUpRight className="h-4 w-4" />
-                {t('تحرير في مساحة عمل الصور', 'Edit in Image Workbench')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setExportModalOpen(true)}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg brand-gradient px-5 py-2 text-sm font-bold text-white hover:opacity-90"
-              >
-                <Download className="h-4 w-4" />
-                {t(`تنزيل النتيجة (${imageSize})`, `Export Result (${imageSize})`)}
-              </button>
+            <div className="mt-4 space-y-3 border-t border-[var(--border-subtle)] pt-4">
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => void sendToEditor()}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                  {t('تحرير في مساحة عمل الصور', 'Edit in Image Workbench')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setExportModalOpen(true)}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg brand-gradient px-5 py-2 text-sm font-bold text-white hover:opacity-90 cursor-pointer"
+                >
+                  <Download className="h-4 w-4" />
+                  {t(`تنزيل النتيجة (${imageSize})`, `Export Result (${imageSize})`)}
+                </button>
+              </div>
+              <WorkflowHandoffBar
+                kind="image"
+                sourceLabel={`image-solutions-ai-${imageSize.toLowerCase()}`}
+                getFiles={async () => [await buildGeneratedFile()]}
+              />
             </div>
           )}
         </div>

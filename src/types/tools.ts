@@ -166,7 +166,15 @@ export interface ToolDefinition {
     | 'barcode-generator-scanner'
     | 'ai-background-remover'
     | 'screen-audio-webcam-recorder'
-    | 'video-trimmer-aspect-resizer';
+    | 'video-trimmer-aspect-resizer'
+    | 'device-mockup-studio'
+    | 'smart-image-ocr-docx'
+    | 'receipt-document-scanner'
+    | 'pixel-art-mosaic-studio'
+    | 'excel-to-charts-dashboard'
+    | 'markdown-ascii-table-builder'
+    | 'font-inspector-previewer'
+    | 'pdf-table-splitter-xlsx';
   stepsAr: string[];
   stepsEn: string[];
   featuresAr: string[];

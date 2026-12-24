@@ -9,6 +9,7 @@ import {
 } from '../i18n/legalContent.ts';
 import { localizePath } from '../i18n/languages.ts';
 import { applyPageSeo } from '../lib/seo.ts';
+import { SisterPlatformsGrid } from '../components/layout/SisterPlatformsGrid.tsx';
 import type { Language } from '../types/tools.ts';
 
 interface AboutContactPageProps {
@@ -115,6 +116,15 @@ export function AboutContactPage({ forcedLang }: AboutContactPageProps = {}) {
             {content.visionBody}
           </p>
           <p className="mt-3 text-xs font-semibold text-[var(--accent-text)]">{labels.sisterNoteLabel}</p>
+        </div>
+
+        <div className="mt-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-5 md:p-6">
+          <SisterPlatformsGrid
+            lang={effectiveLang}
+            heading={ui.sisterPlatformsHeading}
+            headingId="about-sister-platforms-heading"
+            cardSurfaceClass="bg-[var(--bg-surface)]"
+          />
         </div>
       </section>
 

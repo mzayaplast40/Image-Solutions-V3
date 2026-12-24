@@ -33,6 +33,14 @@ const SECTION_ICONS = {
 const INITIAL_VISIBLE_COUNT = 32;
 
 const FEATURED_TOOL_ORDER = [
+  'excel-to-charts-dashboard',
+  'markdown-ascii-table-builder',
+  'font-inspector-previewer',
+  'pdf-table-splitter-xlsx',
+  'device-mockup-studio',
+  'smart-image-ocr-docx',
+  'receipt-document-scanner',
+  'pixel-art-mosaic-studio',
   'video-trimmer-aspect-resizer',
   'screen-audio-webcam-recorder',
   'remove-background',
@@ -277,11 +285,17 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
                 <div className="mt-3 flex flex-wrap gap-2">
                   {favoriteTools.map((tool) => {
                     const localizedTool = getLocalizedTool(tool, lang);
+                    const SecIcon = SECTION_ICONS[tool.section];
                     return (
                     <div
                       key={tool.id}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] ps-2.5 pe-1 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--btn-primary)]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] ps-2 pe-1 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--btn-primary)]"
                     >
+                      {tool.section === 'color-design' ? (
+                        <ColorDesignSectionIcon className="h-3.5 w-3.5 shrink-0" />
+                      ) : (
+                        <SecIcon className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+                      )}
                       <Link
                         to={getToolSeoHref(tool, forcedLang)}
                         className="hover:text-[var(--accent-text)]"
@@ -319,15 +333,23 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
                   </button>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {recentTools.map((tool) => (
-                    <Link
-                      key={tool.id}
-                      to={getToolSeoHref(tool, forcedLang)}
-                      className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--btn-primary)] hover:text-[var(--accent-text)]"
-                    >
-                      {getLocalizedTool(tool, lang).name}
-                    </Link>
-                  ))}
+                  {recentTools.map((tool) => {
+                    const SecIcon = SECTION_ICONS[tool.section];
+                    return (
+                      <Link
+                        key={tool.id}
+                        to={getToolSeoHref(tool, forcedLang)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--btn-primary)] hover:text-[var(--accent-text)]"
+                      >
+                        {tool.section === 'color-design' ? (
+                          <ColorDesignSectionIcon className="h-3.5 w-3.5 shrink-0" />
+                        ) : (
+                          <SecIcon className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+                        )}
+                        <span>{getLocalizedTool(tool, lang).name}</span>
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             )}

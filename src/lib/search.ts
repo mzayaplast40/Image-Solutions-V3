@@ -1,4 +1,6 @@
 import { TOOLS } from '../registry/tools.ts';
+import { getLocalizedTool } from '../i18n/toolCatalogTranslations.ts';
+import { SUPPORTED_LANG_CODES } from '../i18n/languages.ts';
 import type { SectionId, ToolDefinition } from '../types/tools.ts';
 
 export interface SearchResultItem {
@@ -54,11 +56,15 @@ const SYNONYM_GROUPS: string[][] = [
 ];
 
 /**
- * Normalizes Arabic and English text purely for search matching without altering displayed strings.
+ * Normalizes Arabic, Latin accented, and multilingual text purely for search matching without altering displayed strings.
  */
 export function normalizeSearchText(input: string): string {
   return input
     .toLowerCase()
+    // Strip Latin combining diacritical marks (accents) without affecting Arabic/CJK/Hangul scripts
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC')
     // Remove Arabic diacritics (Tashkeel) and Tatweel
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
     // Normalize Alef variants -> ا
@@ -74,6 +80,33 @@ export function normalizeSearchText(input: string): string {
     .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+const MULTILINGUAL_INDEX_CACHE = new Map<string, { names: string; descs: string; categories: string }>();
+
+function getMultilingualToolIndex(tool: ToolDefinition): { names: string; descs: string; categories: string } {
+  const cached = MULTILINGUAL_INDEX_CACHE.get(tool.id);
+  if (cached) return cached;
+
+  const nameSet = new Set<string>();
+  const descSet = new Set<string>();
+  const catSet = new Set<string>();
+
+  for (const code of SUPPORTED_LANG_CODES) {
+    if (code === 'ar' || code === 'en') continue;
+    const loc = getLocalizedTool(tool, code);
+    if (loc.name && loc.name !== tool.nameEn) nameSet.add(normalizeSearchText(loc.name));
+    if (loc.shortDesc && loc.shortDesc !== tool.shortDescEn) descSet.add(normalizeSearchText(loc.shortDesc));
+    if (loc.category && loc.category !== tool.categoryEn) catSet.add(normalizeSearchText(loc.category));
+  }
+
+  const entry = {
+    names: Array.from(nameSet).join(' '),
+    descs: Array.from(descSet).join(' '),
+    categories: Array.from(catSet).join(' '),
+  };
+  MULTILINGUAL_INDEX_CACHE.set(tool.id, entry);
+  return entry;
 }
 
 function tokenize(input: string): string[] {
@@ -161,28 +194,30 @@ export function searchTools(query: string, options: SearchOptions = {}): SearchR
   const scored: SearchResultItem[] = [];
 
   for (const tool of filteredPool) {
+    const i18nIndex = getMultilingualToolIndex(tool);
     const nameArNorm = normalizeSearchText(tool.nameAr);
     const nameEnNorm = normalizeSearchText(tool.nameEn);
+    const nameAllNorm = `${nameArNorm} ${nameEnNorm} ${i18nIndex.names}`.trim();
     const altNamesNorm = [...tool.altNamesAr, ...tool.altNamesEn].map(normalizeSearchText);
-    const shortDescNorm = normalizeSearchText(`${tool.shortDescAr} ${tool.shortDescEn}`);
+    const shortDescNorm = normalizeSearchText(`${tool.shortDescAr} ${tool.shortDescEn} ${i18nIndex.descs}`);
     const longDescNorm = normalizeSearchText(`${tool.longDescAr} ${tool.longDescEn}`);
-    const categoryNorm = normalizeSearchText(`${tool.categoryAr} ${tool.categoryEn}`);
+    const categoryNorm = normalizeSearchText(`${tool.categoryAr} ${tool.categoryEn} ${i18nIndex.categories}`);
     const keywordsNorm = [...tool.keywords, ...tool.synonyms, ...tool.searchPhrases].map(normalizeSearchText);
     const featuresNorm = normalizeSearchText([...tool.featuresAr, ...tool.featuresEn].join(' '));
     const relatedNorm = normalizeSearchText(tool.relatedToolIds.join(' '));
 
-    const titleWords = [...nameArNorm.split(' '), ...nameEnNorm.split(' ')].filter(Boolean);
+    const titleWords = nameAllNorm.split(' ').filter(Boolean);
     const keywordWords = keywordsNorm.flatMap((k) => k.split(' ')).filter(Boolean);
     const descWords = `${shortDescNorm} ${longDescNorm} ${featuresNorm}`.split(' ').filter(Boolean);
 
     let score = 0;
     const matchedFields = new Set<string>();
 
-    // Full phrase bonus
+    // Full phrase bonus (AR, EN, and all 13 additional platform languages)
     if (nameArNorm === normalizedQuery || nameEnNorm === normalizedQuery) {
       score += 120;
       matchedFields.add('title');
-    } else if (nameArNorm.includes(normalizedQuery) || nameEnNorm.includes(normalizedQuery)) {
+    } else if (nameAllNorm.includes(normalizedQuery)) {
       score += 75;
       matchedFields.add('title');
     }
@@ -206,7 +241,7 @@ export function searchTools(query: string, options: SearchOptions = {}): SearchR
         const isPrimary = variant === token;
         const multiplier = isPrimary ? 1 : 0.65;
 
-        const titleHit = matchesWithTolerance(variant, titleWords, `${nameArNorm} ${nameEnNorm}`);
+        const titleHit = matchesWithTolerance(variant, titleWords, nameAllNorm);
         if (titleHit === 'exact') bestTokenScore = Math.max(bestTokenScore, 42 * multiplier);
         else if (titleHit === 'substring') bestTokenScore = Math.max(bestTokenScore, 30 * multiplier);
         else if (titleHit === 'fuzzy') bestTokenScore = Math.max(bestTokenScore, 20 * multiplier);

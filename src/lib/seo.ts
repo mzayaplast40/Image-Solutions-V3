@@ -209,6 +209,13 @@ export function buildToolStructuredData(
           ? 'DesignApplication'
           : 'UtilitiesApplication',
       operatingSystem: 'Web, All',
+      image: buildAbsoluteUrl(baseUrl, DEFAULT_OG_IMAGE),
+      dateModified: tool.lastVerified || '2026-12-24',
+      publisher: {
+        '@type': 'Organization',
+        name: UI_STRINGS[lang].brandTitle,
+        url: `${baseUrl}/`,
+      },
       browserRequirements:
         tool.engineLocation === 'browser'
           ? 'Requires HTML5 Canvas in a modern browser'
@@ -294,7 +301,12 @@ function escapeXml(str: string): string {
 
 export function buildSitemapXml(origin: string): string {
   const baseUrl = normalizeOrigin(origin);
-  const defaultLastmod = '2026-12-24';
+  const latestToolDate = TOOLS.reduce((max, t) => {
+    const d = t.lastVerified;
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d > max ? d : max;
+  }, '2026-12-24');
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  const defaultLastmod = todayUtc > latestToolDate ? todayUtc : latestToolDate;
   const seen = new Set<string>();
   const urls: Array<{
     loc: string;

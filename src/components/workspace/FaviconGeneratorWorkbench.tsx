@@ -23,6 +23,8 @@ import { formatBytes, loadImageFromFile, loadImageFromSrc } from '../../lib/imag
 import { useHistory } from '../../hooks/useHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
 import { UploadSourceMenu } from '../upload/UploadSourceMenu.tsx';
+import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
+import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
 
 interface FaviconOptionsState {
   bgMode: 'transparent' | 'solid';
@@ -131,7 +133,7 @@ async function renderIconToPngBytes(
 }
 
 export function FaviconGeneratorWorkbench() {
-  const { t } = useApp();
+  const { t, consumePendingDroppedFile } = useApp();
   const imageRef = useRef<HTMLImageElement | null>(null);
   const currentObjectUrlRef = useRef<string | null>(null);
   const previewUrlsRef = useRef<string[]>([]);
@@ -252,6 +254,15 @@ export function FaviconGeneratorWorkbench() {
     },
     [rebuildAllIcons, t]
   );
+
+  useEffect(() => {
+    const workflow = consumeWorkflowHandoff('image', 'favicon-generator');
+    if (workflow?.files[0]) {
+      consumePendingDroppedFile();
+      void handleFilesSelected(workflow.files);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const loadSampleLogo = useCallback(async () => {
     setErrorMsg(null);
@@ -572,6 +583,21 @@ export function FaviconGeneratorWorkbench() {
                     )}
                   </span>
                 </button>
+
+                {renderedIcons.length > 0 && (
+                  <WorkflowHandoffBar
+                    kind="image"
+                    sourceLabel={sourceName || 'favicon'}
+                    getFiles={() => {
+                      const biggest =
+                        renderedIcons.find((item) => item.size === 512) ??
+                        renderedIcons[renderedIcons.length - 1];
+                      if (!biggest) return [];
+                      const copy = new Uint8Array(biggest.pngBytes);
+                      return [new File([copy.buffer], biggest.fileName || 'icon-512.png', { type: 'image/png' })];
+                    }}
+                  />
+                )}
               </div>
             </div>
           </div>

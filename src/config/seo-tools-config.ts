@@ -2,6 +2,8 @@ import type { Language, ToolDefinition } from '../types/tools.ts';
 import { SEO_PDF_TOOLS_CONFIG } from './seo-pdf-tools-config.ts';
 import { SEO_FILE_TOOLS_CONFIG } from './seo-file-tools-config.ts';
 import { SEO_TEXT_TOOLS_CONFIG } from './seo-text-tools-config.ts';
+import { SEO_STAGE3_CONFIG } from './seo-stage3-config.ts';
+import { SEO_STAGE4_CONFIG } from './seo-stage4-config.ts';
 
 export type SeoToolCategory = 'images' | 'pdf' | 'files' | 'text' | 'excel' | 'color-design';
 
@@ -4972,6 +4974,8 @@ export const SEO_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
   ...SEO_PDF_TOOLS_CONFIG,
   ...SEO_FILE_TOOLS_CONFIG,
   ...SEO_TEXT_TOOLS_CONFIG,
+  ...SEO_STAGE3_CONFIG,
+  ...SEO_STAGE4_CONFIG,
 };
 
 export const SEO_TOOLS_LIST: SeoToolConfigEntry[] = Object.values(SEO_TOOLS_CONFIG);
