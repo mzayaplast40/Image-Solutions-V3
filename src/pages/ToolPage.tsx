@@ -237,6 +237,33 @@ const PdfTableSplitterWorkbench = lazy(() =>
     default: m.PdfTableSplitterWorkbench,
   }))
 );
+const EdgeDetectionWorkbench = lazy(() =>
+  import('../components/workspace/EdgeDetectionWorkbench.tsx').then((m) => ({
+    default: m.EdgeDetectionWorkbench,
+  }))
+);
+const ConvolutionKernelWorkbench = lazy(() =>
+  import('../components/workspace/ConvolutionKernelWorkbench.tsx').then((m) => ({
+    default: m.ConvolutionKernelWorkbench,
+  }))
+);
+const VideoMergerWorkbench = lazy(() =>
+  import('../components/workspace/VideoMergerWorkbench.tsx').then((m) => ({
+    default: m.VideoMergerWorkbench,
+  }))
+);
+
+const DrosteEffectWorkbench = lazy(() =>
+  import('../components/workspace/DrosteEffectWorkbench.tsx').then((m) => ({
+    default: m.DrosteEffectWorkbench,
+  }))
+);
+
+const InfiniteZoomWorkbench = lazy(() =>
+  import('../components/workspace/InfiniteZoomWorkbench.tsx').then((m) => ({
+    default: m.InfiniteZoomWorkbench,
+  }))
+);
 const ColorContrastWorkbench = lazy(() =>
   import('../components/workspace/ColorContrastWorkbench.tsx').then((m) => ({ default: m.ColorContrastWorkbench }))
 );
@@ -972,6 +999,26 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
       return <PdfTableSplitterWorkbench />;
     }
 
+    if (tool.workbenchMode === 'edge-detection-line-art') {
+      return <EdgeDetectionWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'convolution-kernel-lab') {
+      return <ConvolutionKernelWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'video-merger-joiner') {
+      return <VideoMergerWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'droste-effect-generator') {
+      return <DrosteEffectWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'infinite-zoom-animation') {
+      return <InfiniteZoomWorkbench />;
+    }
+
     if (tool.workbenchMode === 'color-contrast-checker') {
       return <ColorContrastWorkbench />;
     }
@@ -1317,7 +1364,12 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
               tool.id === 'excel-to-charts-dashboard' ||
               tool.id === 'markdown-ascii-table-builder' ||
               tool.id === 'font-inspector-previewer' ||
-              tool.id === 'pdf-table-splitter-xlsx'
+              tool.id === 'pdf-table-splitter-xlsx' ||
+              tool.id === 'edge-detection-line-art' ||
+              tool.id === 'convolution-kernel-lab' ||
+              tool.id === 'video-merger-joiner' ||
+              tool.id === 'droste-effect-generator' ||
+              tool.id === 'infinite-zoom-animation'
             }
           >
             {renderWorkspace()}

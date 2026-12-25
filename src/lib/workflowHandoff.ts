@@ -1,4 +1,4 @@
-export type WorkflowKind = 'image' | 'pdf' | 'data';
+export type WorkflowKind = 'image' | 'pdf' | 'data' | 'video';
 
 export interface WorkflowHandoffPayload {
   kind: WorkflowKind;
@@ -22,6 +22,9 @@ export const IMAGE_HANDOFF_TARGETS: readonly WorkflowTarget[] = [
   { toolId: 'favicon-generator', slug: 'favicon-generator', kind: 'image', labelAr: 'إنشاء Favicon', labelEn: 'Favicon' },
   { toolId: 'images-to-pdf', slug: 'images-to-pdf', kind: 'image', labelAr: 'إدراج في PDF', labelEn: 'Add to PDF' },
   { toolId: 'remove-solid-background', slug: 'remove-solid-background', kind: 'image', labelAr: 'إزالة الخلفية', labelEn: 'Remove Background' },
+  { toolId: 'device-mockup-studio', slug: 'device-mockup-studio', kind: 'image', labelAr: 'صانع الموك اب 3D', labelEn: '3D Mockup' },
+  { toolId: 'droste-effect-generator', slug: 'droste-effect-generator', kind: 'image', labelAr: 'مولد تأثير دروستي PiP', labelEn: 'Droste Effect PiP' },
+  { toolId: 'infinite-zoom-animation', slug: 'infinite-zoom-animation', kind: 'image', labelAr: 'التكبير اللانهائي المتحرك', labelEn: 'Infinite Zoom Loop' },
   { toolId: 'image-color-picker', slug: 'image-color-picker', kind: 'image', labelAr: 'منتقي الألوان', labelEn: 'Color Picker' },
 ] as const;
 
@@ -41,6 +44,30 @@ export const DATA_HANDOFF_TARGETS: readonly WorkflowTarget[] = [
   { toolId: 'file-metadata-inspector', slug: 'file-metadata-inspector', kind: 'data', labelAr: 'فحص الملف', labelEn: 'Inspect File' },
 ] as const;
 
+export const VIDEO_HANDOFF_TARGETS: readonly WorkflowTarget[] = [
+  {
+    toolId: 'video-trimmer-aspect-resizer',
+    slug: 'video-trimmer-aspect-resizer',
+    kind: 'video',
+    labelAr: 'مُقطّع ومُغيّر أبعاد الفيديو',
+    labelEn: 'Video Trimmer & Resizer',
+  },
+  {
+    toolId: 'video-to-audio',
+    slug: 'video-to-audio',
+    kind: 'video',
+    labelAr: 'ضغط الفيديو واستخراج الصوت',
+    labelEn: 'Video Compressor & Audio',
+  },
+  {
+    toolId: 'video-merger-joiner',
+    slug: 'video-merger-joiner',
+    kind: 'video',
+    labelAr: 'دامج مقاطع الفيديو السريع',
+    labelEn: 'Video Merger & Joiner',
+  },
+] as const;
+
 // Smart next-step priority chains per source tool slug
 const IMAGE_WORKFLOW_CHAINS: Record<string, string[]> = {
   'compress-image': ['image-converter', 'resize-image', 'favicon-generator', 'images-to-pdf', 'remove-solid-background', 'image-color-picker'],
@@ -52,6 +79,10 @@ const IMAGE_WORKFLOW_CHAINS: Record<string, string[]> = {
   'remove-solid-background': ['compress-image', 'favicon-generator', 'resize-image', 'image-converter', 'images-to-pdf', 'image-color-picker'],
   'remove-background': ['compress-image', 'favicon-generator', 'resize-image', 'image-converter', 'images-to-pdf', 'image-color-picker'],
   'favicon-generator': ['compress-image', 'resize-image', 'image-converter', 'images-to-pdf', 'image-color-picker'],
+  'edge-detection-line-art': ['remove-solid-background', 'images-to-pdf', 'device-mockup-studio', 'compress-image', 'image-converter', 'resize-image'],
+  'convolution-kernel-lab': ['compress-image', 'image-converter', 'resize-image', 'device-mockup-studio', 'images-to-pdf', 'remove-solid-background'],
+  'droste-effect-generator': ['remove-solid-background', 'device-mockup-studio', 'compress-image', 'image-converter', 'resize-image', 'images-to-pdf'],
+  'infinite-zoom-animation': ['remove-solid-background', 'device-mockup-studio', 'compress-image', 'image-converter', 'resize-image', 'images-to-pdf'],
 };
 
 const PDF_WORKFLOW_CHAINS: Record<string, string[]> = {
@@ -72,6 +103,8 @@ export function getContextualWorkflowTargets(
       ? PDF_HANDOFF_TARGETS
       : kind === 'data'
       ? DATA_HANDOFF_TARGETS
+      : kind === 'video'
+      ? VIDEO_HANDOFF_TARGETS
       : IMAGE_HANDOFF_TARGETS;
 
   const preferredOrder =

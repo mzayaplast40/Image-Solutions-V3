@@ -174,7 +174,12 @@ export interface ToolDefinition {
     | 'excel-to-charts-dashboard'
     | 'markdown-ascii-table-builder'
     | 'font-inspector-previewer'
-    | 'pdf-table-splitter-xlsx';
+    | 'pdf-table-splitter-xlsx'
+    | 'edge-detection-line-art'
+    | 'convolution-kernel-lab'
+    | 'video-merger-joiner'
+    | 'droste-effect-generator'
+    | 'infinite-zoom-animation';
   stepsAr: string[];
   stepsEn: string[];
   featuresAr: string[];

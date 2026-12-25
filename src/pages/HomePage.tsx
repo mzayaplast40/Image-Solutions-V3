@@ -33,6 +33,11 @@ const SECTION_ICONS = {
 const INITIAL_VISIBLE_COUNT = 32;
 
 const FEATURED_TOOL_ORDER = [
+  'infinite-zoom-animation',
+  'droste-effect-generator',
+  'video-merger-joiner',
+  'convolution-kernel-lab',
+  'edge-detection-line-art',
   'excel-to-charts-dashboard',
   'markdown-ascii-table-builder',
   'font-inspector-previewer',

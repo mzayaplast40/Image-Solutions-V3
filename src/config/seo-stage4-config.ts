@@ -332,4 +332,408 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
       ],
     },
   },
+
+  'edge-detection-line-art': {
+    slug: 'edge-detection-line-art',
+    category: 'images',
+    toolId: 'edge-detection-line-art',
+    relatedSlugs: ['image-to-sketch-pixel', 'remove-solid-background', 'device-mockup-studio'],
+    ar: {
+      name: 'اكتشاف الحواف وتحويل الصور إلى رسم خطي',
+      title: 'اكتشاف الحواف وتحويل الصور إلى رسم خطي (Canny وXDoG وLoG وSVG) | حلول الصور',
+      description:
+        'حوّل أي صورة إلى رسم خطي احترافي أو ملف SVG متجهي جاهز للقص بالليزر والتطريز وصفحات التلوين باستخدام Canny وXDoG وLoG وSobel/Scharr/Prewitt/Roberts محلياً 100%.',
+      keywords: [
+        'اكتشاف الحواف في الصور',
+        'تحويل الصورة الى رسم خطي svg',
+        'canny edge detector اون لاين',
+        'xdog line art للصفحات التلوين',
+        'تحويل صورة الى svg للقص بالليزر',
+      ],
+      h1: 'اكتشاف الحواف وتحويل الصور إلى رسم خطي ومتجهات SVG',
+      intro:
+        'استوديو متكامل لكشف الحواف وتحويل الصور إلى خطوط رفيعة أو رسم يدوي بالحبر والرصاص عبر 4 خوارزميات علمية (Canny، XDoG، LoG، Gradient Magnitude) مع تنعيم Blur Sigma وتنظيف النقاط وتصدير PNG وSVG متجهي للقص بالليزر والتطريز.',
+      steps: [
+        'ارفع صورة PNG أو JPG أو WebP أو جرّب النموذج المعماري المدمج مباشرة.',
+        'اختر الخوارزمية المناسبة (Canny أو XDoG أو LoG أو Gradient) واضبط Blur Sigma والسُمك ونمط الألوان.',
+        'قارن قبل وبعد عبر شريط المقارنة، ثم نزّل PNG عالي الدقة أو صدّر SVG متجهي للقص بالليزر.',
+      ],
+      faqs: [
+        {
+          question: 'ما هي خوارزميات كشف الحواف المدعومة في الأداة؟',
+          answer:
+            'تدعم الأداة 4 طرق علمية مستقلة: Canny Edge Detector بخطوط رفيعة ومتصلة، XDoG للرسم الخطي والتظليل الكوميدي، Laplacian of Gaussian (LoG) للخطوط المغلقة، وGradient Magnitude بمؤثرات Sobel وScharr وPrewitt وRoberts.',
+        },
+        {
+          question: 'هل ملف SVG المُصدّر مناسب للقص بالليزر والتطريز؟',
+          answer:
+            'نعم، يقوم المحرك بتتبع المسارات المتصلة وتحويلها إلى منحنيات path متجهية مبسّطة قابلة للتكبير بلا حدود، مع خيار خلفية شفافة للطباعة والنقش بالليزر.',
+        },
+        {
+          question: 'هل تُرفع صوري إلى خادم خارجي أثناء التحويل؟',
+          answer:
+            'لا إطلاقاً، تُنفّذ جميع الخوارزميات الرياضية وتتبّع المسارات المتجهية SVG محلياً 100% داخل ذاكرة متصفحك.',
+        },
+      ],
+    },
+    en: {
+      name: 'Edge Detection & Line Art Studio',
+      title: 'Edge Detection & Line Art Studio Online — Canny, XDoG, LoG & Laser SVG | Image Solutions',
+      description:
+        'Convert photos into crisp line art or laser-ready Vector SVG using Canny, XDoG, LoG & Gradient Magnitude (Sobel, Scharr, Prewitt, Roberts) — 100% local in your browser.',
+      keywords: [
+        'edge detection online free',
+        'canny edge detector svg',
+        'xdog line art generator',
+        'photo to svg laser cutting',
+        'sobel scharr log edge finder',
+      ],
+      h1: 'Edge Detection & Line Art Studio — Canny, XDoG, LoG & Vector SVG',
+      intro:
+        'Transform photographs into clean technical outlines, coloring book ink drawings, or laser-cutting SVG paths with Canny, XDoG, Laplacian of Gaussian (LoG), and Gradient Magnitude operators — processed 100% locally.',
+      steps: [
+        'Upload a PNG, JPG, or WebP image—or explore instantly with the built-in architectural sample.',
+        'Pick Canny, XDoG, LoG, or Gradient Magnitude and fine-tune Blur Sigma, speck removal, thickness, and color style.',
+        'Inspect Before/After live, then export HD PNG or traced Vector SVG ready for laser cutting and embroidery.',
+      ],
+      faqs: [
+        {
+          question: 'Which edge detection algorithms are included?',
+          answer:
+            'Four independent methods: Canny (with smart auto hysteresis thresholds), XDoG (ink/pencil line art + comic shading), Laplacian of Gaussian (closed zero-crossing contours), and Gradient Magnitude (Sobel, Scharr, Prewitt, Roberts).',
+        },
+        {
+          question: 'Is the exported SVG ready for laser cutting and plotters?',
+          answer:
+            'Yes—connected edges are traced into simplified scalable SVG <path> polylines, and choosing Transparent mode strips the background for engraving and print workflows.',
+        },
+        {
+          question: 'Do my photos leave my device?',
+          answer:
+            'Never. Every blur kernel, gradient operator, hysteresis pass, and SVG path trace runs 100% locally in your browser.',
+        },
+      ],
+    },
+  },
+
+  'convolution-kernel-lab': {
+    slug: 'convolution-kernel-lab',
+    category: 'images',
+    toolId: 'convolution-kernel-lab',
+    relatedSlugs: ['edge-detection-line-art', 'compress-image', 'image-converter'],
+    ar: {
+      name: 'مصفوفة الالتفاف وفلاتر النواة المخصصة',
+      title: 'مصفوفة الالتفاف وفلاتر النواة المخصصة (3×3 و5×5 و7×7) | حلول الصور',
+      description:
+        'طبّق فلاتر مصفوفة الالتفاف (Convolution Matrix) التفاعلية بأحجام 3×3 و5×5 و7×7 مع 16 إعداداً جاهزاً (Gaussian Blur، Sharpen، Sobel، Emboss، Unsharp Mask) والتطبيع التلقائي محلياً 100%.',
+      keywords: [
+        'مصفوفة الالتفاف للصور',
+        'convolution matrix online',
+        'custom kernel filter image',
+        'gaussian blur sobel emboss kernel',
+        'فلتر نواة مخصص للصور',
+      ],
+      h1: 'مصفوفة الالتفاف وفلاتر النواة المخصصة (3×3 و5×5 و7×7)',
+      intro:
+        'مختبر تفاعلي لفلاتر مصفوفة الالتفاف الرياضية يعمل محلياً 100% داخل المتصفح: عدّل خلايا النواة بأحجام 3×3 و5×5 و7×7 بأرقام عشرية وسالبة مع معاينة لحظية، أو اختر من 16 إعداداً جاهزاً مع التطبيع التلقائي وتكرار الفلتر والتحكم في الحواف والشفافية.',
+      steps: [
+        'ارفع صورة PNG أو JPG أو WebP أو جرّب النموذج المدمج داخل المختبر.',
+        'اختر حجم النواة (3×3 أو 5×5 أو 7×7) وعدّل الخلايا مباشرة أو اختر أحد الإعدادات الجاهزة الـ 16.',
+        'اضبط القاسم (أو فعّل التطبيع التلقائي) والإزاحة والحواف والتكرارات، ثم قارن قبل وبعد ونزّل PNG عالي الدقة.',
+      ],
+      faqs: [
+        {
+          question: 'ما هي أحجام مصفوفة النواة المدعومة؟',
+          answer:
+            'تدعم الأداة مصفوفات تفاعلية بأحجام 3×3 و5×5 و7×7 مع إمكانية كتابة قيم صحيحة وعشرية وسالبة داخل كل خلية وتحديث الصورة لحظياً.',
+        },
+        {
+          question: 'ما فائدة زر «تطبيع تلقائي» (Normalize)؟',
+          answer:
+            'يضبط القاسم (Divisor) تلقائياً ليساوي مجموع خلايا المصفوفة للحفاظ على سطوع الصورة الأصلي عند تطبيق فلاتر التمويه أو التوضيح، أو يعيده إلى 1 إذا كان المجموع صفراً.',
+        },
+        {
+          question: 'هل تُرفع صوري إلى أي خادم خارجي؟',
+          answer:
+            'لا إطلاقاً، تُنفّذ جميع حسابات الالتفاف الرياضي وتصدير PNG محلياً 100% داخل ذاكرة متصفحك.',
+        },
+      ],
+    },
+    en: {
+      name: 'Convolution Matrix & Kernel Lab',
+      title: 'Convolution Matrix & Custom Kernel Filter Lab (3×3, 5×5, 7×7) | Image Solutions',
+      description:
+        'Design and preview live 3×3, 5×5, and 7×7 convolution kernels with 16 built-in presets (Box/Gaussian Blur, Motion Blur, Sharpen, Unsharp Mask, Sobel, Emboss, Gray Relief) — 100% local in your browser.',
+      keywords: [
+        'convolution matrix online',
+        'custom image kernel filter',
+        '3x3 5x5 7x7 kernel editor',
+        'gaussian blur sobel emboss kernel',
+        'unsharp mask convolution tool',
+      ],
+      h1: 'Convolution Matrix & Custom Kernel Lab (3×3, 5×5, 7×7)',
+      intro:
+        'Interactive browser-local convolution studio: edit decimal and negative kernel weights in real time across 3×3, 5×5, and 7×7 grids, load 16 classic image processing presets, normalize divisors automatically, control edge handling, iterations, blend strength, and export HD PNG.',
+      steps: [
+        'Upload a PNG, JPG, or WebP photo—or experiment instantly with the built-in studio sample.',
+        'Pick a 3×3, 5×5, or 7×7 matrix size, load one of the 16 presets, or type decimal/negative weights live.',
+        'Tune Divisor (with Auto Normalize), Offset, Edge Handling, Iterations, and Strength, then compare Before/After and export HD PNG.',
+      ],
+      faqs: [
+        {
+          question: 'Which kernel matrix sizes are supported?',
+          answer:
+            'You can interactively edit 3×3, 5×5, and 7×7 matrices using positive, negative, and decimal numbers with instant live canvas updates.',
+        },
+        {
+          question: 'What does the Auto Normalize button do?',
+          answer:
+            'It sets the Divisor to the sum of all kernel weights so average brightness stays balanced (and safely falls back to 1 for zero-sum edge kernels).',
+        },
+        {
+          question: 'Do my images leave my browser?',
+          answer:
+            'Never. Every convolution pass and PNG export runs 100% locally inside your browser memory.',
+        },
+      ],
+    },
+  },
+
+  'video-merger-joiner': {
+    slug: 'video-merger-joiner',
+    category: 'files',
+    toolId: 'video-merger-joiner',
+    relatedSlugs: ['video-trimmer-aspect-resizer', 'screen-audio-webcam-recorder', 'video-to-audio'],
+    ar: {
+      name: 'دامج مقاطع الفيديو السريع',
+      title: 'دامج مقاطع الفيديو السريع اون لاين مجاناً (بدون رفع للسيرفر) | حلول الصور',
+      description:
+        'ادمج عدة مقاطع فيديو (MP4 وWebM وMOV) محلياً 100% داخل المتصفح مع إعادة الترتيب والقص وتوحيد الأبعاد (16:9 و9:16 و1:1 و4:5) وخلفية ضبابية ذكية وانتقال Fade وتصدير WebM/MP4.',
+      keywords: [
+        'دمج مقاطع الفيديو اون لاين',
+        'برنامج دمج الفيديو بدون رفع',
+        'video merger online free local',
+        'join multiple videos browser',
+        'دمج فيديوهات مختلفة المقاس',
+      ],
+      h1: 'دامج مقاطع الفيديو السريع — 100% محلي داخل المتصفح',
+      intro:
+        'اجمع مقاطع فيديو متعددة في فيديو واحد متناسق محلياً 100% داخل المتصفح: اسحب وأفلت لإعادة الترتيب، قص بداية ونهاية كل مقطع، وحّد الأبعاد (16:9 أو 9:16 أو 1:1 أو 4:5 أو مقاس الأول) مع خلفية ضبابية ذكية أو سوداء وانتقال Fade ناعم وتصدير فوري بصيغة WebM / MP4.',
+      steps: [
+        'ارفع مقطعي فيديو أو أكثر من جهازك (أو بالسحب والإفلات، أو جرّب المقطعين التجريبيين).',
+        'أعد ترتيب المقاطع واضبط قص البداية والنهاية وكتم الصوت، واختر نسبة الأبعاد والخلفية والانتقال Fade.',
+        'عاين التسلسل مباشرة ثم اضغط «دمج وتصدير الفيديو» لتحميل النتيجة محلياً 100%.',
+      ],
+      faqs: [
+        {
+          question: 'هل تُرفع مقاطع الفيديو إلى أي خادم أثناء الدمج؟',
+          answer:
+            'لا إطلاقاً، تتم قراءة المقاطع وتوحيد الأبعاد والدمج وتصدير الفيديو النهائي محلياً 100% داخل ذاكرة متصفحك.',
+        },
+        {
+          question: 'هل يمكنني دمج مقاطع فيديو بأبعاد واتجاهات مختلفة (عرضي وطولي)؟',
+          answer:
+            'نعم، يمكنك توحيد جميع المقاطع إلى 16:9 أو 9:16 أو 1:1 أو 4:5 أو مقاس أول فيديو مع خيار خلفية ضبابية ذكية لإزالة الحواف السوداء.',
+        },
+        {
+          question: 'هل يدعم الدمج إضافة انتقال ناعم وقص المقاطع قبل التصدير؟',
+          answer:
+            'نعم، يمكنك قص بداية ونهاية كل مقطع وكتم صوته بشكل فردي مع تفعيل انتقال Fade ناعم (0.3 أو 0.6 أو 1.0 ثانية) بين المقاطع.',
+        },
+      ],
+    },
+    en: {
+      name: 'Client-Side Video Merger & Joiner',
+      title: 'Fast Video Merger & Joiner Online (100% Local, Zero Uploads) | Image Solutions',
+      description:
+        'Merge multiple MP4, WebM & MOV videos locally in your browser. Reorder, trim, unify aspect ratios (16:9, 9:16, 1:1, 4:5), add Smart Blur backgrounds & Fade transitions — export WebM/MP4 with zero uploads.',
+      keywords: [
+        'video merger online free',
+        'join multiple videos in browser',
+        'merge videos without uploading',
+        'combine horizontal and vertical video',
+        'client side video joiner webm mp4',
+      ],
+      h1: 'Client-Side Video Merger & Joiner — 100% Local in Browser',
+      intro:
+        'Combine multiple video clips directly inside your browser without uploading a single byte. Drag to reorder, trim start/end points, mute individual clips, unify aspect ratios with Smart Blur or black backgrounds, add smooth Fade transitions, and export crisp WebM or MP4.',
+      steps: [
+        'Upload two or more videos via drag-and-drop (or load the 2 built-in mixed-ratio demo clips).',
+        'Reorder clips, trim start/end times, pick aspect ratio, Smart Blur or black fill, and Fade transition.',
+        'Preview the sequence live, then click Merge & Export to download locally.',
+      ],
+      faqs: [
+        {
+          question: 'Are my videos uploaded to any server?',
+          answer:
+            'Never. Every frame composite, audio mix, and final export executes 100% locally inside your browser memory.',
+        },
+        {
+          question: 'Can I combine landscape and portrait videos seamlessly?',
+          answer:
+            'Yes—unify output to 16:9, 9:16, 1:1, 4:5, or match the first clip, with Smart Blur fill to eliminate harsh black bars.',
+        },
+        {
+          question: 'Can I trim clips and add transitions before merging?',
+          answer:
+            'Yes—set per-clip start/end trims, mute individual clips, and enable smooth Fade transitions (0.3s, 0.6s, or 1.0s).',
+        },
+      ],
+    },
+  },
+  'droste-effect-generator': {
+    slug: 'droste-effect-generator',
+    category: 'images',
+    toolId: 'droste-effect-generator',
+    relatedSlugs: ['remove-solid-background', 'device-mockup-studio', 'image-filters'],
+    ar: {
+      name: 'مولد تأثير دروستي وصورة داخل صورة',
+      title: 'مولد تأثير دروستي وصورة داخل صورة — محلي 100% مع PNG شفاف',
+      description:
+        'أنشئ تأثير دروستي لانهائياً بصورة داخل صورة بقراءة بكسلات دقيقة من الأصل، سحب المركز، دوران لكل مستوى، وضع خلف الصورة لـ PNG وتنعيم 1x/2x/3x.',
+      keywords: [
+        'مولد تأثير دروستي',
+        'صورة داخل صورة لا نهائية',
+        'droste effect عربي',
+        'إطار PNG مفرغ متكرر',
+        'تكرار الصورة داخل نفسها',
+      ],
+      h1: 'مولد تأثير دروستي وصورة داخل صورة (Droste Effect Generator)',
+      intro:
+        'أداة محلية 100% ترسم نسخاً متكررة لانهائية من الصورة داخل نفسها بالقراءة المباشرة من الصورة الأصلية مع دعم شفافية PNG وتصدير عالي الدقة.',
+      steps: [
+        'ارفع صورة عادية أو إطار PNG شفافاً مفرغاً (أو جرّب أحد المثالين الجاهزين).',
+        'اسحب مركز التداخل بالماوس فوق الصورة واضبط الحجم (%) والدوران لكل مستوى ووضعية الدمج.',
+        'فعّل تنعيم الحواف (1x/2x/3x) وحافظ على الشفافية ثم صدّر صورة PNG بدقة كاملة.',
+      ],
+      faqs: [
+        {
+          question: 'هل تُرفع صوري إلى أي خادم خارجي؟',
+          answer: 'لا أبداً، تتم كافة الحسابات ومعالجة البكسلات 100% محلياً داخل متصفحك.',
+        },
+        {
+          question: 'ما الفرق بين هذه الأداة وأداة الحلزون المائي؟',
+          answer:
+            'مولد دروستي ينتج نسخاً مستقيمة وحادة مباشرة من الصورة الأصلية، بينما الحلزون المائي ينفذ التفافاً لوغاريتمياً حلزونياً.',
+        },
+        {
+          question: 'كيف يعمل وضع «خلف الصورة» مع PNG؟',
+          answer: 'تظهر النسخ المتكررة فقط داخل الفتحات الشفافة في الإطارات أو النوافذ المفرغة بصيغة PNG.',
+        },
+      ],
+    },
+    en: {
+      name: 'Droste Effect Generator (PiP)',
+      title: 'Droste Effect Generator (PiP) — Exact Local Recursion & PNG Export',
+      description:
+        'Generate razor-sharp infinite Droste picture-in-picture art locally with exact original sampling, draggable center, hollow PNG Behind mode & 1x/2x/3x AA.',
+      keywords: [
+        'droste effect generator',
+        'infinite picture in picture',
+        'recursive image maker',
+        'png frame droste',
+        'client-side droste effect',
+      ],
+      h1: 'Droste Effect Generator (Picture-in-Picture)',
+      intro:
+        'A 100% browser-local Droste studio that inverse-samples every nested copy directly from your untouched original image for razor-sharp infinite recursion.',
+      steps: [
+        'Upload a photo or a transparent hollow PNG frame (or click one of the 2 built-in demos).',
+        'Drag the center target right over the image, then tune Scale (%), Rotation per level (°), and Above/Behind blend mode.',
+        'Select Anti-Aliasing (1x/2x/3x), preserve transparency, and export a full-resolution PNG.',
+      ],
+      faqs: [
+        {
+          question: 'Are my images uploaded to any server?',
+          answer: 'Never. All pixel sampling and rendering run 100% locally inside your browser.',
+        },
+        {
+          question: 'How is this different from the Droste Spiral?',
+          answer:
+            'Exact Droste PiP produces crisp straight nested frames directly from the original image rather than a logarithmic spiral warp.',
+        },
+        {
+          question: 'How does Behind Image mode work with PNG frames?',
+          answer:
+            'Your original frame stays on top while smaller recursive copies shine exclusively through transparent openings.',
+        },
+      ],
+    },
+  },
+  'infinite-zoom-animation': {
+    slug: 'infinite-zoom-animation',
+    category: 'images',
+    toolId: 'infinite-zoom-animation',
+    relatedSlugs: ['video-to-audio', 'video-trimmer-aspect-resizer', 'droste-effect-generator'],
+    ar: {
+      name: 'مولد الرسوم المتحركة للتكبير اللانهائي',
+      title: 'مولد الرسوم المتحركة للتكبير اللانهائي — فيديو MP4/WebM وGIF سلس 100%',
+      description:
+        'حوّل أي صورة إلى حلقة تكبير لانهائي سلسة بلا قفزات (Seamless Loop) بصيغة GIF أو WebM أو MP4 حتى 1080px مع خيوط حلزونية ودعم PNG الشفاف محلياً 100%.',
+      keywords: [
+        'التكبير اللانهائي متحرك',
+        'infinite zoom animation',
+        'فيديو تكبير لانهائي seamless loop',
+        'gif تكبير لانهائي',
+        'مولد حلقة زوم لا نهائية',
+      ],
+      h1: 'مولد الرسوم المتحركة للتكبير اللانهائي (Infinite Zoom Animation)',
+      intro:
+        'أداة محلية 100% تولّد حلقة تكبير لانهائي متكررة بسلاسة تامة رياضياً باستخدام التحويل اللوغاريتمي المركب وتُصدّر كفيديو MP4/WebM أو GIF شفاف.',
+      steps: [
+        'ارفع صورتك أو إطار PNG شفافاً (أو جرّب مثال النفق الكوني أو الإطار المفرغ).',
+        'اسحب مركز التكبير فوق الصورة واضبط الحجم، الاتجاه (Zoom In/Out)، المدة، عدد اللفات والخيوط الحلزونية.',
+        'اختر صيغة التصدير (GIF / WebM / MP4) والأبعاد (400/720/1080px) وFPS ثم نزّل الحلقة محلياً.',
+      ],
+      faqs: [
+        {
+          question: 'هل تُرفع صوري إلى أي خادم خارجي؟',
+          answer: 'لا أبداً، كل خطوة معالجة وتشفير فيديو أو GIF تتم 100% محلياً داخل متصفحك.',
+        },
+        {
+          question: 'كيف تضمن الأداة حلقة متكررة بدون قفزة؟',
+          answer: 'يعتمد المحرك على التحويل اللوغاريتمي المركب الدوري بحيث يعود الإطار الأخير مطابقاً للأول تماماً.',
+        },
+        {
+          question: 'ما صيغ وأبعاد التصدير المدعومة؟',
+          answer: 'GIF (مع دعم الشفافية)، WebM وMP4 بأبعاد 400px أو 720px أو 1080px ومعدل 24/30/50 إطاراً/ثانية.',
+        },
+      ],
+    },
+    en: {
+      name: 'Infinite Zoom Animation Generator',
+      title: 'Infinite Zoom Animation Generator — Seamless GIF, WebM & MP4 Loops',
+      description:
+        'Turn any photo or hollow PNG into a mathematically seamless Infinite Zoom GIF, WebM, or MP4 loop up to 1080px with spiral strands & 100% local rendering.',
+      keywords: [
+        'infinite zoom animation generator',
+        'seamless loop zoom gif',
+        'droste zoom video maker',
+        'infinite tunnel video browser',
+        'local infinite zoom mp4',
+      ],
+      h1: 'Infinite Zoom Animation Generator (Seamless Loop)',
+      intro:
+        'A 100% browser-local exponential zoom studio that produces mathematically seamless GIF, WebM, and MP4 loops using complex-logarithm Droste mapping.',
+      steps: [
+        'Upload an image or transparent PNG frame (or launch the Neon Portal / Hollow Frame demo).',
+        'Drag the zoom center directly over the preview and tune scale, direction (In/Out), duration, cycles, and spiral strands.',
+        'Choose GIF, WebM, or MP4, set resolution (400/720/1080px) and FPS (24/30/50), and export locally.',
+      ],
+      faqs: [
+        {
+          question: 'Are my images uploaded to any server?',
+          answer: 'Never. Every frame render and GIF/video encode runs 100% locally in your browser.',
+        },
+        {
+          question: 'How is the animation perfectly seamless?',
+          answer: 'Exact periodic complex-logarithm phase wrapping makes the final frame match the opening frame with zero jump.',
+        },
+        {
+          question: 'Which export formats and resolutions are supported?',
+          answer: 'Transparent GIF, WebM, and MP4 at 400px, 720px, or 1080px with 24, 30, or 50 FPS.',
+        },
+      ],
+    },
+  },
 };

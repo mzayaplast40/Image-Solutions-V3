@@ -272,3 +272,235 @@ export function isScreenCaptureSupported(): boolean {
     typeof MediaRecorder !== 'undefined'
   );
 }
+
+export type ExportHubFormat = 'webm' | 'mp4' | 'mp3' | 'wav';
+export type ExportHubQuality = 'high' | 'balanced' | 'compact';
+
+export const PIP_POSITION_CYCLE: readonly PipPosition[] = [
+  'bottom-right',
+  'bottom-left',
+  'top-left',
+  'top-right',
+] as const;
+
+export function getNextPipPosition(current: PipPosition): PipPosition {
+  const idx = PIP_POSITION_CYCLE.indexOf(current);
+  return PIP_POSITION_CYCLE[(idx + 1) % PIP_POSITION_CYCLE.length];
+}
+
+export function formatClockHms(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(Number.isFinite(totalSeconds) ? totalSeconds : 0));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+}
+
+export function formatMegabytes(bytes: number): string {
+  const mb = Math.max(0, Number.isFinite(bytes) ? bytes : 0) / (1024 * 1024);
+  return `${mb.toFixed(mb >= 100 ? 1 : 2)} MB`;
+}
+
+export function sanitizeCustomFilename(rawName: string, extension: string): string {
+  const cleanExt = extension.replace(/^\.+/, '').toLowerCase() || 'webm';
+  const stripped = rawName
+    .trim()
+    .replace(/\.(webm|mp4|mp3|wav|png)$/i, '')
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const base = stripped || 'image-solutions-recording';
+  return `${base}.${cleanExt}`;
+}
+
+export function buildScreenshotFilename(date: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const stamp = [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join('-');
+  const time = [pad(date.getHours()), pad(date.getMinutes()), pad(date.getSeconds())].join('-');
+  return `screenshot-${stamp}_${time}.png`;
+}
+
+export function captureCanvasScreenshotBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('Failed to capture canvas screenshot'));
+    }, 'image/png');
+  });
+}
+
+export function captureVideoScreenshotBlob(video: HTMLVideoElement): Promise<Blob> {
+  const w = video.videoWidth || 1280;
+  const h = video.videoHeight || 720;
+  const temp = document.createElement('canvas');
+  temp.width = w;
+  temp.height = h;
+  const ctx = temp.getContext('2d');
+  if (!ctx) return Promise.reject(new Error('Canvas context unavailable'));
+  ctx.drawImage(video, 0, 0, w, h);
+  return captureCanvasScreenshotBlob(temp);
+}
+
+export function getExportQualityMultiplier(quality: ExportHubQuality): number {
+  if (quality === 'high') return 1.0;
+  if (quality === 'compact') return 0.45;
+  return 0.72;
+}
+
+export function getExportMp3Bitrate(quality: ExportHubQuality): 96 | 128 | 256 {
+  if (quality === 'high') return 256;
+  if (quality === 'compact') return 96;
+  return 128;
+}
+
+export function getExportWavSampleRate(quality: ExportHubQuality): 22050 | 44100 | 48000 {
+  if (quality === 'high') return 48000;
+  if (quality === 'compact') return 22050;
+  return 44100;
+}
+
+export async function transcodeBlobWithQuality(
+  clip: RecordingClip,
+  targetFormat: 'webm' | 'mp4',
+  quality: ExportHubQuality,
+  onProgress?: (pct: number) => void
+): Promise<{ blob: Blob; extension: 'webm' | 'mp4'; mimeType: string; isFallback: boolean }> {
+  // Fast path: keep original recording untouched when format matches and quality is high
+  if (targetFormat === clip.extension && quality === 'high') {
+    onProgress?.(100);
+    return {
+      blob: clip.blob,
+      extension: clip.extension,
+      mimeType: clip.mimeType,
+      isFallback: false,
+    };
+  }
+
+  const mimeInfo = pickSupportedMimeType(targetFormat);
+  if (targetFormat === 'mp4' && mimeInfo.isFallback) {
+    // Browser cannot natively encode MP4 via MediaRecorder; return original honestly
+    onProgress?.(100);
+    return {
+      blob: clip.blob,
+      extension: clip.extension,
+      mimeType: clip.mimeType,
+      isFallback: true,
+    };
+  }
+
+  // Real local re-encode via hidden video + canvas + captureStream
+  return new Promise((resolve) => {
+    const tempUrl = URL.createObjectURL(clip.blob);
+    const video = document.createElement('video');
+    video.src = tempUrl;
+    video.muted = false;
+    video.playsInline = true;
+    video.preload = 'auto';
+
+    let finished = false;
+    const cleanup = () => {
+      URL.revokeObjectURL(tempUrl);
+      video.src = '';
+    };
+
+    const fallbackOriginal = (isFallback: boolean) => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      onProgress?.(100);
+      resolve({
+        blob: clip.blob,
+        extension: clip.extension,
+        mimeType: clip.mimeType,
+        isFallback,
+      });
+    };
+
+    video.onerror = () => fallbackOriginal(targetFormat === 'mp4');
+
+    video.onloadedmetadata = async () => {
+      try {
+        const scale = quality === 'compact' ? 0.75 : 1;
+        const w = toEvenDimension((video.videoWidth || clip.width) * scale, 320);
+        const h = toEvenDimension((video.videoHeight || clip.height) * scale, 180);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return fallbackOriginal(targetFormat === 'mp4');
+
+        const baseBps = quality === 'high' ? 5_500_000 : quality === 'compact' ? 1_800_000 : 3_200_000;
+        const stream = canvas.captureStream(30);
+
+        // Attach audio track from video element when supported
+        const vWithCapture = video as HTMLVideoElement & {
+          captureStream?: () => MediaStream;
+          mozCaptureStream?: () => MediaStream;
+        };
+        try {
+          const mediaStream = vWithCapture.captureStream?.() || vWithCapture.mozCaptureStream?.();
+          mediaStream?.getAudioTracks().forEach((t) => stream.addTrack(t));
+        } catch {
+          // Proceed video-only if element captureStream is restricted
+        }
+
+        const opts: MediaRecorderOptions = { videoBitsPerSecond: baseBps };
+        if (mimeInfo.mimeType) opts.mimeType = mimeInfo.mimeType;
+
+        let recorder: MediaRecorder;
+        try {
+          recorder = new MediaRecorder(stream, opts);
+        } catch {
+          return fallbackOriginal(targetFormat === 'mp4');
+        }
+
+        const chunks: Blob[] = [];
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : Math.max(1, clip.durationSec);
+        let rafId = 0;
+
+        const drawLoop = () => {
+          if (finished) return;
+          ctx.drawImage(video, 0, 0, w, h);
+          const pct = Math.min(97, Math.round((video.currentTime / dur) * 100));
+          onProgress?.(pct);
+          if (!video.paused && !video.ended) {
+            rafId = requestAnimationFrame(drawLoop);
+          }
+        };
+
+        recorder.onstop = () => {
+          if (finished) return;
+          finished = true;
+          cancelAnimationFrame(rafId);
+          const outMime = chunks[0]?.type || mimeInfo.mimeType || 'video/webm';
+          const outExt: 'mp4' | 'webm' = outMime.includes('mp4') ? 'mp4' : 'webm';
+          const outBlob = new Blob(chunks, { type: outMime });
+          cleanup();
+          onProgress?.(100);
+          resolve({
+            blob: outBlob,
+            extension: outExt,
+            mimeType: outMime,
+            isFallback: targetFormat === 'mp4' && outExt !== 'mp4',
+          });
+        };
+
+        video.onended = () => {
+          if (recorder.state !== 'inactive') recorder.stop();
+        };
+
+        recorder.start(200);
+        await video.play();
+        rafId = requestAnimationFrame(drawLoop);
+      } catch {
+        fallbackOriginal(targetFormat === 'mp4');
+      }
+    };
+  });
+}

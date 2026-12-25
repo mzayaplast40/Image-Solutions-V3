@@ -13,6 +13,8 @@ export interface GifEncodeOptions {
   loopCount: number; // 0 = infinite loop
   boomerang?: boolean;
   maxColors?: number; // 16..256
+  /** Reserve index 255 as transparent for pixels with alpha < 128. */
+  transparent?: boolean;
 }
 
 export function msToCentiseconds(ms: number): number {
@@ -272,7 +274,9 @@ export function buildGif89aBytes(frames: GifFrameInput[], opts: GifEncodeOptions
   const maxColors = Math.max(16, Math.min(256, opts.maxColors ?? 256));
   const seq = opts.boomerang ? expandBoomerangFrames(frames) : frames;
 
-  const palette = buildMedianCutPalette(seq, maxColors);
+  const useTransparent = Boolean(opts.transparent);
+  const paletteLimit = useTransparent ? Math.max(15, maxColors - 1) : maxColors;
+  const palette = buildMedianCutPalette(seq, paletteLimit);
   const out: number[] = [];
 
   // 1. Header: GIF89a
@@ -301,13 +305,21 @@ export function buildGif89aBytes(frames: GifFrameInput[], opts: GifEncodeOptions
   // 5. Image frames
   const pixelCount = width * height;
   for (const frame of seq) {
-    const indices = quantizeFrameToIndices(frame.rgba, pixelCount, palette, maxColors);
+    const indices = quantizeFrameToIndices(frame.rgba, pixelCount, palette, paletteLimit);
+    if (useTransparent) {
+      for (let p = 0; p < pixelCount; p++) {
+        if (frame.rgba[p * 4 + 3] < 128) {
+          indices[p] = 255;
+        }
+      }
+    }
     const delayCs = Math.max(2, Math.min(65535, Math.round(frame.delayCs)));
 
     // Graphic Control Extension
-    out.push(0x21, 0xf9, 0x04, 0x04); // disposal = 1 (keep / overwrite)
+    // Transparent mode uses disposal=2 (restore background) + transparent flag=1 => 0x09
+    out.push(0x21, 0xf9, 0x04, useTransparent ? 0x09 : 0x04);
     writeU16LE(out, delayCs);
-    out.push(0x00, 0x00);
+    out.push(useTransparent ? 0xff : 0x00, 0x00);
 
     // Image Descriptor
     out.push(0x2c);

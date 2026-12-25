@@ -37,6 +37,7 @@ import {
 } from '../../lib/videoCompressorEngine.ts';
 import { formatBytes } from '../../lib/imageEngine.ts';
 import { QuickShortcutsStrip, StickyActionToolbar } from './ExcelWorkspaceChrome.tsx';
+import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
 
 type WorkspaceMode = 'audio' | 'compress';
 
@@ -158,6 +159,18 @@ export function VideoToAudioWorkbench() {
     },
     [compUrl, resultUrl, sourceUrl, t]
   );
+
+  const handoffConsumedRef = useRef(false);
+  useEffect(() => {
+    if (handoffConsumedRef.current) return;
+    handoffConsumedRef.current = true;
+    const handoff = consumeWorkflowHandoff('video', 'video-to-audio');
+    const incoming = handoff?.files?.[0];
+    if (incoming) {
+      setMode('compress');
+      void handleFile(incoming);
+    }
+  }, [handleFile]);
 
   const onDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {

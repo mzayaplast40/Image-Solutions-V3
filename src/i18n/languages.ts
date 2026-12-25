@@ -19,6 +19,11 @@ import {
   PDF_TABLE_SPLITTER_FAQS_BY_LANG,
   TABLE_BUILDER_FAQS_BY_LANG,
 } from './stage4ToolsStrings.ts';
+import { EDGE_DETECTION_FAQS_BY_LANG } from './edgeDetectionStrings.ts';
+import { CONVOLUTION_FAQS_BY_LANG } from './convolutionStrings.ts';
+import { VIDEO_MERGER_FAQS_BY_LANG } from './videoMergerStrings.ts';
+import { DROSTE_EFFECT_FAQS_BY_LANG } from './drosteEffectStrings.ts';
+import { INFINITE_ZOOM_FAQS_BY_LANG } from './infiniteZoomStrings.ts';
 
 export interface LanguageMeta {
   code: Language;
@@ -1234,6 +1239,21 @@ export function buildLocalizedToolFaqs(
   }
   if (tool.id === 'pdf-table-splitter-xlsx' && PDF_TABLE_SPLITTER_FAQS_BY_LANG[lang]) {
     return PDF_TABLE_SPLITTER_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'edge-detection-line-art' && EDGE_DETECTION_FAQS_BY_LANG[lang]) {
+    return EDGE_DETECTION_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'convolution-kernel-lab' && CONVOLUTION_FAQS_BY_LANG[lang]) {
+    return CONVOLUTION_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'video-merger-joiner' && VIDEO_MERGER_FAQS_BY_LANG[lang]) {
+    return VIDEO_MERGER_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'droste-effect-generator' && DROSTE_EFFECT_FAQS_BY_LANG[lang]) {
+    return DROSTE_EFFECT_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'infinite-zoom-animation' && INFINITE_ZOOM_FAQS_BY_LANG[lang]) {
+    return INFINITE_ZOOM_FAQS_BY_LANG[lang]!;
   }
   const inFmt = tool.supportedInputFormats.join(', ');
   const outFmt = tool.supportedOutputFormats.join(', ');

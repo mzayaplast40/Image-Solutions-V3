@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { VIDEO_TRIMMER_UI } from '../../i18n/videoTrimmerStrings.ts';
+import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
 import {
   ASPECT_PRESETS,
   buildTrimmedFilename,
@@ -275,6 +276,14 @@ export function VideoTrimmerResizerWorkbench() {
     setTrimEnd(knownDurationSec > 0 ? Number(knownDurationSec.toFixed(2)) : 0);
     setDurationSec(knownDurationSec);
   }, []);
+
+  useEffect(() => {
+    const handoff = consumeWorkflowHandoff('video', 'video-trimmer-aspect-resizer');
+    const incoming = handoff?.files?.[0];
+    if (incoming) {
+      loadVideoBlob(incoming, incoming.name);
+    }
+  }, [loadVideoBlob]);
 
   const loadSyntheticDemo = useCallback(() => {
     setNotice(null);

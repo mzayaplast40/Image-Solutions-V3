@@ -129,6 +129,8 @@ import { ExportResultModal, type AdvancedExportFormat } from './ExportResultModa
 import { ProjectSaveOpenBar } from './ProjectSaveOpenBar.tsx';
 import { TransformInspector } from './TransformInspector.tsx';
 import { TransformOverlay } from './TransformOverlay.tsx';
+import { DrosteCenterOverlay, DrosteSpiralPanel } from './DrosteSpiralPanel.tsx';
+import { DEFAULT_DROSTE_CONFIG } from '../../lib/drosteSpiralEngine.ts';
 
 export type WorkbenchTab =
   | 'design'
@@ -187,6 +189,7 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [isBlankDesign, setIsBlankDesign] = useState(false);
   const [projectNotice, setProjectNotice] = useState<string | null>(null);
+  const [drosteDragging, setDrosteDragging] = useState(false);
 
   // Independent Stage I-3 Viewport States: Pan, Zoom, Guides, Rulers, Grid, Selection
   const [zoomMode, setZoomMode] = useState<'fit' | number>('fit');
@@ -553,7 +556,18 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
   // Render edited preview canvas + synchronized original canvas when split compare is active
   useEffect(() => {
     if (!sourceEl || !previewCanvasRef.current) return;
-    const rendered = renderEditedImageToCanvas(sourceEl, state, previewCanvasRef.current, overlayAssetsRef.current);
+    const rendered = renderEditedImageToCanvas(
+      sourceEl,
+      state,
+      previewCanvasRef.current,
+      overlayAssetsRef.current,
+      state.droste?.enabled
+        ? {
+            drostePreviewMaxDim: drosteDragging ? 420 : 820,
+            drosteAAOverride: drosteDragging ? 1 : undefined,
+          }
+        : undefined
+    );
 
     if (showOriginal && originalCanvasRef.current) {
       const origCanvas = originalCanvasRef.current;
@@ -584,7 +598,7 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
         }
       }
     }
-  }, [sourceEl, state, showOriginal]);
+  }, [sourceEl, state, showOriginal, drosteDragging]);
 
   // Debounced output file size estimation
   useEffect(() => {
@@ -1678,7 +1692,11 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                       selectedIds={selectedIds}
                       isCropMode={activeTab === 'crop'}
                       isPanMode={effectivePanMode}
-                      suspendTransform={activeTab === 'draw' || activeTab === 'select'}
+                      suspendTransform={
+                        activeTab === 'draw' ||
+                        activeTab === 'select' ||
+                        (activeTab === 'filters' && Boolean(state.droste?.enabled))
+                      }
                       showOriginal={showOriginal}
                       cropRect={cropRect}
                       cropRatio={cropRatio}
@@ -1693,6 +1711,32 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                         setLive((prev) => ({ ...prev, elements: updater(prev.elements) }))
                       }
                     />
+
+                    {activeTab === 'filters' && state.droste?.enabled && !showOriginal && !effectivePanMode && (
+                      <DrosteCenterOverlay
+                        stageRef={overlayStageRef}
+                        centerX={state.droste.centerX}
+                        centerY={state.droste.centerY}
+                        onDragStateChange={(isDragging) => {
+                          if (isDragging) {
+                            pushPastSnapshot(stateRef.current);
+                          }
+                          setDrosteDragging(isDragging);
+                        }}
+                        onChange={(xPct, yPct) =>
+                          setLive((prev) => ({
+                            ...prev,
+                            droste: {
+                              ...(prev.droste ?? DEFAULT_DROSTE_CONFIG),
+                              enabled: true,
+                              centerX: xPct,
+                              centerY: yPct,
+                              presetId: null,
+                            },
+                          }))
+                        }
+                      />
+                    )}
 
                     <DrawAndSelectOverlay
                       stageRef={overlayStageRef}
@@ -2526,6 +2570,13 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                     />
                   </div>
                 )}
+
+                <DrosteSpiralPanel
+                  config={state.droste ?? DEFAULT_DROSTE_CONFIG}
+                  onChange={(nextDroste) =>
+                    commit((prev) => ({ ...prev, droste: nextDroste }))
+                  }
+                />
               </div>
             )}
 

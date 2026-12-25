@@ -7,6 +7,11 @@ import {
   type AutoColorSuggestion,
 } from './pixelFilters.ts';
 import {
+  applyDrosteSpiralToCanvas,
+  type DrosteAntiAliasing,
+  type DrosteSpiralConfig,
+} from './drosteSpiralEngine.ts';
+import {
   type PaintStroke,
   type SelectionRegion,
   type StrokePoint,
@@ -104,6 +109,7 @@ export interface ImageEditState {
   denoise: number; // 0..100
   filterPreset: FilterPreset;
   filterIntensity: number; // 0..100
+  droste?: DrosteSpiralConfig;
   elements: CanvasElement[];
   paintStrokes: PaintStroke[];
   imageMask: SelectionRegion | null;
@@ -811,11 +817,17 @@ export function sampleAutoColorFromSource(
   return analyzeAutoColorAdjustments(imgData.data);
 }
 
+export interface RenderImageOptions {
+  drostePreviewMaxDim?: number;
+  drosteAAOverride?: DrosteAntiAliasing;
+}
+
 function buildPixelProcessedBaseSource(
   source: HTMLImageElement | HTMLCanvasElement,
   drawW: number,
   drawH: number,
-  state: ImageEditState
+  state: ImageEditState,
+  options?: RenderImageOptions
 ): HTMLImageElement | HTMLCanvasElement {
   const toneOpts = {
     exposure: state.exposure,
@@ -825,11 +837,29 @@ function buildPixelProcessedBaseSource(
     tint: state.tint,
     vibrance: state.vibrance,
   };
-  const needsPixelPass = hasActivePixelTone(toneOpts) || state.sharpen > 0 || state.denoise > 0;
-  if (!needsPixelPass) return source;
+  const needsDroste = Boolean(state.droste?.enabled);
+  const needsPixelPass =
+    hasActivePixelTone(toneOpts) || state.sharpen > 0 || state.denoise > 0;
+  if (!needsPixelPass && !needsDroste) return source;
 
-  const targetW = Math.max(1, Math.min(4096, Math.round(drawW)));
-  const targetH = Math.max(1, Math.min(4096, Math.round(drawH)));
+  let targetW = Math.max(1, Math.min(4096, Math.round(drawW)));
+  let targetH = Math.max(1, Math.min(4096, Math.round(drawH)));
+
+  // Cap Droste working buffer so interactive previews stay 60fps and 4x exports stay safe.
+  if (needsDroste) {
+    const aa = options?.drosteAAOverride ?? state.droste?.antiAliasing ?? 2;
+    const defaultCap = aa === 4 ? 1440 : aa === 2 ? 1920 : 2400;
+    const maxDim = options?.drostePreviewMaxDim
+      ? Math.min(options.drostePreviewMaxDim, defaultCap)
+      : defaultCap;
+    const largest = Math.max(targetW, targetH);
+    if (largest > maxDim) {
+      const scale = maxDim / largest;
+      targetW = Math.max(1, Math.round(targetW * scale));
+      targetH = Math.max(1, Math.round(targetH * scale));
+    }
+  }
+
   const work = document.createElement('canvas');
   work.width = targetW;
   work.height = targetH;
@@ -837,21 +867,29 @@ function buildPixelProcessedBaseSource(
   if (!wCtx) return source;
 
   wCtx.drawImage(source, 0, 0, targetW, targetH);
-  const imageData = wCtx.getImageData(0, 0, targetW, targetH);
-  let pixels: Uint8ClampedArray = imageData.data;
 
-  if (state.denoise > 0) {
-    pixels = applyEdgePreservingDenoise(pixels, targetW, targetH, state.denoise);
-  }
-  if (hasActivePixelTone(toneOpts)) {
-    applyPixelToneInPlace(pixels, toneOpts);
-  }
-  if (state.sharpen > 0) {
-    pixels = applySharpenConvolution(pixels, targetW, targetH, state.sharpen);
+  if (needsPixelPass) {
+    const imageData = wCtx.getImageData(0, 0, targetW, targetH);
+    let pixels: Uint8ClampedArray = imageData.data;
+
+    if (state.denoise > 0) {
+      pixels = applyEdgePreservingDenoise(pixels, targetW, targetH, state.denoise);
+    }
+    if (hasActivePixelTone(toneOpts)) {
+      applyPixelToneInPlace(pixels, toneOpts);
+    }
+    if (state.sharpen > 0) {
+      pixels = applySharpenConvolution(pixels, targetW, targetH, state.sharpen);
+    }
+
+    imageData.data.set(pixels);
+    wCtx.putImageData(imageData, 0, 0);
   }
 
-  imageData.data.set(pixels);
-  wCtx.putImageData(imageData, 0, 0);
+  if (needsDroste && state.droste) {
+    return applyDrosteSpiralToCanvas(work, state.droste, options?.drosteAAOverride);
+  }
+
   return work;
 }
 
@@ -952,7 +990,8 @@ export function renderEditedImageToCanvas(
   source: HTMLImageElement | HTMLCanvasElement,
   state: ImageEditState,
   targetCanvas?: HTMLCanvasElement,
-  loadedAssets?: Map<string, HTMLImageElement | HTMLCanvasElement>
+  loadedAssets?: Map<string, HTMLImageElement | HTMLCanvasElement>,
+  options?: RenderImageOptions
 ): HTMLCanvasElement {
   const canvas = targetCanvas ?? document.createElement('canvas');
   const ctx = canvas.getContext('2d');
@@ -1082,7 +1121,7 @@ export function renderEditedImageToCanvas(
         const isQuarter = state.rotate90 === 90 || state.rotate90 === 270;
         const drawW = isQuarter ? el.height : el.width;
         const drawH = isQuarter ? el.width : el.height;
-        const processedBase = buildPixelProcessedBaseSource(source, drawW, drawH, state);
+        const processedBase = buildPixelProcessedBaseSource(source, drawW, drawH, state, options);
         targetCtx.drawImage(processedBase, -drawW / 2, -drawH / 2, drawW, drawH);
         targetCtx.restore();
       };
