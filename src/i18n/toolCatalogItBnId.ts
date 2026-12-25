@@ -132,6 +132,7 @@ export const TOOL_CATALOG_IT_BN_ID: Record<ItBnIdLang, Record<string, [string, s
     'infinite-zoom-animation': ['Generatore Animazione Zoom Infinito', 'Crea loop GIF, WebM o MP4 senza salti fino a 1080px con spirali e trasparenza PNG 100% locale.'],
     'website-image-analyzer': ['Analizzatore Risparmio Immagini e Velocità', 'Analizza URL o HTML con compressione reale WebP/JPG, confronti 3G/4G/Wi-Fi e download ZIP.'],
     'ecommerce-product-photo-studio': ['Studio Foto Prodotti E-commerce', '23 preset per store globali (Shopify, Amazon, Walmart, TikTok Shop, Temu/Shein) e social media (Instagram, YouTube, Pinterest) con SKU, ZIP e CSV/JSON.'],
+    'video-to-url': ['Da Video a URL e codice HTML5', 'Genera subito in locale un link Blob, tag <video> HTML5 personalizzabile, copertina Poster WebP/JPG e Data URI (< 5 MB).'],
   },
   bn: {
     'resize-image': ['ছবির আকার পরিবর্তন', 'নির্দিষ্ট পিক্সেল, শতাংশ বা সোশ্যাল মিডিয়া প্রিসেট অনুযায়ী ছবির প্রস্থ ও উচ্চতা বদলান।'],
@@ -262,6 +263,7 @@ export const TOOL_CATALOG_IT_BN_ID: Record<ItBnIdLang, Record<string, [string, s
     'infinite-zoom-animation': ['অসীম জুম অ্যানিমেশন জেনারেটর', 'সর্পিল শাখা ও PNG স্বচ্ছতাসহ 1080px পর্যন্ত নিখুঁত লুপে GIF, WebM বা MP4 তৈরি করুন ১০০% লোকালি।'],
     'website-image-analyzer': ['ওয়েবসাইট ইমেজ সাশ্রয় ও স্পিড বিশ্লেষক', 'URL বা HTML বিশ্লেষণ করে বাস্তব WebP/JPG কম্প্রেশন, 3G/4G/Wi-Fi গতি তুলনা ও ZIP ডাউনলোড করুন।'],
     'ecommerce-product-photo-studio': ['ই-কমার্স পণ্য ফটো স্টুডিও', '২৩টি গ্লোবাল স্টোর (Shopify, Amazon, Walmart, TikTok Shop, Temu/Shein) ও সোশ্যাল মিডিয়া (Instagram, YouTube, Pinterest) প্রিসেটসহ SKU, ZIP ও CSV/JSON।'],
+    'video-to-url': ['ভিডিও থেকে URL ও HTML5 এম্বেড কোড', 'ব্রাউজারেই তাৎক্ষণিক Blob URL, কাস্টমাইজেবল HTML5 <video> কোড, WebP/JPG পোস্টার ফ্রেম এবং ৫ MB-র কম ক্লিপের Data URI তৈরি করুন।'],
   },
   id: {
     'resize-image': ['Ubah Ukuran Gambar', 'Ubah lebar dan tinggi gambar dengan piksel tepat, persentase, atau preset media sosial.'],
@@ -392,5 +394,6 @@ export const TOOL_CATALOG_IT_BN_ID: Record<ItBnIdLang, Record<string, [string, s
     'infinite-zoom-animation': ['Generator Animasi Zoom Tak Terbatas', 'Buat loop GIF, WebM, atau MP4 mulus tanpa lompatan hingga 1080px dengan spiral & transparansi PNG lokal.'],
     'website-image-analyzer': ['Analisis Penghematan Gambar & Kecepatan Web', 'Audit URL atau HTML dengan kompresi nyata WebP/JPG, waktu muat 3G/4G/Wi-Fi, dan unduh ZIP.'],
     'ecommerce-product-photo-studio': ['Studio Foto Produk E-commerce', '23 preset toko global (Shopify, Amazon, Walmart, TikTok Shop, Temu/Shein) & media sosial (Instagram, YouTube, Pinterest) dengan SKU, ZIP & CSV/JSON.'],
+    'video-to-url': ['Video ke URL & Kode Embed HTML5', 'Buat link Blob lokal instan, tag <video> HTML5 kustom, frame Poster WebP/JPG, dan Data URI (< 5 MB) 100% di browser.'],
   },
 };

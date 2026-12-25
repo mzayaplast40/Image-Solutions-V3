@@ -258,3 +258,82 @@ export function parseBase64ImageInput(
     dataUri: `data:${resolvedMime};base64,${normalized}`,
   };
 }
+
+export type Base64OptimizeFormat = 'original' | 'webp' | 'jpeg';
+
+export interface ReencodedBase64Asset {
+  blob: Blob;
+  bytes: Uint8Array;
+  mimeType: string;
+  width: number;
+  height: number;
+  rawBase64: string;
+}
+
+export async function reencodeImageForBase64(params: {
+  sourceImage: HTMLImageElement;
+  sourceBlob: Blob;
+  format: Base64OptimizeFormat;
+  qualityPercent: number;
+  maxWidth: number;
+}): Promise<ReencodedBase64Asset> {
+  const naturalW = params.sourceImage.naturalWidth || 512;
+  const naturalH = params.sourceImage.naturalHeight || 512;
+
+  const needsResize = params.maxWidth > 0 && naturalW > params.maxWidth;
+  if (params.format === 'original' && !needsResize) {
+    const buffer = await params.sourceBlob.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    const mimeType = params.sourceBlob.type || 'image/png';
+    return {
+      blob: params.sourceBlob,
+      bytes,
+      mimeType,
+      width: naturalW,
+      height: naturalH,
+      rawBase64: bytesToBase64(bytes),
+    };
+  }
+
+  const targetW = needsResize ? params.maxWidth : naturalW;
+  const targetH = Math.max(1, Math.round((naturalH * targetW) / Math.max(1, naturalW)));
+  const canvas = document.createElement('canvas');
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Canvas 2D context unavailable');
+  }
+
+  let targetMime = params.sourceBlob.type || 'image/png';
+  if (params.format === 'webp') targetMime = 'image/webp';
+  else if (params.format === 'jpeg') targetMime = 'image/jpeg';
+  else if (targetMime === 'image/svg+xml') targetMime = 'image/png';
+
+  if (targetMime === 'image/jpeg') {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, targetW, targetH);
+  }
+  ctx.drawImage(params.sourceImage, 0, 0, targetW, targetH);
+
+  const q = Math.min(1, Math.max(0.15, params.qualityPercent / 100));
+  const outBlob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('Failed to re-encode image'))),
+      targetMime,
+      q
+    );
+  });
+
+  const buffer = await outBlob.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  return {
+    blob: outBlob,
+    bytes,
+    mimeType: outBlob.type || targetMime,
+    width: targetW,
+    height: targetH,
+    rawBase64: bytesToBase64(bytes),
+  };
+}
+

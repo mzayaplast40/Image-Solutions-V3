@@ -183,7 +183,8 @@ export interface ToolDefinition {
     | 'website-image-analyzer'
     | 'remove-object'
     | 'upscale-image'
-    | 'ecommerce-product-photo-studio';
+    | 'ecommerce-product-photo-studio'
+    | 'video-to-url';
   stepsAr: string[];
   stepsEn: string[];
   featuresAr: string[];

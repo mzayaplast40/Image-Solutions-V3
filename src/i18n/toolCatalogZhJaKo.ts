@@ -135,6 +135,7 @@ export const TOOL_CATALOG_ZH_JA_KO: Record<
     'infinite-zoom-animation': ['无限缩放动画生成器', '100% 本地导出无缝循环 GIF、WebM 或 MP4（最高 1080px），支持螺旋旋臂与透明 GIF。'],
     'website-image-analyzer': ['网站图片优化与速度分析器', '分析 URL 或 HTML，实测 WebP/JPG 压缩收益、3G/4G/Wi-Fi 加载对比并一键打包下载 ZIP。'],
     'ecommerce-product-photo-studio': ['全球电商商品图批量工作室', '23 款全球商城（Shopify、Amazon、Walmart、TikTok Shop、Temu/Shein）与社媒（Instagram、YouTube、Pinterest）预设，支持 SKU、ZIP 与 CSV/JSON。'],
+    'video-to-url': ['视频转链接与 HTML5 嵌入代码', '100% 本地生成即时 Blob 预览链接、自定义 HTML5 <video> 代码、WebP/JPG 封面图与 < 5 MB 视频 Data URI。'],
   },
   ja: {
     'resize-image': ['画像リサイズ', 'ピクセル・割合・SNSプリセットで正確にサイズ変更。'],
@@ -265,6 +266,7 @@ export const TOOL_CATALOG_ZH_JA_KO: Record<
     'infinite-zoom-animation': ['無限ズーム動画ジェネレーター', '最大 1080px の完全シームレスな GIF・WebM・MP4 ループをスパイラル・透過 GIF 対応でローカル生成。'],
     'website-image-analyzer': ['Webサイト画像削減＆速度アナライザー', 'URLやHTMLを診断し、WebP/JPG実測圧縮・3G/4G/Wi-Fi速度比較・ZIP一括保存に対応。'],
     'ecommerce-product-photo-studio': ['EC商品写真一括スタジオ', '23種のECストア（Shopify・Amazon・Walmart・TikTok Shop・Temu/Shein）＆SNS（Instagram・YouTube・Pinterest）規格に一括整形、SKU・ZIP・CSV/JSON出力。'],
+    'video-to-url': ['動画 URL＆HTML5 埋め込み生成', '動画をブラウザ内で即時に Blob URL・HTML5 <video> コード・WebP/JPG ポスター画像・Data URI（5MB未満）へ変換。'],
   },
   ko: {
     'resize-image': ['이미지 크기 조정', '픽셀, 비율, SNS 프리셋으로 가로·세로를 정확히 조정합니다.'],
@@ -395,5 +397,6 @@ export const TOOL_CATALOG_ZH_JA_KO: Record<
     'infinite-zoom-animation': ['무한 줌 애니메이션 생성기', '최대 1080px 끊김 없는 루프 GIF, WebM, MP4를 나선 및 투명 GIF 지원으로 100% 로컬 생성합니다.'],
     'website-image-analyzer': ['웹사이트 이미지 절감 및 속도 분석기', 'URL/HTML을 분석해 실제 WebP/JPG 압축률, 3G/4G/Wi-Fi 속도 비교 및 ZIP 일괄 다운로드를 제공합니다.'],
     'ecommerce-product-photo-studio': ['글로벌 이커머스 상품 사진 스튜디오', '글로벌 스토어(Shopify, Amazon, Walmart, TikTok Shop, Temu/Shein) 및 SNS(Instagram, YouTube, Pinterest) 23종 프리셋, SKU, ZIP 및 CSV/JSON.'],
+    'video-to-url': ['동영상 URL 및 HTML5 임베드 생성기', '브라우저에서 즉시 로컬 Blob URL, 맞춤형 HTML5 <video> 코드, WebP/JPG 포스터 프레임 및 Data URI(5MB 미만)를 생성합니다.'],
   },
 };

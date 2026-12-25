@@ -135,6 +135,7 @@ export const TOOL_CATALOG_ES_FR_DE_PT: Record<
     'infinite-zoom-animation': ['Generador de Zoom Infinito Animado', 'Crea bucles GIF, WebM o MP4 de zoom infinito sin saltos hasta 1080px con espirales y transparencia PNG en local.'],
     'website-image-analyzer': ['Analizador de ahorro y velocidad web', 'Audita URLs o HTML con compresión real WebP/JPG, tiempos 3G/4G/Wi-Fi y descarga masiva ZIP.'],
     'ecommerce-product-photo-studio': ['Estudio de fotos de producto e-commerce', '23 plantillas para tiendas globales (Shopify, Amazon, Walmart, TikTok Shop, Temu/Shein) y redes sociales (Instagram, YouTube, Pinterest) con SKU, ZIP y CSV/JSON.'],
+    'video-to-url': ['Video a URL y código HTML5', 'Genera al instante un enlace local Blob, etiqueta <video> HTML5, portada Poster WebP/JPG y Data URI (< 5 MB) sin subir archivos.'],
   },
   fr: {
     'resize-image': ['Redimensionner une image', 'Modifiez largeur et hauteur en pixels, pourcentage ou formats sociaux.'],
@@ -265,6 +266,7 @@ export const TOOL_CATALOG_ES_FR_DE_PT: Record<
     'infinite-zoom-animation': ['Générateur d’Animation Zoom Infini', 'Créez des boucles GIF, WebM ou MP4 fluides sans saut jusqu’à 1080px avec spirales et transparence PNG en local.'],
     'website-image-analyzer': ['Analyseur d’économies et vitesse web', 'Auditez une URL ou du HTML avec compression réelle WebP/JPG, temps 3G/4G/Wi-Fi et export ZIP.'],
     'ecommerce-product-photo-studio': ['Studio photo produit e-commerce', '23 préréglages pour boutiques mondiales (Shopify, Amazon, Walmart, TikTok Shop, Temu/Shein) et réseaux sociaux (Instagram, YouTube, Pinterest) avec SKU, ZIP et CSV/JSON.'],
+    'video-to-url': ['Vidéo vers URL et code HTML5', 'Générez un lien Blob local instantané, une balise <video> HTML5, une miniature Poster WebP/JPG et un Data URI (< 5 Mo) en local.'],
   },
   de: {
     'resize-image': ['Bildgröße ändern', 'Breite und Höhe exakt in Pixeln, Prozent oder Social-Presets ändern.'],
@@ -395,6 +397,7 @@ export const TOOL_CATALOG_ES_FR_DE_PT: Record<
     'infinite-zoom-animation': ['Infinite-Zoom-Animationsgenerator', 'Nahtlose GIF-, WebM- oder MP4-Endlos-Zooms bis 1080px mit Spiralarmen und PNG-Transparenz 100% lokal erstellen.'],
     'website-image-analyzer': ['Website-Bildersparnis & Speed-Analysator', 'URLs oder HTML prüfen, echte WebP/JPG-Ersparnisse messen, 3G/4G/Wi-Fi vergleichen und als ZIP laden.'],
     'ecommerce-product-photo-studio': ['E-Commerce Produktfoto-Studio', '23 Vorlagen für globale Shops (Shopify, Amazon, Walmart, TikTok Shop, Temu/Shein) & Social Media (Instagram, YouTube, Pinterest) mit SKU, ZIP & CSV/JSON.'],
+    'video-to-url': ['Video zu URL & HTML5-Embed', 'Erzeugen Sie lokal eine sofortige Blob-URL, anpassbaren HTML5-<video>-Code, Poster-Frame (WebP/JPG) und Data-URI (< 5 MB).'],
   },
   pt: {
     'resize-image': ['Redimensionar imagem', 'Altere largura e altura por pixels, porcentagem ou redes sociais.'],
@@ -525,5 +528,6 @@ export const TOOL_CATALOG_ES_FR_DE_PT: Record<
     'infinite-zoom-animation': ['Gerador de Animação Zoom Infinito', 'Gere loops GIF, WebM ou MP4 contínuos sem saltos até 1080px com espirais e transparência PNG localmente.'],
     'website-image-analyzer': ['Analisador de economia e velocidade web', 'Analise URLs ou HTML com compressão real WebP/JPG, tempos 3G/4G/Wi-Fi e download em ZIP.'],
     'ecommerce-product-photo-studio': ['Estúdio de fotos de produto e-commerce', '23 modelos para lojas globais (Shopify, Amazon, Walmart, TikTok Shop, Temu/Shein) e redes sociais (Instagram, YouTube, Pinterest) com SKU, ZIP e CSV/JSON.'],
+    'video-to-url': ['Vídeo para URL e código HTML5', 'Gere um link local Blob instantâneo, código <video> HTML5 personalizável, capa Poster WebP/JPG e Data URI (< 5 MB) no navegador.'],
   },
 };

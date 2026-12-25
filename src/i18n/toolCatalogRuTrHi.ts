@@ -135,6 +135,7 @@ export const TOOL_CATALOG_RU_TR_HI: Record<
     'infinite-zoom-animation': ['Генератор анимации бесконечного зума', 'Бесшовные GIF, WebM и MP4 до 1080px со спиральными рукавами и прозрачностью PNG 100% локально.'],
     'website-image-analyzer': ['Анализатор экономии изображений и скорости', 'Проверка URL/HTML с реальным сжатием WebP/JPG, сравнением 3G/4G/Wi-Fi и выгрузкой в ZIP.'],
     'ecommerce-product-photo-studio': ['Студия фото товаров для e-commerce', '23 шаблона для магазинов (Shopify, Amazon, Walmart, TikTok Shop, Temu/Shein) и соцсетей (Instagram, YouTube, Pinterest) с SKU, ZIP и CSV/JSON.'],
+    'video-to-url': ['Видео в URL и HTML5-код вставки', 'Мгновенная локальная ссылка Blob, генератор HTML5 <video>, захват обложки Poster (WebP/JPG) и Data URI (< 5 МБ) в браузере.'],
   },
   tr: {
     'resize-image': ['Görsel Boyutlandır', 'Genişlik ve yüksekliği piksel, yüzde veya sosyal şablonlarla değiştirin.'],
@@ -265,6 +266,7 @@ export const TOOL_CATALOG_RU_TR_HI: Record<
     'infinite-zoom-animation': ['Sonsuz Zoom Animasyon Oluşturucu', 'Spiral kolları ve PNG şeffaflığı ile 1080px’e kadar kesintisiz GIF, WebM veya MP4 döngüsü oluşturun.'],
     'website-image-analyzer': ['Web Görsel Tasarruf ve Hız Analizörü', 'URL veya HTML tarayın, gerçek WebP/JPG sıkıştırma ölçün, 3G/4G/Wi-Fi karşılaştırıp ZIP indirin.'],
     'ecommerce-product-photo-studio': ['E-Ticaret Ürün Fotoğraf Stüdyosu', 'Küresel mağazalar (Shopify, Amazon, Walmart, TikTok Shop, Temu/Shein) ve sosyal medya (Instagram, YouTube, Pinterest) için 23 şablon, SKU, ZIP ve CSV/JSON.'],
+    'video-to-url': ['Videoyu URL ve HTML5 Koduna Çevir', 'Tarayıcıda anında Blob URL, özelleştirilebilir HTML5 <video> yerleştirme kodu, WebP/JPG Poster karesi ve Data URI (< 5 MB) üretin.'],
   },
   hi: {
     'resize-image': ['इमेज रीसाइज़ करें', 'पिक्सेल, प्रतिशत या सोशल प्रीसेट से चौड़ाई और ऊँचाई बदलें।'],
@@ -395,5 +397,6 @@ export const TOOL_CATALOG_RU_TR_HI: Record<
     'infinite-zoom-animation': ['अनंत ज़ूम एनीमेशन जनरेटर', 'स्पाइरल भुजाओं व PNG पारदर्शिता के साथ 1080px तक सहज लूप GIF, WebM या MP4 100% लोकल बनाएँ।'],
     'website-image-analyzer': ['वेबसाइट इमेज बचत व स्पीड विश्लेषक', 'URL या HTML से वास्तविक WebP/JPG बचत मापें, 3G/4G/Wi-Fi गति देखें और ZIP डाउनलोड करें।'],
     'ecommerce-product-photo-studio': ['ई-कॉमर्स प्रोडक्ट फोटो स्टूडियो', '23 ग्लोबल स्टोर (Shopify, Amazon, Walmart, TikTok Shop, Temu/Shein) और सोशल मीडिया (Instagram, YouTube, Pinterest) प्रीसेट, SKU, ZIP व CSV/JSON।'],
+    'video-to-url': ['वीडियो से URL और HTML5 एम्बेड कोड', 'ब्राउज़र में तुरंत लोकल Blob URL, कस्टम HTML5 <video> कोड, WebP/JPG पोस्टर फ़्रेम और Data URI (< 5 MB) बनाएँ।'],
   },
 };

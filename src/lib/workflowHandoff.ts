@@ -66,6 +66,13 @@ export const VIDEO_HANDOFF_TARGETS: readonly WorkflowTarget[] = [
     labelAr: 'دامج مقاطع الفيديو السريع',
     labelEn: 'Video Merger & Joiner',
   },
+  {
+    toolId: 'video-to-url',
+    slug: 'video-to-url',
+    kind: 'video',
+    labelAr: 'محوّل الفيديو إلى رابط وتضمين HTML5',
+    labelEn: 'Video to URL & HTML5 Embed',
+  },
 ] as const;
 
 // Smart next-step priority chains per source tool slug

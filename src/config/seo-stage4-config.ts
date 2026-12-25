@@ -1040,4 +1040,86 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
       ],
     },
   },
+  'video-to-url': {
+    slug: 'video-to-url',
+    category: 'files',
+    toolId: 'video-to-url',
+    relatedSlugs: ['video-trimmer-aspect-resizer', 'video-to-audio', 'video-merger-joiner'],
+    ar: {
+      name: 'محوّل الفيديو إلى رابط وكود تضمين',
+      title: 'تحويل الفيديو إلى رابط مباشر وكود تضمين HTML5 <video> مجاناً | حلول الصور',
+      description:
+        'حوّل أي فيديو MP4 أو WebM أو MOV محلياً داخل المتصفح إلى رابط معاينة Blob URL فوري وكود تضمين HTML5 <video> مع التقاط صورة الغلاف Poster وتحويل المقاطع أقل من 5 MB إلى Data URI.',
+      keywords: [
+        'تحويل الفيديو الى رابط',
+        'كود تضمين فيديو html5',
+        'video to url converter',
+        'video to data uri base64',
+        'مولد كود video html مع غلاف poster',
+      ],
+      h1: 'محوّل الفيديو إلى رابط مباشر وكود تضمين HTML5 متكامل',
+      intro:
+        'أنشئ فوراً رابط معاينة محلي Blob URL لأي فيديو MP4 أو WebM أو MOV مع مولّد كود <video> المخصّص (controls, autoplay, loop, muted, playsinline)، والتقاط صورة الغلاف Poster بصيغة WebP/JPG، وتوليد Data URI للمقاطع أقل من 5 MB محلياً 100%.',
+      steps: [
+        'اختر ملف الفيديو من جهازك أو اسحبه لمنطقة الرفع أو جرّب فيديو العينة الفوري.',
+        'اضبط خصائص مشغل التضمين HTML5 والتقط أي إطار من الفيديو كصورة غلاف (Poster) بصيغة WebP أو JPG.',
+        'انسخ رابط Blob URL أو كود التضمين <video> أو رابط Video Data URI للمقاطع الأقل من 5 MB أو نزّل صفحة HTML كاملة.',
+      ],
+      faqs: [
+        {
+          question: 'هل يتم رفع ملف الفيديو إلى أي خادم عند تحويله لرابط؟',
+          answer:
+            'لا نهائياً؛ تتم معالجة الفيديو بالكامل محلياً في ذاكرة متصفحك، سواء عند إنشاء رابط Blob URL الفوري أو عند ترميز Data URI أو التقاط إطار الغلاف.',
+        },
+        {
+          question: 'ما الفرق بين رابط Blob URL ورابط Data URI للفيديو؟',
+          answer:
+            'رابط Blob URL قصير وفوري للمعاينة والاختبار أثناء جلستك الحالية مهما كان حجم الفيديو، بينما رابط Data URI يضمّن ملف الفيديو نفسه داخل كود HTML ليعمل مستقلاً بالكامل للمقاطع الأصغر من 5 MB.',
+        },
+        {
+          question: 'هل يمكنني التقاط صورة غلاف (Poster) وتضمينها داخل الكود تلقائياً؟',
+          answer:
+            'نعم، يمكنك تحريك شريط الفيديو إلى أي ثانية ثم الضغط على «التقاط الإطار الحالي» لتوليد صورة WebP أو JPG تُضاف تلقائياً كسمة poster داخل كود <video>.',
+        },
+      ],
+    },
+    en: {
+      name: 'Video to URL & HTML5 Embed Generator',
+      title: 'Video to URL & HTML5 <video> Embed Generator (Local & Free) | Image Solutions',
+      description:
+        'Convert MP4, WebM, MOV, and OGV videos locally in your browser into an instant Blob URL, customizable HTML5 <video> embed snippet, WebP/JPG Poster frame URI, and < 5 MB Data URI.',
+      keywords: [
+        'video to url converter',
+        'html5 video embed code generator',
+        'video to data uri base64',
+        'video blob url generator',
+        'video poster frame extractor',
+      ],
+      h1: 'Video to URL & HTML5 Embed Code Generator',
+      intro:
+        'Generate instant local Blob preview URLs, customizable HTML5 <video> tags (controls, autoplay, loop, muted, playsinline, responsive width), WebP/JPG poster frame URIs, and self-contained Data URIs for clips under 5 MB — 100% locally in your browser.',
+      steps: [
+        'Drop an MP4, WebM, MOV, M4V, or OGV video file or launch the instant interactive demo clip.',
+        'Configure HTML5 player attributes and scrub to capture any frame as a WebP or JPG poster image.',
+        'Copy the instant Blob URL, HTML5 <video> snippet, self-contained HTML page, or Data URI (< 5 MB) in one click.',
+      ],
+      faqs: [
+        {
+          question: 'Is my video uploaded to any external server?',
+          answer:
+            'Never. Blob URL creation, HTML5 embed generation, poster frame capture, and Data URI encoding run 100% locally inside your browser.',
+        },
+        {
+          question: 'When should I use Blob URL vs Video Data URI?',
+          answer:
+            'Use Blob URL for zero-overhead instant local preview regardless of file size, and use Video Data URI (< 5 MB) when you want a fully self-contained Base64 string embedded inside standalone HTML files.',
+        },
+        {
+          question: 'Can I capture a custom poster thumbnail directly inside this tool?',
+          answer:
+            'Yes. Scrub the video player to any timestamp and capture a compressed WebP or JPG poster frame to download or inject straight into your <video poster="..."> code.',
+        },
+      ],
+    },
+  },
 };

@@ -33,6 +33,7 @@ const SECTION_ICONS = {
 const INITIAL_VISIBLE_COUNT = 32;
 
 const FEATURED_TOOL_ORDER = [
+  'video-to-url',
   'ecommerce-product-photo-studio',
   'remove-object',
   'upscale-image',

@@ -43,8 +43,8 @@ export const SECTIONS: SectionDefinition[] = [
     descriptionEn:
       'Complete client-side File Solutions suite: CSV ↔ JSON, Markdown, metadata audit, Office & ODF conversion, ZIP/TAR/TAR.GZ archives, EPUB eBooks, JSON ↔ YAML ↔ XML ↔ INI, plus SQL Dump ↔ CSV/JSON/Excel, Subtitle Time-Shift (SRT/VTT/ASS/LRC), and Hash Audit, Binary Diff & File Split/Merge.',
     iconName: 'FolderKanban',
-    stageLabelAr: '22 أداة نشطة الآن',
-    stageLabelEn: '22 active file tools ready',
+    stageLabelAr: '25 أداة نشطة الآن',
+    stageLabelEn: '25 active file tools ready',
   },
   {
     id: 'text',
@@ -10618,6 +10618,121 @@ export const TOOLS: ToolDefinition[] = [
         'جهّز صور منتجاتك دفعة واحدة عبر 23 قالباً لمتاجر Shopify وAmazon وNoon وWalmart وTikTok Shop وTemu وShein ومنصات Instagram وYouTube وPinterest مع ظل واقعي وتسمية SKU وتصدير ZIP محلياً 100%.',
       descriptionEn:
         'Batch-frame, shadow, and optimize product photos across 23 store & social media presets including Shopify, Amazon, Noon, Walmart, TikTok Shop, Temu/Shein, Target/Zalando, Instagram, Pinterest, YouTube, and X locally with ZIP & CSV/JSON export.',
+    },
+    lastVerified: '2026-12-25',
+  },
+  {
+    id: 'video-to-url',
+    slug: 'video-to-url',
+    section: 'file',
+    categoryAr: 'تحويل الفيديو والروابط',
+    categoryEn: 'Video & Embed Tools',
+    nameAr: 'محوّل الفيديو إلى رابط وكود تضمين',
+    nameEn: 'Video to URL & HTML5 Embed Generator',
+    altNamesAr: [
+      'تحويل الفيديو إلى رابط مباشر',
+      'مولد كود تضمين فيديو HTML5',
+      'تحويل MP4 إلى Data URI',
+    ],
+    altNamesEn: [
+      'Video to Direct URL',
+      'HTML5 Video Embed Code Generator',
+      'Video to Blob & Data URI',
+    ],
+    shortDescAr:
+      'ولّد فوراً رابط Blob محلي للمعاينة، كود تضمين HTML5 <video> كامل الخصائص، صورة الغلاف Poster URI، وData URI للمقاطع أقل من 5 MB.',
+    shortDescEn:
+      'Generate instant local Blob preview URLs, customizable HTML5 <video> embed code, WebP/JPG Poster frame URIs, and Data URIs (< 5 MB) in your browser.',
+    longDescAr:
+      'أداة شاملة للمطورين وصنّاع المحتوى والمسوقين تعمل محلياً 100% داخل متصفحك لتحويل ملفات الفيديو (MP4, WebM, MOV, M4V, OGV) إلى رابط معاينة محلي مؤقت (Blob URL) جاهز للمعاينة، مع مولّد احترافي لكود التضمين HTML5 (<video> مع controls وautoplay وloop وmuted وplaysinline)، وإمكانية التقاط أي إطار من الفيديو كصورة غلاف (Poster) بصيغة WebP/JPG وتضمينها تلقائياً داخل الكود، إضافة إلى ترميز Data URI مباشر للمقاطع الأصغر من 5 MB أو تصدير صفحة HTML مستقلة جاهزة.',
+    longDescEn:
+      'A 100% browser-local tool for developers and creators that turns MP4, WebM, MOV, M4V, and OGV clips into instant temporary local preview links (Blob URLs), customizable HTML5 <video> embed snippets (controls, autoplay, loop, muted, playsinline, preload, responsive width), captured WebP/JPG Poster frame Data URIs, and self-contained Data URIs for clips under 5 MB — without uploading a single byte.',
+    keywords: [
+      'تحويل الفيديو إلى رابط',
+      'كود تضمين فيديو html5',
+      'video to url',
+      'html5 video embed generator',
+      'video to data uri base64',
+      'video blob url preview',
+      'استخراج صورة غلاف الفيديو poster',
+    ],
+    synonyms: ['video to link', 'video embed generator', 'تحويل الفيديو الى كود html'],
+    searchPhrases: [
+      'تحويل الفيديو الى رابط مباشر وكود تضمين html5',
+      'convert video to blob url and html5 video tag locally',
+    ],
+    iconName: 'Link2',
+    supportedInputFormats: ['MP4', 'WebM', 'MOV', 'M4V', 'OGV'],
+    supportedOutputFormats: ['Blob URL', 'HTML5', 'Data URI', 'WebP', 'JPG'],
+    maxFileSizeMB: 500,
+    engineLocation: 'browser',
+    status: 'available',
+    isNew: true,
+    workbenchMode: 'video-to-url',
+    stepsAr: [
+      'اسحب ملف الفيديو أو اختره من جهازك أو اضغط على زر «تجربة بفيديو عينة فوري».',
+      'اضبط خصائص مشغل HTML5 والتقط أي لقطة من شريط الفيديو كصورة غلاف Poster بصيغة WebP أو JPG.',
+      'انسخ رابط Blob URL الفوري أو كود <video> المخصّص أو Data URI للمقاطع أقل من 5 MB أو نزّل صفحة HTML كاملة.',
+    ],
+    stepsEn: [
+      'Drop an MP4, WebM, MOV, M4V, or OGV video or click Try Instant Demo Video.',
+      'Toggle HTML5 player flags and scrub to capture any frame as a compressed WebP or JPG poster.',
+      'Copy your Blob URL, HTML5 <video> snippet, Data URI (< 5 MB), or download a complete HTML page.',
+    ],
+    featuresAr: [
+      'توليد رابط معاينة محلي فوري (Blob URL) مهما كان حجم الفيديو بدون رفع أي ملف لسيرفر.',
+      'مولّد كود HTML5 <video> تفاعلي مع أزرار controls وautoplay وloop وmuted وplaysinline والعرض المتجاوب 100%.',
+      'التقاط إطار الغلاف (Poster Frame) مباشرة من شريط الفيديو بصيغة WebP أو JPG ونسخ رابطه أو تضمينه تلقائياً.',
+      'توليد رابط Data URI كامل بصيغة Base64 للمقاطع الأصغر من 5 MB لتضمينها داخل صفحات HTML المستقلة.',
+      'إمكانية تنزيل صفحة HTML5 كاملة جاهزة للفتح أو ربط الفيديو مباشرة بأدوات القص والضغط والدمج.',
+    ],
+    featuresEn: [
+      'Instant temporary local Blob URL generation for videos of any size with zero server uploads.',
+      'Customizable HTML5 <video> embed builder supporting controls, autoplay, loop, muted, playsinline, preload, and responsive 100% sizing.',
+      'Interactive Poster Frame capture directly from any video timestamp in compressed WebP or JPG with auto-embed toggle.',
+      'Self-contained Base64 Data URI encoder for clips under 5 MB plus downloadable standalone HTML5 page export.',
+      'Built-in instant demo clip generator plus seamless workflow handoff to video trimmer, compressor, and merger tools.',
+    ],
+    limitationsAr: [
+      'تقتصر ميزة توليد Video Data URI على المقاطع الأصغر من 5 ميجابايت حفاظاً على سرعة المتصفح، بينما يعمل رابط Blob URL مع جميع الأحجام.',
+      'روابط Blob URL صالحة داخل جلسة المتصفح الحالية فقط على جهازك.',
+    ],
+    limitationsEn: [
+      'Base64 Video Data URI generation is capped at clips under 5 MB to protect browser memory; Blob URL works with any video size.',
+      'Local Blob URLs are valid only within the active browser session on your device.',
+    ],
+    relatedToolIds: ['video-trimmer-aspect-resizer', 'video-to-audio', 'video-merger-joiner'],
+    faqs: makeToolFaqs(
+      'محوّل الفيديو إلى رابط وكود تضمين',
+      'Video to URL & HTML5 Embed Generator',
+      [
+        [
+          'هل يُرفع ملف الفيديو إلى الإنترنت لتوليد الرابط؟',
+          'Is my video uploaded anywhere to generate the URL?',
+          'لا، يتم توليد رابط Blob URL وكود HTML5 وصورة الغلاف وData URI محلياً 100% داخل متصفحك.',
+          'No. Blob URLs, HTML5 embed snippets, poster captures, and Data URIs are generated 100% locally inside your browser.',
+        ],
+        [
+          'لماذا يُحدد حد 5 ميجابايت لرابط Data URI؟',
+          'Why is Data URI limited to clips under 5 MB?',
+          'لأن ترميز Base64 يزيد حجم النص بنحو 33%، وأكواد HTML الضخمة جداً تبطئ المتصفحات؛ لذا للمقاطع الأكبر ننصح بضغط الفيديو أولاً أو استخدام Blob URL.',
+          'Base64 adds ~33% text overhead; huge multi-megabyte inline Data URIs slow down browsers, so use Blob URL or compress larger clips first.',
+        ],
+        [
+          'كيف أستخرج صورة غلاف الفيديو (Poster) وأضيفها للكود؟',
+          'How do I capture and embed a video poster frame?',
+          'حرّك شريط التقدم أو أوقف الفيديو عند اللقطة المناسبة ثم اضغط «التقاط الإطار الحالي» لتوليد صورة WebP/JPG وتضمينها تلقائياً داخل وسم <video>.',
+          'Scrub or pause at the desired moment and click Capture Frame to generate a compressed WebP/JPG poster and auto-insert it into poster="...".',
+        ],
+      ]
+    ),
+    seo: {
+      titleAr: 'محوّل الفيديو إلى رابط مباشر وكود تضمين HTML5 <video> | حلول الصور',
+      titleEn: 'Video to URL & HTML5 <video> Embed Generator — Local Blob & Data URI',
+      descriptionAr:
+        'حوّل الفيديو محلياً إلى رابط معاينة Blob URL وكود تضمين HTML5 <video> والتقط صورة الغلاف Poster مع دعم Data URI للمقاطع أقل من 5 MB.',
+      descriptionEn:
+        'Turn MP4, WebM, MOV, and OGV clips into instant local Blob preview URLs, customizable HTML5 <video> embed code, WebP/JPG poster URIs, and <5 MB Data URIs.',
     },
     lastVerified: '2026-12-25',
   },

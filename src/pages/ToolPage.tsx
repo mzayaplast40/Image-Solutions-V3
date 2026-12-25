@@ -284,6 +284,11 @@ const ImageUpscalerWorkbench = lazy(() =>
     default: m.ImageUpscalerWorkbench,
   }))
 );
+const VideoToUrlWorkbench = lazy(() =>
+  import('../components/workspace/VideoToUrlWorkbench.tsx').then((m) => ({
+    default: m.VideoToUrlWorkbench,
+  }))
+);
 const ColorContrastWorkbench = lazy(() =>
   import('../components/workspace/ColorContrastWorkbench.tsx').then((m) => ({ default: m.ColorContrastWorkbench }))
 );
@@ -1031,6 +1036,10 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
       return <VideoMergerWorkbench />;
     }
 
+    if (tool.workbenchMode === 'video-to-url') {
+      return <VideoToUrlWorkbench />;
+    }
+
     if (tool.workbenchMode === 'droste-effect-generator') {
       return <DrosteEffectWorkbench />;
     }
@@ -1409,7 +1418,8 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
               tool.id === 'website-image-analyzer' ||
               tool.id === 'remove-object' ||
               tool.id === 'upscale-image' ||
-              tool.id === 'ecommerce-product-photo-studio'
+              tool.id === 'ecommerce-product-photo-studio' ||
+              tool.id === 'video-to-url'
             }
           >
             {renderWorkspace()}

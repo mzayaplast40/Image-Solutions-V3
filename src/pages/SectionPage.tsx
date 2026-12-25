@@ -175,7 +175,7 @@ export function SectionPage({ forcedLang }: SectionPageProps = {}) {
         </section>
       )}
 
-      {/* Active Tools — all 128 platform tools are live */}
+      {/* Active Tools — all 129 platform tools are live */}
     </div>
   );
 }

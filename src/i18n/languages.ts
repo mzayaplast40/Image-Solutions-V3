@@ -959,7 +959,7 @@ const SECTION_TRANSLATIONS: Record<
   es: {
     image: { name: 'Soluciones de Imagen', stageLabel: '38 herramientas activas ahora', description: 'Redimensiona, recorta, comprime, convierte y diseña imágenes localmente.' },
     pdf: { name: 'Soluciones PDF', description: 'Combina, divide, comprime, edita y convierte documentos PDF en tu navegador.' },
-    file: { name: 'Soluciones de Archivos', stageLabel: '22 herramientas activas ahora', description: 'Convierte CSV, JSON, archivos ZIP, subtítulos, SQL, códigos de barras, grabación de pantalla y recorte/redimensionado de vídeo.' },
+    file: { name: 'Soluciones de Archivos', stageLabel: '25 herramientas activas ahora', description: 'Convierte CSV, JSON, archivos ZIP, subtítulos, SQL, códigos de barras, grabación de pantalla y recorte/redimensionado de vídeo.' },
     text: {
       name: 'Soluciones de Texto',
       stageLabel: '14 herramientas activas ahora',
@@ -975,7 +975,7 @@ const SECTION_TRANSLATIONS: Record<
   fr: {
     image: { name: 'Solutions Image', stageLabel: '38 outils actifs maintenant', description: 'Redimensionnez, recadrez, compressez et convertissez vos images localement.' },
     pdf: { name: 'Solutions PDF', description: 'Fusionnez, divisez, compressez, éditez et convertissez vos PDF dans le navigateur.' },
-    file: { name: 'Solutions Fichiers', stageLabel: '22 outils actifs maintenant', description: 'Convertissez CSV, JSON, ZIP, sous-titres, codes-barres, enregistreur d’écran, découpe/redimensionnement vidéo et données.' },
+    file: { name: 'Solutions Fichiers', stageLabel: '25 outils actifs maintenant', description: 'Convertissez CSV, JSON, ZIP, sous-titres, codes-barres, enregistreur d’écran, découpe/redimensionnement vidéo et données.' },
     text: {
       name: 'Solutions Texte',
       stageLabel: '14 outils actifs maintenant',
@@ -991,7 +991,7 @@ const SECTION_TRANSLATIONS: Record<
   de: {
     image: { name: 'Bild-Lösungen', stageLabel: '38 aktive Tools bereit', description: 'Bilder lokal skalieren, zuschneiden, komprimieren und konvertieren.' },
     pdf: { name: 'PDF-Lösungen', description: 'PDFs im Browser zusammenfügen, teilen, komprimieren, bearbeiten und konvertieren.' },
-    file: { name: 'Datei-Lösungen', stageLabel: '22 aktive Tools bereit', description: 'CSV, JSON, ZIP-Archive, Untertitel, Barcodes, Bildschirmrekorder, Video-Trimmer & Resizer und Datenformate umwandeln.' },
+    file: { name: 'Datei-Lösungen', stageLabel: '25 aktive Tools bereit', description: 'CSV, JSON, ZIP-Archive, Untertitel, Barcodes, Bildschirmrekorder, Video-Trimmer & Resizer und Datenformate umwandeln.' },
     text: {
       name: 'Text-Lösungen',
       stageLabel: '14 aktive Tools bereit',
@@ -1007,7 +1007,7 @@ const SECTION_TRANSLATIONS: Record<
   pt: {
     image: { name: 'Soluções de Imagem', stageLabel: '38 ferramentas ativas agora', description: 'Redimensione, recorte, comprima e converta imagens localmente.' },
     pdf: { name: 'Soluções PDF', description: 'Mescle, divida, comprima, edite e converta PDFs no navegador.' },
-    file: { name: 'Soluções de Arquivos', stageLabel: '22 ferramentas ativas agora', description: 'Converta CSV, JSON, ZIP, legendas, códigos de barras, gravador de tela, corte/redimensionamento de vídeo e dados.' },
+    file: { name: 'Soluções de Arquivos', stageLabel: '25 ferramentas ativas agora', description: 'Converta CSV, JSON, ZIP, legendas, códigos de barras, gravador de tela, corte/redimensionamento de vídeo e dados.' },
     text: {
       name: 'Soluções de Texto',
       stageLabel: '14 ferramentas ativas agora',
@@ -1023,7 +1023,7 @@ const SECTION_TRANSLATIONS: Record<
   hi: {
     image: { name: 'इमेज समाधान', stageLabel: '38 सक्रिय टूल तैयार', description: 'ब्राउज़र में इमेज रीसाइज़, क्रॉप, कम्प्रेस और कन्वर्ट करें।' },
     pdf: { name: 'PDF समाधान', description: 'PDF मर्ज, स्प्लिट, कम्प्रेस, एडिट और कन्वर्ट करें।' },
-    file: { name: 'फ़ाइल समाधान', stageLabel: '22 सक्रिय टूल तैयार', description: 'CSV, JSON, ZIP, बारकोड, स्क्रीन रिकॉर्डर, वीडियो ट्रिमर व रीसाइज़र और डेटा फ़ाइलों को सुरक्षित बदलें।' },
+    file: { name: 'फ़ाइल समाधान', stageLabel: '25 सक्रिय टूल तैयार', description: 'CSV, JSON, ZIP, बारकोड, स्क्रीन रिकॉर्डर, वीडियो ट्रिमर व रीसाइज़र और डेटा फ़ाइलों को सुरक्षित बदलें।' },
     text: {
       name: 'टेक्स्ट समाधान',
       stageLabel: '14 सक्रिय टूल तैयार',
@@ -1039,7 +1039,7 @@ const SECTION_TRANSLATIONS: Record<
   ru: {
     image: { name: 'Решения для изображений', stageLabel: '38 активных инструментов', description: 'Изменение размера, обрезка, сжатие, конвертация и дизайн изображений локально.' },
     pdf: { name: 'Решения для PDF', description: 'Объединяйте, разделяйте, сжимайте, редактируйте и конвертируйте PDF прямо в браузере.' },
-    file: { name: 'Решения для файлов', stageLabel: '22 активных инструмента', description: 'CSV, JSON, ZIP, субтитры, SQL, штрих-коды, запись экрана, обрезка и изменение пропорций видео.' },
+    file: { name: 'Решения для файлов', stageLabel: '25 активных инструментов', description: 'CSV, JSON, ZIP, субтитры, SQL, штрих-коды, запись экрана, обрезка и изменение пропорций видео.' },
     text: {
       name: 'Решения для текста',
       stageLabel: '14 активных инструментов',
@@ -1055,7 +1055,7 @@ const SECTION_TRANSLATIONS: Record<
   zh: {
     image: { name: '图片解决方案', stageLabel: '38 款工具现已上线', description: '在浏览器本地完成缩放、裁剪、压缩、转换与视觉设计。' },
     pdf: { name: 'PDF 解决方案', description: '在线合并、拆分、压缩、编辑和转换 PDF 文档。' },
-    file: { name: '文件解决方案', stageLabel: '22 款工具现已上线', description: '安全转换 CSV、JSON、ZIP、字幕、SQL、条形码、屏幕录制与视频裁剪缩放。' },
+    file: { name: '文件解决方案', stageLabel: '25 款工具现已上线', description: '安全转换 CSV、JSON、ZIP、字幕、SQL、条形码、屏幕录制与视频裁剪缩放。' },
     text: {
       name: '文本解决方案',
       stageLabel: '14 款工具现已上线',
@@ -1071,7 +1071,7 @@ const SECTION_TRANSLATIONS: Record<
   ja: {
     image: { name: '画像ソリューション', stageLabel: '38個のツールが稼働中', description: 'リサイズ、切り抜き、圧縮、変換、デザインをブラウザでローカル処理。' },
     pdf: { name: 'PDF ソリューション', description: 'PDF の結合、分割、圧縮、編集、変換をブラウザ内で完結。' },
-    file: { name: 'ファイルソリューション', stageLabel: '22個のツールが稼働中', description: 'CSV、JSON、ZIP、字幕、SQL、バーコード、画面録画、動画トリマー＆リサイズを安全に処理。' },
+    file: { name: 'ファイルソリューション', stageLabel: '25個のツールが稼働中', description: 'CSV、JSON、ZIP、字幕、SQL、バーコード、画面録画、動画トリマー＆リサイズを安全に処理。' },
     text: {
       name: 'テキストソリューション',
       stageLabel: '14個のツールが稼働中',
@@ -1087,7 +1087,7 @@ const SECTION_TRANSLATIONS: Record<
   ko: {
     image: { name: '이미지 솔루션', stageLabel: '38개 도구 활성', description: '브라우저에서 로컬로 크기 조정, 자르기, 압축, 변환 및 디자인을 처리합니다.' },
     pdf: { name: 'PDF 솔루션', description: 'PDF 병합, 분할, 압축, 편집, 변환을 브라우저에서 바로 실행하세요.' },
-    file: { name: '파일 솔루션', stageLabel: '22개 도구 활성', description: 'CSV, JSON, ZIP, 자막, SQL, 바코드, 화면 녹화 및 영상 자르기·비율 변환을 안전하게 처리합니다.' },
+    file: { name: '파일 솔루션', stageLabel: '25개 도구 활성', description: 'CSV, JSON, ZIP, 자막, SQL, 바코드, 화면 녹화 및 영상 자르기·비율 변환을 안전하게 처리합니다.' },
     text: {
       name: '텍스트 솔루션',
       stageLabel: '14개 도구 활성',
@@ -1103,7 +1103,7 @@ const SECTION_TRANSLATIONS: Record<
   tr: {
     image: { name: 'Görsel Çözümleri', stageLabel: '38 aktif araç hazır', description: 'Tarayıcıda yerel olarak boyutlandırma, kırpma, sıkıştırma ve dönüştürme.' },
     pdf: { name: 'PDF Çözümleri', description: 'PDF dosyalarını tarayıcıda birleştirin, bölün, sıkıştırın ve dönüştürün.' },
-    file: { name: 'Dosya Çözümleri', stageLabel: '22 aktif araç hazır', description: 'CSV, JSON, ZIP, altyazı, SQL, barkod, ekran kaydedici, video kırpıcı/boyutlandırıcı ve veri formatlarını işleyin.' },
+    file: { name: 'Dosya Çözümleri', stageLabel: '25 aktif araç hazır', description: 'CSV, JSON, ZIP, altyazı, SQL, barkod, ekran kaydedici, video kırpıcı/boyutlandırıcı ve veri formatlarını işleyin.' },
     text: {
       name: 'Metin Çözümleri',
       stageLabel: '14 aktif araç hazır',
@@ -1119,7 +1119,7 @@ const SECTION_TRANSLATIONS: Record<
   it: {
     image: { name: 'Soluzioni Immagini', stageLabel: '38 strumenti attivi ora', description: 'Ridimensiona, ritaglia, comprimi, converti e progetta immagini localmente.' },
     pdf: { name: 'Soluzioni PDF', description: 'Unisci, dividi, comprimi, modifica e converti PDF direttamente nel browser.' },
-    file: { name: 'Soluzioni File', stageLabel: '22 strumenti attivi ora', description: 'Converti CSV, JSON, ZIP, sottotitoli, SQL, codici a barre, registratore schermo, taglio e ridimensionamento video.' },
+    file: { name: 'Soluzioni File', stageLabel: '25 strumenti attivi ora', description: 'Converti CSV, JSON, ZIP, sottotitoli, SQL, codici a barre, registratore schermo, taglio e ridimensionamento video.' },
     text: {
       name: 'Soluzioni Testo',
       stageLabel: '14 strumenti attivi ora',
@@ -1135,7 +1135,7 @@ const SECTION_TRANSLATIONS: Record<
   bn: {
     image: { name: 'ইমেজ সমাধান', stageLabel: '৩৮টি সক্রিয় টুল প্রস্তুত', description: 'ব্রাউজারে লোকালি রিসাইজ, ক্রপ, কমপ্রেস, কনভার্ট ও ডিজাইন করুন।' },
     pdf: { name: 'PDF সমাধান', description: 'PDF মার্জ, স্প্লিট, কমপ্রেস, এডিট ও কনভার্ট করুন।' },
-    file: { name: 'ফাইল সমাধান', stageLabel: '২২টি সক্রিয় টুল প্রস্তুত', description: 'CSV, JSON, ZIP, সাবটাইটেল, SQL, বারকোড, স্ক্রিন রেকর্ডার, ভিডিও ট্রিমার ও রিসাইজার কনভার্ট করুন।' },
+    file: { name: 'ফাইল সমাধান', stageLabel: '২৫টি সক্রিয় টুল প্রস্তুত', description: 'CSV, JSON, ZIP, সাবটাইটেল, SQL, বারকোড, স্ক্রিন রেকর্ডার, ভিডিও ট্রিমার ও রিসাইজার কনভার্ট করুন।' },
     text: {
       name: 'টেক্সট সমাধান',
       stageLabel: '১৪টি সক্রিয় টুল প্রস্তুত',
@@ -1151,7 +1151,7 @@ const SECTION_TRANSLATIONS: Record<
   id: {
     image: { name: 'Solusi Gambar', stageLabel: '38 alat aktif sekarang', description: 'Ubah ukuran, potong, kompres, konversi, dan desain gambar secara lokal.' },
     pdf: { name: 'Solusi PDF', description: 'Gabung, pisah, kompres, edit, dan konversi dokumen PDF langsung di browser.' },
-    file: { name: 'Solusi File', stageLabel: '22 alat aktif sekarang', description: 'Konversi CSV, JSON, ZIP, subtitle, SQL, barcode, perekam layar, pemotong & pengubah rasio video.' },
+    file: { name: 'Solusi File', stageLabel: '25 alat aktif sekarang', description: 'Konversi CSV, JSON, ZIP, subtitle, SQL, barcode, perekam layar, pemotong & pengubah rasio video.' },
     text: {
       name: 'Solusi Teks',
       stageLabel: '14 alat aktif sekarang',
