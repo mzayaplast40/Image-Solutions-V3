@@ -13,6 +13,7 @@ import { useApp } from '../../context/AppContext.tsx';
 import { useHistory } from '../../hooks/useHistory.ts';
 import { formatBytes } from '../../lib/imageEngine.ts';
 import { HistoryControls } from './HistoryControls.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import {
   PASSPORT_BG_SWATCHES,
   PASSPORT_PRESETS,
@@ -401,7 +402,12 @@ export function PassportPhotoWorkbench() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Live Canvas Preview */}
         <div className="flex flex-col items-center gap-4 lg:sticky lg:top-[72px] lg:col-span-7 lg:self-start">
-          <div className="relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-6">
+          <ZoomPanViewport
+            requireHandForSinglePointer={false}
+            resetKey={`${viewMode}-${preset.id}-${singleW}x${singleH}`}
+            viewportClassName="flex min-h-[340px] w-full items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]"
+            contentClassName="flex items-center justify-center p-6"
+          >
             {/* Single photo preview + biometric guide overlay */}
             <div className={`relative ${viewMode === 'single' ? 'block' : 'hidden'}`}>
               <canvas
@@ -480,7 +486,7 @@ export function PassportPhotoWorkbench() {
               }`}
               style={{ maxWidth: '100%' }}
             />
-          </div>
+          </ZoomPanViewport>
 
           <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
             <span className="font-mono-tabular">

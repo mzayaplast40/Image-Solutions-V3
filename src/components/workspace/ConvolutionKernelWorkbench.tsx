@@ -26,6 +26,7 @@ import {
 } from '../../lib/convolutionEngine.ts';
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
 import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 
 const MATRIX_SIZES: KernelSize[] = [3, 5, 7];
 const EDGE_MODES: EdgeHandling[] = ['extend', 'mirror', 'wrap', 'transparent'];
@@ -552,13 +553,20 @@ export function ConvolutionKernelWorkbench() {
               </button>
             </div>
 
-            <div className="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[repeating-conic-gradient(#cbd5e1_0%_25%,#f1f5f9_0%_50%)] bg-[length:16px_16px] min-h-[260px] flex items-center justify-center">
+            <div className="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[repeating-conic-gradient(#cbd5e1_0%_25%,#f1f5f9_0%_50%)] bg-[length:16px_16px]">
               {isProcessing && (
-                <div className="absolute top-3 end-3 z-20 inline-flex items-center gap-1.5 rounded-lg bg-black/70 px-2.5 py-1 text-[11px] font-bold text-white">
+                <div className="absolute top-3 end-3 z-30 inline-flex items-center gap-1.5 rounded-lg bg-black/70 px-2.5 py-1 text-[11px] font-bold text-white">
                   <Loader2 className="h-3 w-3 animate-spin" />
                   <span>{ui.processingLabel}</span>
                 </div>
               )}
+
+              <ZoomPanViewport
+                requireHandForSinglePointer={viewMode === 'split'}
+                resetKey={viewMode}
+                viewportClassName="flex min-h-[260px] w-full items-center justify-center"
+                contentClassName="flex w-full items-center justify-center"
+              >
 
               {sourceUrl && outputUrl && viewMode === 'split' && (
                 <div dir="ltr" className="relative w-full select-none">
@@ -608,6 +616,7 @@ export function ConvolutionKernelWorkbench() {
                   className="w-full h-auto block max-h-[500px] object-contain mx-auto"
                 />
               )}
+              </ZoomPanViewport>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-xs">

@@ -19,6 +19,7 @@ import {
   type ColorSwatchInfo,
 } from '../../lib/colorDesignEngine.ts';
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 
 const SAMPLE_IMAGES = [
   {
@@ -443,56 +444,60 @@ export function ImageColorPickerWorkbench() {
               </div>
             </div>
           ) : (
-            <div className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-2">
-              <div className="relative flex items-center justify-center">
+            <>
+            <ZoomPanViewport
+              requireHandForSinglePointer={true}
+              viewportClassName="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)]"
+              contentClassName="flex items-center justify-center p-2"
+            >
+              <canvas
+                ref={canvasRef}
+                onMouseMove={handleCanvasMove}
+                onMouseLeave={() => {
+                  setHoverPos(null);
+                  setHoverColor(null);
+                }}
+                onClick={handleCanvasClick}
+                className="max-h-[480px] w-auto max-w-full cursor-crosshair rounded-xl object-contain"
+              />
+            </ZoomPanViewport>
+
+            {/* Pixel Magnifier Loupe (fixed viewport coords outside transformed stage) */}
+            {hoverPos && hoverColor && (
+              <div
+                className="pointer-events-none fixed z-50 hidden flex-col items-center gap-1.5 rounded-2xl border-2 border-white/80 bg-[#0B0B12]/92 p-1.5 shadow-2xl md:flex"
+                style={{
+                  left: hoverPos.clientX + 24,
+                  top: Math.max(12, hoverPos.clientY - LOUPE_SIZE - 44),
+                }}
+              >
                 <canvas
-                  ref={canvasRef}
-                  onMouseMove={handleCanvasMove}
-                  onMouseLeave={() => {
-                    setHoverPos(null);
-                    setHoverColor(null);
-                  }}
-                  onClick={handleCanvasClick}
-                  className="max-h-[480px] w-auto max-w-full cursor-crosshair rounded-xl object-contain"
+                  ref={loupeCanvasRef}
+                  width={LOUPE_SIZE}
+                  height={LOUPE_SIZE}
+                  className="rounded-xl"
+                  style={{ imageRendering: 'pixelated' }}
                 />
-
-                {/* Pixel Magnifier Loupe */}
-                {hoverPos && hoverColor && (
-                  <div
-                    className="pointer-events-none fixed z-50 hidden flex-col items-center gap-1.5 rounded-2xl border-2 border-white/80 bg-[#0B0B12]/92 p-1.5 shadow-2xl md:flex"
-                    style={{
-                      left: hoverPos.clientX + 24,
-                      top: Math.max(12, hoverPos.clientY - LOUPE_SIZE - 44),
-                    }}
-                  >
-                    <canvas
-                      ref={loupeCanvasRef}
-                      width={LOUPE_SIZE}
-                      height={LOUPE_SIZE}
-                      className="rounded-xl"
-                      style={{ imageRendering: 'pixelated' }}
+                <div className="flex w-full items-center justify-between gap-2 px-1.5 pb-0.5 text-[11px] font-mono-tabular text-white">
+                  <span className="inline-flex items-center gap-1.5 font-bold">
+                    <span
+                      className="h-3.5 w-3.5 rounded-full border border-white/60"
+                      style={{ backgroundColor: hoverColor.hex }}
                     />
-                    <div className="flex w-full items-center justify-between gap-2 px-1.5 pb-0.5 text-[11px] font-mono-tabular text-white">
-                      <span className="inline-flex items-center gap-1.5 font-bold">
-                        <span
-                          className="h-3.5 w-3.5 rounded-full border border-white/60"
-                          style={{ backgroundColor: hoverColor.hex }}
-                        />
-                        {hoverColor.hex}
-                      </span>
-                      <span className="text-[10px] text-white/70">
-                        {hoverPos.imgX},{hoverPos.imgY}
-                      </span>
-                    </div>
-                  </div>
-                )}
+                    {hoverColor.hex}
+                  </span>
+                  <span className="text-[10px] text-white/70">
+                    {hoverPos.imgX},{hoverPos.imgY}
+                  </span>
+                </div>
               </div>
+            )}
 
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-2 text-[11px] font-mono-tabular text-[var(--text-secondary)]">
-                <span>{imageName}</span>
-                <span>{imageSize.w} × {imageSize.h} px</span>
-              </div>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-2 text-[11px] font-mono-tabular text-[var(--text-secondary)]">
+              <span>{imageName}</span>
+              <span>{imageSize.w} × {imageSize.h} px</span>
             </div>
+            </>
           )}
         </div>
 

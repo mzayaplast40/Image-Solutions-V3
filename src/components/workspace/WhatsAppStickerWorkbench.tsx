@@ -14,6 +14,7 @@ import { useApp } from '../../context/AppContext.tsx';
 import { useHistory } from '../../hooks/useHistory.ts';
 import { formatBytes } from '../../lib/imageEngine.ts';
 import { HistoryControls } from './HistoryControls.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import {
   evaluateStickerFileLimits,
   exportStickerCanvasBlob,
@@ -287,22 +288,29 @@ export function WhatsAppStickerWorkbench() {
                 />
               </div>
 
-              <div
-                className="mx-auto flex aspect-square max-w-[420px] items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)]"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(45deg, rgba(148,163,184,0.22) 25%, transparent 25%), linear-gradient(-45deg, rgba(148,163,184,0.22) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(148,163,184,0.22) 75%), linear-gradient(-45deg, transparent 75%, rgba(148,163,184,0.22) 75%)',
-                  backgroundSize: '20px 20px',
-                  backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
-                }}
+              <ZoomPanViewport
+                requireHandForSinglePointer={false}
+                resetKey={`${options.shape}-${options.format}`}
+                viewportClassName="mx-auto flex aspect-square max-w-[460px] items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]"
+                contentClassName="flex h-full w-full items-center justify-center p-4"
               >
-                <canvas
-                  ref={canvasRef}
-                  width={STICKER_CANVAS_SIZE}
-                  height={STICKER_CANVAS_SIZE}
-                  className="h-full w-full object-contain"
-                />
-              </div>
+                <div
+                  className="flex aspect-square w-full max-w-[400px] items-center justify-center overflow-hidden rounded-lg"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(45deg, rgba(148,163,184,0.22) 25%, transparent 25%), linear-gradient(-45deg, rgba(148,163,184,0.22) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(148,163,184,0.22) 75%), linear-gradient(-45deg, transparent 75%, rgba(148,163,184,0.22) 75%)',
+                    backgroundSize: '20px 20px',
+                    backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+                  }}
+                >
+                  <canvas
+                    ref={canvasRef}
+                    width={STICKER_CANVAS_SIZE}
+                    height={STICKER_CANVAS_SIZE}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+              </ZoomPanViewport>
 
               {/* Size compliance readout */}
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs">

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Download, FileCode2, ShieldCheck, Sparkles } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import { PIXEL_MOSAIC_UI } from '../../i18n/stage3ToolsStrings.ts';
 import {
   MOSAIC_PALETTES,
@@ -310,12 +311,16 @@ export function PixelArtMosaicWorkbench() {
 
         {/* Live Canvas + Color Usage + Export */}
         <div className="flex flex-col gap-4 lg:col-span-8">
-          <div className="flex min-h-[380px] flex-1 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+          <ZoomPanViewport
+            className="min-h-[380px] flex-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)]"
+            contentClassName="p-4 pb-12"
+            requireHandForSinglePointer={false}
+          >
             <canvas
               ref={canvasRef}
               className="max-h-[520px] w-auto max-w-full rounded-xl shadow-xl"
             />
-          </div>
+          </ZoomPanViewport>
 
           {grid && grid.colorUsage.length > 0 && (
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">

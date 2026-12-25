@@ -23,6 +23,7 @@ import { formatBytes, loadImageFromFile, loadImageFromSrc } from '../../lib/imag
 import { useHistory } from '../../hooks/useHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
 import { UploadSourceMenu } from '../upload/UploadSourceMenu.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 
 interface GridSplitConfig {
   presetId: GridSplitPreset['id'];
@@ -684,12 +685,17 @@ export function GridSplitterWorkbench() {
               </span>
             </div>
 
-            <div className="flex min-h-[240px] items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3">
+            <ZoomPanViewport
+              requireHandForSinglePointer={false}
+              resetKey={`${sourceName}-${cols}x${rows}`}
+              viewportClassName="flex min-h-[240px] items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]"
+              contentClassName="flex items-center justify-center p-3"
+            >
               <canvas
                 ref={overlayCanvasRef}
                 className="max-h-[420px] max-w-full rounded-lg object-contain"
               />
-            </div>
+            </ZoomPanViewport>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-[var(--text-secondary)]">

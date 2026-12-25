@@ -15,6 +15,7 @@ import {
 import { useApp } from '../../context/AppContext.tsx';
 import { useHistory } from '../../hooks/useHistory.ts';
 import { formatBytes } from '../../lib/imageEngine.ts';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import {
   buildSignatureSvg,
   DEFAULT_SIGNATURE_STATE,
@@ -371,34 +372,40 @@ export function SignatureMakerWorkbench() {
               </div>
             </div>
 
-            <div
-              className={`relative overflow-hidden rounded-xl border-2 border-[var(--border-subtle)] ${
-                doc.mode === 'draw' ? 'cursor-crosshair touch-none' : ''
-              }`}
-              style={backdropStyle}
+            <ZoomPanViewport
+              requireHandForSinglePointer={doc.mode === 'draw'}
+              viewportClassName="rounded-xl border-2 border-[var(--border-subtle)]"
+              contentClassName="w-full"
             >
-              <canvas
-                ref={canvasRef}
-                width={LOGICAL_WIDTH}
-                height={LOGICAL_HEIGHT}
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerUp={finishStroke}
-                onPointerCancel={finishStroke}
-                onPointerLeave={finishStroke}
-                className="block h-auto w-full aspect-[880/320] select-none"
-                aria-label={t('لوحة التوقيع الإلكتروني', 'Electronic signature canvas')}
-              />
+              <div
+                className={`relative w-full ${
+                  doc.mode === 'draw' ? 'cursor-crosshair touch-none' : ''
+                }`}
+                style={backdropStyle}
+              >
+                <canvas
+                  ref={canvasRef}
+                  width={LOGICAL_WIDTH}
+                  height={LOGICAL_HEIGHT}
+                  onPointerDown={handlePointerDown}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={finishStroke}
+                  onPointerCancel={finishStroke}
+                  onPointerLeave={finishStroke}
+                  className="block h-auto w-full aspect-[880/320] select-none"
+                  aria-label={t('لوحة التوقيع الإلكتروني', 'Electronic signature canvas')}
+                />
 
-              {doc.mode === 'draw' && doc.strokes.length === 0 && (
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center">
-                  <PenTool className="h-6 w-6 text-slate-400/80" />
-                  <p className="text-sm font-semibold text-slate-500">
-                    {t('ارسم توقيعك هنا بالماوس أو الإصبع أو القلم', 'Draw your signature here using mouse, finger, or stylus')}
-                  </p>
-                </div>
-              )}
-            </div>
+                {doc.mode === 'draw' && doc.strokes.length === 0 && (
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center">
+                    <PenTool className="h-6 w-6 text-slate-400/80" />
+                    <p className="text-sm font-semibold text-slate-500">
+                      {t('ارسم توقيعك هنا بالماوس أو الإصبع أو القلم', 'Draw your signature here using mouse, finger, or stylus')}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </ZoomPanViewport>
 
             {/* Unified Undo/Redo Bar Directly Under Workspace Preview */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-subtle)] pt-3">

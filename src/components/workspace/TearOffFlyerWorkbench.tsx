@@ -13,6 +13,7 @@ import {
 import { useApp } from '../../context/AppContext.tsx';
 import { useHistory } from '../../hooks/useHistory.ts';
 import { formatBytes } from '../../lib/imageEngine.ts';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import {
   buildFlyerPdfBytes,
   createDefaultFlyerState,
@@ -304,15 +305,22 @@ export function TearOffFlyerWorkbench() {
         {/* Live A4 Preview Stage */}
         <div className="space-y-4 lg:sticky lg:top-[72px] lg:col-span-7 lg:self-start">
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <div className="mx-auto max-w-[560px] overflow-hidden rounded-lg border border-slate-300 bg-white shadow-lg">
-              <canvas
-                ref={canvasRef}
-                width={FLYER_A4_WIDTH}
-                height={FLYER_A4_HEIGHT}
-                className="block h-auto w-full aspect-[794/1123]"
-                aria-label={t('معاينة الإعلان الورقي A4 بأشرطة الأرقام', 'Live A4 printable tear-off flyer preview')}
-              />
-            </div>
+            <ZoomPanViewport
+              requireHandForSinglePointer={false}
+              resetKey={flyer.presetId}
+              viewportClassName="flex min-h-[380px] items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]"
+              contentClassName="flex w-full items-center justify-center p-4"
+            >
+              <div className="mx-auto w-full max-w-[560px] overflow-hidden rounded-lg border border-slate-300 bg-white shadow-lg">
+                <canvas
+                  ref={canvasRef}
+                  width={FLYER_A4_WIDTH}
+                  height={FLYER_A4_HEIGHT}
+                  className="block h-auto w-full aspect-[794/1123]"
+                  aria-label={t('معاينة الإعلان الورقي A4 بأشرطة الأرقام', 'Live A4 printable tear-off flyer preview')}
+                />
+              </div>
+            </ZoomPanViewport>
 
             {/* Unified Undo/Redo Bar Directly Below A4 Preview */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-subtle)] pt-3">

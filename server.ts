@@ -472,6 +472,172 @@ async function startServer() {
     }
   });
 
+  const ALLOWED_EDIT_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+  const MAX_EDIT_BASE64_LEN = 12_000_000; // ~9 MB raw image cap
+
+  function parseValidatedDataUrl(input: unknown): { mime: string; data: string } | null {
+    if (typeof input !== 'string') return null;
+    const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=\s]+)$/.exec(input.trim());
+    if (!match) return null;
+    const mime = match[1];
+    const data = match[2].replace(/\s+/g, '');
+    if (!ALLOWED_EDIT_MIMES.has(mime) || data.length < 16 || data.length > MAX_EDIT_BASE64_LEN) {
+      return null;
+    }
+    return { mime, data };
+  }
+
+  function extractInteractionImage(interaction: {
+    output_image?: { data?: string; mime_type?: string };
+    steps?: Array<{ type?: string; content?: Array<{ type?: string; data?: string; mime_type?: string }> }>;
+  }): { data: string; mimeType: string } | null {
+    let imgData = interaction.output_image?.data;
+    let mimeType = interaction.output_image?.mime_type || 'image/png';
+    if (!imgData && Array.isArray(interaction.steps)) {
+      for (const step of interaction.steps) {
+        if (step.type === 'model_output' && Array.isArray(step.content)) {
+          for (const block of step.content) {
+            if (block.type === 'image' && block.data) {
+              imgData = block.data;
+              mimeType = block.mime_type || 'image/png';
+            }
+          }
+        }
+      }
+    }
+    return imgData ? { data: imgData, mimeType } : null;
+  }
+
+  function handleGeminiEditError(res: express.Response, routeName: string, err: unknown) {
+    const msg = err instanceof Error ? err.message : 'AI image processing failed';
+    if (
+      msg.includes('RESOURCE_EXHAUSTED') ||
+      msg.includes('429') ||
+      msg.includes('limit: 0') ||
+      msg.includes('Rate limit exceeded')
+    ) {
+      res.status(429).json({
+        code: 'PAID_TIER_REQUIRED',
+        error:
+          'المعالجة عبر AI غير متاحة على الحصة المجانية حالياً؛ يمكنك المتابعة فوراً باستخدام المحرك المحلي المجاني داخل متصفحك. / AI enhancement requires a billing-enabled key; continue instantly with the free local browser engine.',
+      });
+      return;
+    }
+    if (msg.includes('PERMISSION_DENIED') || msg.includes('403') || msg.includes('API_KEY_INVALID')) {
+      res.status(403).json({
+        code: 'API_KEY_PERMISSION',
+        error:
+          'مفتاح API الحالي لا يملك صلاحية الوصول إلى نموذج تحرير الصور. / Current API key lacks permission for image editing.',
+      });
+      return;
+    }
+    console.error(`[${routeName}] Unexpected error:`, msg);
+    res.status(500).json({ error: msg });
+  }
+
+  app.post('/api/images/inpaint', express.json({ limit: '20mb' }), async (req, res) => {
+    try {
+      const parsedImage = parseValidatedDataUrl(req.body?.imageDataUrl);
+      const parsedMask = parseValidatedDataUrl(req.body?.maskDataUrl);
+      const rawHint = typeof req.body?.prompt === 'string' ? req.body.prompt.trim().slice(0, 600) : '';
+
+      if (!parsedImage || !parsedMask) {
+        res.status(400).json({
+          error: 'بيانات الصورة أو قناع التحديد غير صالحة / Invalid image or mask payload.',
+        });
+        return;
+      }
+
+      const ai = getGeminiClient();
+      if (!ai) {
+        res.status(503).json({
+          code: 'NO_API_KEY',
+          error:
+            'مفتاح GEMINI_API_KEY غير متوفر حالياً — استخدم المحرك المحلي الفوري مجاناً. / GEMINI_API_KEY is not configured — use the instant free local engine.',
+        });
+        return;
+      }
+
+      const instruction =
+        rawHint.length > 0
+          ? `Remove the object or area highlighted in pure white in the second mask image. Reconstruct the background seamlessly to match lighting, color, and texture. Extra guidance: ${rawHint}. Preserve every pixel outside the white mask.`
+          : 'Remove the unwanted object or person highlighted in pure white in the second mask image. Seamlessly reconstruct the natural background texture, lighting, and perspective while preserving everything outside the mask.';
+
+      const interaction = await ai.interactions.create({
+        model: 'gemini-nano-banana-3',
+        input: [
+          { type: 'image', mime_type: parsedImage.mime, data: parsedImage.data },
+          { type: 'image', mime_type: parsedMask.mime, data: parsedMask.data },
+          { type: 'text', text: instruction },
+        ],
+        response_format: { type: 'image' },
+        store: false,
+      });
+
+      const outImg = extractInteractionImage(interaction);
+      if (!outImg) {
+        res.status(502).json({ error: 'لم يُعد النموذج صورة صالحة / Model returned no image output.' });
+        return;
+      }
+
+      res.json({
+        imageDataUrl: `data:${outImg.mimeType};base64,${outImg.data}`,
+        mimeType: outImg.mimeType,
+      });
+    } catch (err) {
+      handleGeminiEditError(res, '/api/images/inpaint', err);
+    }
+  });
+
+  app.post('/api/images/upscale', express.json({ limit: '16mb' }), async (req, res) => {
+    try {
+      const parsedImage = parseValidatedDataUrl(req.body?.imageDataUrl);
+      const factor = req.body?.factor === 4 ? 4 : 2;
+      if (!parsedImage) {
+        res.status(400).json({ error: 'بيانات الصورة غير صالحة / Invalid image payload.' });
+        return;
+      }
+
+      const ai = getGeminiClient();
+      if (!ai) {
+        res.status(503).json({
+          code: 'NO_API_KEY',
+          error:
+            'مفتاح GEMINI_API_KEY غير متوفر حالياً — استخدم التكبير المحلي الفوري 2x/4x مجاناً. / GEMINI_API_KEY is not configured — use instant free local 2x/4x upscaling.',
+        });
+        return;
+      }
+
+      const targetSize = factor === 4 ? '4K' : '2K';
+      const interaction = await ai.interactions.create({
+        model: 'gemini-nano-banana-3',
+        input: [
+          { type: 'image', mime_type: parsedImage.mime, data: parsedImage.data },
+          {
+            type: 'text',
+            text: `Enhance and upscale this image cleanly by ${factor}x to sharp high resolution. Preserve original composition, colors, typography, and natural textures accurately without inventing extra objects or altering faces. Reduce JPEG artifacts and noise.`,
+          },
+        ],
+        response_format: { type: 'image', image_size: targetSize },
+        store: false,
+      });
+
+      const outImg = extractInteractionImage(interaction);
+      if (!outImg) {
+        res.status(502).json({ error: 'لم يُعد النموذج صورة صالحة / Model returned no image output.' });
+        return;
+      }
+
+      res.json({
+        imageDataUrl: `data:${outImg.mimeType};base64,${outImg.data}`,
+        mimeType: outImg.mimeType,
+        factor,
+      });
+    } catch (err) {
+      handleGeminiEditError(res, '/api/images/upscale', err);
+    }
+  });
+
   app.use(express.json({ limit: '2mb' }));
 
   app.delete('/api/images/host/:id', (req, res) => {
@@ -710,6 +876,30 @@ async function startServer() {
       console.error('[/api/images/generate] Unexpected error:', msg);
       res.status(500).json({ error: msg });
     }
+  });
+
+  // Permanent 301 redirects for merged duplicate tool (website-image-savings -> website-image-analyzer)
+  const SUPPORTED_LANGS = new Set([
+    'ar', 'en', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'zh', 'ja', 'ko', 'hi', 'bn', 'tr', 'id',
+  ]);
+  app.use((req, res, next) => {
+    const cleanPath = req.path.replace(/\/+$/, '');
+    if (
+      cleanPath === '/website-image-savings' ||
+      cleanPath === '/tools/website-image-savings' ||
+      cleanPath === '/tools/image/website-image-savings'
+    ) {
+      res.redirect(301, '/tools/website-image-analyzer');
+      return;
+    }
+    const langMatch = cleanPath.match(
+      /^\/([a-z]{2})(?:\/tools(?:\/image)?)?\/website-image-savings$/
+    );
+    if (langMatch && SUPPORTED_LANGS.has(langMatch[1])) {
+      res.redirect(301, `/${langMatch[1]}/website-image-analyzer`);
+      return;
+    }
+    next();
   });
 
   const distDir = path.resolve(__dirname, 'dist');

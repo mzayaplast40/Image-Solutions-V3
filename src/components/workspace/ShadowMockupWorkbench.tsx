@@ -23,6 +23,7 @@ import {
 } from '../../lib/shadowMockupEngine.ts';
 import { useHistory } from '../../hooks/useHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import { UploadSourceMenu } from '../upload/UploadSourceMenu.tsx';
 
 function createBuiltInScreenshotSampleUrl(): string {
@@ -838,12 +839,17 @@ export function ShadowMockupWorkbench() {
               )}
             </div>
 
-            <div className="flex min-h-[320px] items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] p-4 [background-image:repeating-conic-gradient(#334155_0%_25%,#1e293b_0%_50%)] [background-size:18px_18px]">
+            <ZoomPanViewport
+              requireHandForSinglePointer={false}
+              resetKey={`${sourceName}-${outputDims?.w ?? 0}x${outputDims?.h ?? 0}`}
+              viewportClassName="flex min-h-[320px] items-center justify-center rounded-xl border border-[var(--border-subtle)] [background-image:repeating-conic-gradient(#334155_0%_25%,#1e293b_0%_50%)] [background-size:18px_18px]"
+              contentClassName="flex items-center justify-center p-4"
+            >
               <canvas
                 ref={canvasRef}
                 className="max-h-[540px] max-w-full rounded-lg object-contain shadow-lg"
               />
-            </div>
+            </ZoomPanViewport>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               {sourceDims ? (

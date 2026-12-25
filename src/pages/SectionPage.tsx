@@ -77,7 +77,6 @@ export function SectionPage({ forcedLang }: SectionPageProps = {}) {
   }
 
   const availableTools = tools.filter((tool) => tool.status === 'available');
-  const upcomingTools = tools.filter((tool) => tool.status !== 'available');
 
   const categories = Array.from(
     new Map(
@@ -176,39 +175,7 @@ export function SectionPage({ forcedLang }: SectionPageProps = {}) {
         </section>
       )}
 
-      {/* Upcoming Tools */}
-      {filterList(upcomingTools).length > 0 && (
-        <section className="mt-12">
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-bold text-[var(--text-primary)]">
-                  {t('أدوات قادمة في المراحل المجدولة', 'Upcoming Scheduled Tools')}
-                </h2>
-                <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-                  {t(
-                    'هذه الأدوات مسجلة ضمن خارطة الطريق الرسمية ولن تُفعّل إلا بعد بنائها واختبارها بالكامل واعتمادها.',
-                    'These tools are registered on our official roadmap and will only become active after full engineering & QA approval.'
-                  )}
-                </p>
-              </div>
-              {section.id === 'image' && (
-                <Link
-                  to={forcedLang ? `/${forcedLang}/ai-governance` : '/ai-governance'}
-                  className="inline-flex min-h-[38px] items-center rounded-lg border border-[var(--btn-primary)] bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-bold text-[var(--accent-text)] hover:bg-[var(--bg-elevated)]"
-                >
-                  {t('مصفوفة قرارات الذكاء الاصطناعي والتراخيص', 'AI Decisions & Licensing Matrix')}
-                </Link>
-              )}
-            </div>
-            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {filterList(upcomingTools).map((tool) => (
-                <ToolCard key={tool.id} tool={tool} langPrefix={forcedLang} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* Active Tools — all 128 platform tools are live */}
     </div>
   );
 }

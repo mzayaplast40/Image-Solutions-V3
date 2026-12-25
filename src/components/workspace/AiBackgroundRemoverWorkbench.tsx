@@ -35,6 +35,7 @@ import {
   type BgReplaceOptions,
 } from '../../lib/aiBgRemoverEngine.ts';
 import { QuickShortcutsStrip, StickyActionToolbar } from './ExcelWorkspaceChrome.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 
 type RightTab = 'segment' | 'replace' | 'brush';
 type BrushMode = 'none' | 'keep' | 'erase';
@@ -733,13 +734,20 @@ export function AiBackgroundRemoverWorkbench() {
                 </div>
               </div>
 
-              <div className="relative flex min-h-[360px] items-center justify-center p-4" style={checkerboardStyle}>
+              <div className="relative" style={checkerboardStyle}>
                 {isProcessing && (
                   <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/40 text-white backdrop-blur-xs">
                     <Loader2 className="h-7 w-7 animate-spin" />
                     <span className="text-xs font-semibold">{ui.processing}</span>
                   </div>
                 )}
+
+                <ZoomPanViewport
+                  requireHandForSinglePointer={compareMode || brushMode !== 'none'}
+                  resetKey={`${compareMode ? 'cmp' : 'edit'}-${originalDataUrl ? 'img' : 'empty'}`}
+                  viewportClassName="flex min-h-[360px] w-full items-center justify-center"
+                  contentClassName="flex w-full items-center justify-center p-4"
+                >
 
                 {compareMode && originalDataUrl && resultDataUrl ? (
                   <div className="relative max-h-[520px] w-full overflow-hidden rounded-xl shadow-md">
@@ -796,6 +804,7 @@ export function AiBackgroundRemoverWorkbench() {
                     }`}
                   />
                 )}
+                </ZoomPanViewport>
               </div>
 
               {brushMode !== 'none' && !compareMode && (

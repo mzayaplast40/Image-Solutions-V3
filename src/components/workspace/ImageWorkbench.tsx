@@ -131,6 +131,7 @@ import { TransformInspector } from './TransformInspector.tsx';
 import { TransformOverlay } from './TransformOverlay.tsx';
 import { DrosteCenterOverlay, DrosteSpiralPanel } from './DrosteSpiralPanel.tsx';
 import { DEFAULT_DROSTE_CONFIG } from '../../lib/drosteSpiralEngine.ts';
+import { FloatingZoomBar, useCanvasPanZoom } from './ZoomPanViewport.tsx';
 
 export type WorkbenchTab =
   | 'design'
@@ -191,12 +192,31 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
   const [projectNotice, setProjectNotice] = useState<string | null>(null);
   const [drosteDragging, setDrosteDragging] = useState(false);
 
-  // Independent Stage I-3 Viewport States: Pan, Zoom, Guides, Rulers, Grid, Selection
+  // GPU-accelerated 60fps Pan & Zoom viewport (shared across 14+ image/design/draw tools)
   const [zoomMode, setZoomMode] = useState<'fit' | number>('fit');
-  const [panMode, setPanMode] = useState(false);
-  const [spacePanHeld, setSpacePanHeld] = useState(false);
-  const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const panDragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
+  const zp = useCanvasPanZoom({
+    minScale: 0.25,
+    maxScale: 6,
+    initialScale: 1,
+    requireHandForSinglePointer: true,
+    enableKeyboardShortcuts: Boolean(sourceEl),
+    onChange: (next) => {
+      if (Math.abs(next.scale - 1) < 0.01 && Math.abs(next.x) < 0.5 && Math.abs(next.y) < 0.5) {
+        setZoomMode('fit');
+      } else {
+        setZoomMode(Number(next.scale.toFixed(2)));
+      }
+    },
+  });
+  const panMode = zp.handTool;
+  const setPanMode = zp.setHandTool;
+  const effectivePanMode = zp.effectivePanMode;
+  const setPanOffset = useCallback(
+    (pos: { x: number; y: number }) => {
+      zp.setTransform({ x: pos.x, y: pos.y });
+    },
+    [zp.setTransform]
+  );
 
   const [snapEnabled, setSnapEnabled] = useState(true);
   const [showGrid, setShowGrid] = useState(false);
@@ -459,12 +479,6 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (isInputFocused()) return;
 
-      if (e.code === 'Space' && sourceEl) {
-        e.preventDefault();
-        setSpacePanHeld(true);
-        return;
-      }
-
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) redo();
@@ -519,39 +533,11 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
       }
     };
 
-    const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
-        setSpacePanHeld(false);
-      }
-    };
-
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
     };
   }, [activeTab, commit, deleteSelected, duplicateSelected, redo, selectedIds, sourceEl, undo]);
-
-  // Canvas Pan mouse/pointer listeners
-  useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      if (!panDragRef.current) return;
-      setPanOffset({
-        x: panDragRef.current.origX + (e.clientX - panDragRef.current.startX),
-        y: panDragRef.current.origY + (e.clientY - panDragRef.current.startY),
-      });
-    };
-    const onUp = () => {
-      panDragRef.current = null;
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-  }, []);
 
   // Render edited preview canvas + synchronized original canvas when split compare is active
   useEffect(() => {
@@ -1105,14 +1091,8 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
   }, []);
 
   const stepZoom = (dir: -1 | 1) => {
-    const current = zoomMode === 'fit' ? 1 : zoomMode;
-    if (dir === 1) {
-      const next = ZOOM_STEPS.find((z) => z > current + 0.01) ?? 2;
-      setZoomMode(next);
-    } else {
-      const next = [...ZOOM_STEPS].reverse().find((z) => z < current - 0.01) ?? 0.25;
-      setZoomMode(next);
-    }
+    if (dir === 1) zp.zoomIn();
+    else zp.zoomOut();
   };
 
   const { width: contentW, height: contentH } = getCanvasContentDimensions(state);
@@ -1131,8 +1111,6 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
     if (selectedIds.length !== 1) return null;
     return textElements.find((l) => l.id === selectedIds[0]) ?? null;
   }, [selectedIds, textElements]);
-
-  const effectivePanMode = panMode || spacePanHeld;
 
   const tabs: Array<{ id: WorkbenchTab; labelAr: string; labelEn: string; icon: React.ReactNode }> = [
     { id: 'design', labelAr: 'التصميم والقوالب', labelEn: 'Design & Templates', icon: <LayoutTemplate className="h-4 w-4" /> },
@@ -1360,10 +1338,15 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
               </button>
               <select
                 aria-label={t('مستوى التكبير', 'Zoom level')}
-                value={String(zoomMode)}
+                value={zoomMode === 'fit' ? 'fit' : String(zoomMode)}
                 onChange={(e) => {
                   const v = e.target.value;
-                  setZoomMode(v === 'fit' ? 'fit' : Number(v));
+                  if (v === 'fit') {
+                    zp.fitToScreen();
+                  } else {
+                    const num = Number(v);
+                    zp.setTransform({ scale: num });
+                  }
                 }}
                 className="min-h-[38px] border-x border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 text-xs font-mono-tabular text-[var(--text-primary)]"
               >
@@ -1374,6 +1357,12 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                 <option value="1">100%</option>
                 <option value="1.5">150%</option>
                 <option value="2">200%</option>
+                <option value="3">300%</option>
+                <option value="4">400%</option>
+                {typeof zoomMode === 'number' &&
+                  ![0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4].includes(zoomMode) && (
+                    <option value={String(zoomMode)}>{zp.zoomPct}%</option>
+                  )}
               </select>
               <button
                 type="button"
@@ -1385,10 +1374,10 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
               </button>
             </div>
 
-            {(panOffset.x !== 0 || panOffset.y !== 0) && (
+            {zp.hasOffset && (
               <button
                 type="button"
-                onClick={() => setPanOffset({ x: 0, y: 0 })}
+                onClick={() => zp.fitToScreen()}
                 className="min-h-[38px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--bg-elevated)]"
               >
                 {t('توسيط', 'Reset Pan')}
@@ -1569,38 +1558,29 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-start">
           {/* Canvas Viewport */}
           <div className="flex flex-col justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-card-contrast)] p-4 lg:sticky lg:top-[72px] lg:col-span-8 lg:self-start lg:border-b-0 lg:border-e">
-            <div
-              onWheel={(e) => {
-                if (e.ctrlKey || e.metaKey) {
-                  e.preventDefault();
-                  stepZoom(e.deltaY < 0 ? 1 : -1);
-                }
-              }}
-              onPointerDown={(e) => {
-                if (effectivePanMode || e.button === 1) {
-                  e.preventDefault();
-                  panDragRef.current = {
-                    startX: e.clientX,
-                    startY: e.clientY,
-                    origX: panOffset.x,
-                    origY: panOffset.y,
-                  };
-                  return;
-                }
-                if (e.target === e.currentTarget) {
-                  setSelectedIds([]);
-                }
-              }}
-              className={`relative flex min-h-[420px] flex-1 items-center justify-center overflow-auto p-6 ${
-                effectivePanMode ? 'cursor-grab active:cursor-grabbing' : ''
-              }`}
-            >
+            <div className="relative flex min-h-[420px] flex-1 flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)]/60">
               <div
-                style={{
-                  transform: `translate(${panOffset.x}px, ${panOffset.y}px)`,
+                ref={zp.viewportRef}
+                {...zp.handlers}
+                onPointerDown={(e) => {
+                  if (e.target === e.currentTarget && !effectivePanMode && e.button === 0) {
+                    setSelectedIds([]);
+                  }
                 }}
-                className="relative inline-block"
+                className={`relative flex min-h-[420px] flex-1 items-center justify-center overflow-hidden p-6 pb-14 ${
+                  zp.isDragging ? 'cursor-grabbing' : effectivePanMode ? 'cursor-grab' : ''
+                }`}
+                style={{
+                  touchAction: zp.handTool ? 'none' : 'pan-y',
+                }}
               >
+                <div
+                  ref={zp.contentRef}
+                  style={{
+                    transform: 'translate3d(0px, 0px, 0px) scale(1)',
+                  }}
+                  className="relative inline-block origin-center will-change-transform"
+                >
                 {/* Top Pixel Ruler */}
                 {showRulers && (
                   <div
@@ -1639,26 +1619,19 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                   )}
 
                   {/* Stage containing Canvas + Unified Transform / Crop Overlay */}
-                  <div
-                    ref={overlayStageRef}
-                    dir="ltr"
-                    className="relative inline-block select-none"
-                    style={{
-                      maxWidth: zoomMode === 'fit' ? '100%' : undefined,
-                    }}
-                  >
-                    <canvas
-                      ref={previewCanvasRef}
-                      className="block rounded shadow-sm"
-                      style={
-                        zoomMode === 'fit'
-                          ? { maxWidth: '100%', maxHeight: '520px', width: 'auto', height: 'auto' }
-                          : {
-                              width: `${Math.round(totalCanvasW * zoomMode)}px`,
-                              height: 'auto',
-                            }
-                      }
-                    />
+                    <div
+                      ref={overlayStageRef}
+                      dir="ltr"
+                      className="relative inline-block select-none"
+                      style={{
+                        maxWidth: '100%',
+                      }}
+                    >
+                      <canvas
+                        ref={previewCanvasRef}
+                        className="block rounded shadow-sm"
+                        style={{ maxWidth: '100%', maxHeight: '520px', width: 'auto', height: 'auto' }}
+                      />
 
                     {showOriginal && (
                       <>
@@ -1764,9 +1737,22 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                       }
                       onSelectionChange={(region) => setActiveSelection(region)}
                     />
+                    </div>
                   </div>
                 </div>
               </div>
+
+              {/* Floating Mini Zoom Bar */}
+              <FloatingZoomBar
+                zoomPct={zp.zoomPct}
+                handTool={zp.handTool}
+                onToggleHand={zp.toggleHandTool}
+                onZoomIn={zp.zoomIn}
+                onZoomOut={zp.zoomOut}
+                onFit={zp.fitToScreen}
+                onActual={zp.setActualSize}
+                className="absolute bottom-2.5 end-2.5 z-20"
+              />
             </div>
 
             {/* Bottom Metrics & Undo/Redo Controls Bar */}

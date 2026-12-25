@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import { INFINITE_ZOOM_UI } from '../../i18n/infiniteZoomStrings.ts';
 import { generateHollowFrameDemoCanvas } from '../../lib/drosteEffectEngine.ts';
 import type { DrosteBlendMode } from '../../lib/drosteSpiralEngine.ts';
@@ -479,12 +480,17 @@ export function InfiniteZoomWorkbench() {
                   const f = e.dataTransfer.files?.[0];
                   if (f) loadImageFile(f);
                 }}
-                className={`relative flex min-h-[360px] items-center justify-center overflow-hidden rounded-2xl border p-4 ${
+                className={`relative min-h-[380px] overflow-hidden rounded-2xl border ${
                   isDraggingFile
                     ? 'border-[#C209C1] bg-[#C209C1]/10'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-card)]'
                 }`}
               >
+                <ZoomPanViewport
+                  className="min-h-[380px] w-full"
+                  contentClassName="p-4 pb-12"
+                  requireHandForSinglePointer={true}
+                >
                 <div
                   ref={stageRef}
                   dir="ltr"
@@ -562,6 +568,7 @@ export function InfiniteZoomWorkbench() {
                     </button>
                   </div>
                 </div>
+                </ZoomPanViewport>
               </div>
 
               {/* Manual Frame Scrubber */}

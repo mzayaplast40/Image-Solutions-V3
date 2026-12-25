@@ -736,4 +736,308 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
       ],
     },
   },
+  'website-image-analyzer': {
+    slug: 'website-image-analyzer',
+    category: 'images',
+    toolId: 'website-image-analyzer',
+    relatedSlugs: ['compress-image', 'image-converter', 'bulk-image-processor'],
+    ar: {
+      name: 'محلل ومُكتشف توفير الصور وسرعة الصفحات للمواقع',
+      title: 'محلل ومُكتشف توفير الصور وسرعة الصفحات للمواقع — WebP وZIP | حلول الصور',
+      description:
+        'افحص رابط أي صفحة أو الصق كود HTML/روابط الصور لقياس الضغط الفعلي إلى WebP/JPG ومقارنة زمن التحميل على 3G/4G/Wi-Fi وتحميل كل الصور المحسّنة في ZIP.',
+      keywords: [
+        'محلل صور المواقع',
+        'توفير الصور وسرعة الصفحات',
+        'website image analyzer',
+        'فحص سرعة تحميل الصور webp',
+        'ضغط صور الموقع zip',
+      ],
+      h1: 'محلل ومُكتشف توفير الصور وسرعة الصفحات للمواقع',
+      intro:
+        'أداة فحص وضغط متقدمة تتيح لك تحليل أي صفحة ويب أو كود HTML أو صور محلية لقياس حجم التوفير الفعلي بالتحويل إلى WebP/JPG ومقارنة السرعة على 3G و4G وWi-Fi وتنزيل كل الصور المحسّنة في ملف ZIP واحد.',
+      steps: [
+        'أدخل رابط الصفحة أو جرّب «نموذج متجر جاهز»، أو الصق كود HTML أو روابط الصور مباشرة.',
+        'استعرض نسبة التوفير، تقييم صحة صور الصفحة، ومقارنة زمن التحميل على 3G و4G وWi-Fi.',
+        'صفّ الصور حسب تنبيهات SEO والأداء ثم حمّلها فردياً أو دفعة واحدة في ملف ZIP.',
+      ],
+      faqs: [
+        {
+          question: 'هل تعمل الأداة عند منع الموقع للجلب المباشر (CORS)؟',
+          answer: 'نعم، تتوفر طريقة بديلة فورية بلصق كود HTML أو روابط الصور أو رفعها محلياً بالإضافة إلى تجربة نموذج متجر جاهزة.',
+        },
+        {
+          question: 'هل يمكن تحميل جميع الصور المحسّنة دفعة واحدة؟',
+          answer: 'نعم، زر واحد يجمع كل الصور المضغوطة إلى WebP/JPG مع تقرير CSV داخل ملف ZIP.',
+        },
+        {
+          question: 'ما سرعات الشبكة في مقارنة الزمن؟',
+          answer: '3G بطيء (1.6Mbps)، 4G متوسط (10Mbps)، وWi-Fi سريع (50Mbps).',
+        },
+      ],
+    },
+    en: {
+      name: 'Website Image Savings & Speed Analyzer',
+      title: 'Website Image Savings & Speed Analyzer — Real WebP Benchmark & ZIP',
+      description:
+        'Audit any page URL or paste HTML/URLs to detect legacy formats, benchmark real browser WebP/JPG compression, compare 3G/4G/Wi-Fi load times, and download optimized ZIP.',
+      keywords: [
+        'website image savings analyzer',
+        'page image speed audit',
+        'webp compression benchmark',
+        'bulk optimize website images zip',
+        'core web vitals images',
+      ],
+      h1: 'Website Image Savings & Speed Analyzer',
+      intro:
+        'Discover heavy images, legacy formats, and SEO warnings on any web page—benchmark real browser WebP/JPG compression, compare 3G/4G/Wi-Fi load times, and batch-download optimized images in ZIP.',
+      steps: [
+        'Enter a public page URL, run the Sample Store Audit, or switch to Paste HTML / URLs or local upload.',
+        'Inspect total savings (%), page health rating, and Slow 3G / 4G / Wi-Fi speed impact bars.',
+        'Filter SEO/performance alerts, download single optimized images, or export everything in one ZIP.',
+      ],
+      faqs: [
+        {
+          question: 'What if a target website blocks direct fetching (CORS)?',
+          answer: 'Switch cleanly to Paste HTML / URLs, upload local images, or launch the built-in Sample Store Audit.',
+        },
+        {
+          question: 'Can I download all optimized images together?',
+          answer: 'Yes—one click bundles every browser-compressed image plus a CSV report into a single ZIP file.',
+        },
+        {
+          question: 'Which connection speeds are compared?',
+          answer: 'Slow 3G (1.6 Mbps), Average 4G (10 Mbps), and Fast Wi-Fi (50 Mbps).',
+        },
+      ],
+    },
+  },
+  'remove-object': {
+    slug: 'remove-object',
+    category: 'images',
+    toolId: 'remove-object',
+    relatedSlugs: ['upscale-image', 'draw-blur-image', 'crop-image'],
+    ar: {
+      name: 'إزالة العناصر والأشخاص',
+      title: 'إزالة العناصر والأشخاص من الصور مجاناً — معالجة محلية 100% + AI',
+      description:
+        'احذف الأشخاص والأسلاك والعناصر غير المرغوبة بفرشاة أو مستطيل أو تحديد حر مع إعادة بناء الخلفية بسلاسة محلياً 100% وخيار AI.',
+      keywords: [
+        'إزالة العناصر من الصور',
+        'حذف شخص من الصورة',
+        'ممحاة سحرية مجانية',
+        'تنظيف الصور',
+        'ترميم الصور',
+      ],
+      h1: 'إزالة العناصر والأشخاص من الصور بذكاء',
+      intro:
+        'استوديو متكامل لتحديد الأشخاص والعناصر غير المرغوبة بفرشاة قابلة لتغيير الحجم أو مستطيل أو تحديد حر (Lasso) مع ملء الخلفية محلياً فوراً ومقارنة قبل/بعد.',
+      steps: [
+        'ارفع صورة أو اضغط «تجربة نموذج شاطئ جاهز» للاختبار الفوري.',
+        'حدد العنصر غير المرغوب بالفرشاة أو المستطيل أو التحديد الحر.',
+        'اضغط «إزالة العنصر» ثم قارن قبل/بعد وحمّل النتيجة بصيغة PNG/JPG/WebP.',
+      ],
+      faqs: [
+        {
+          question: 'هل تعمل الأداة محلياً دون رفع الصور؟',
+          answer: 'نعم، المحرك المحلي يعمل 100% داخل متصفحك مع خيار تحسين إضافي عبر AI عند توفر المفتاح.',
+        },
+        {
+          question: 'هل تتأثر أجزاء الصورة خارج التحديد؟',
+          answer: 'لا، تبقى كافة البكسلات خارج التحديد بدقتها الأصلية تماماً.',
+        },
+        {
+          question: 'ما هي الصيغ المدعومة للتصدير؟',
+          answer: 'يمكنك التحميل بصيغة PNG أو JPG أو WebP مع التحكم في الجودة.',
+        },
+      ],
+    },
+    en: {
+      name: 'Magic Object & Person Remover',
+      title: 'Magic Object & Person Remover — Free Local Inpainting + Optional AI',
+      description:
+        'Erase unwanted people, wires, and clutter using Brush, Rectangle, or Lasso selection with seamless 100% local content-aware inpainting and optional AI.',
+      keywords: [
+        'magic object remover',
+        'remove person from photo',
+        'free inpainting tool',
+        'photo clutter eraser',
+        'content aware fill online',
+      ],
+      h1: 'Magic Object & Person Remover',
+      intro:
+        'Paint over distractions using Brush, Rectangle, or Freehand Lasso and reconstruct natural backgrounds instantly inside your browser with before/after comparison.',
+      steps: [
+        'Upload a JPG, PNG, or WebP photo or load the built-in Beach Demo Sample.',
+        'Select unwanted clutter with Brush, Rectangle, or Lasso and refine edge feathering.',
+        'Run local instant cleanup (or optional AI mode), compare before/after, and export.',
+      ],
+      faqs: [
+        {
+          question: 'Does it work locally without uploading photos?',
+          answer: 'Yes—100% client-side content-aware fill runs immediately with zero uploads, plus optional AI mode.',
+        },
+        {
+          question: 'Are pixels outside the mask kept intact?',
+          answer: 'Yes, every pixel outside your selection stays bit-for-bit identical.',
+        },
+        {
+          question: 'Which export formats are supported?',
+          answer: 'Export directly to PNG, JPG, or WebP with adjustable compression quality.',
+        },
+      ],
+    },
+  },
+  'upscale-image': {
+    slug: 'upscale-image',
+    category: 'images',
+    toolId: 'upscale-image',
+    relatedSlugs: ['remove-object', 'resize-image', 'compress-image'],
+    ar: {
+      name: 'تكبير وتحسين جودة الصورة',
+      title: 'تكبير وتحسين جودة الصور 2x و 4x مجاناً — حواف حادة وإزالة التشويش',
+      description:
+        'كبّر الصور 2x و 4x داخل متصفحك مع تحسين الحدة وتنعيم الحواف وإزالة التشويش ومقارنة تفاعلية قبل/بعد وتصدير PNG/JPG/WebP.',
+      keywords: [
+        'تكبير الصورة بدون فقدان الجودة',
+        'تحسين جودة الصورة',
+        'رفع دقة الصور 2x 4x',
+        'إزالة التشويش',
+        'توضيح الصور',
+      ],
+      h1: 'تكبير وتحسين جودة الصورة (2x / 4x)',
+      intro:
+        'استوديو تكبير متدرج حاد يرفع دقة الصور بمضاعفات 2x و 4x محلياً باستخدام Catmull-Rom مع إزالة التشويش وشحذ السطوع دون هالات لونية.',
+      steps: [
+        'ارفع صورة منخفضة الدقة أو جرّب النموذج الجاهز.',
+        'اختر 2x أو 4x وأحد الأوضاع الأربعة (صور / نصوص / صور قديمة / رسومات).',
+        'افحص التفاصيل بسلايدر قبل/بعد والتكبير ثم حمّل الصورة عالية الدقة.',
+      ],
+      faqs: [
+        {
+          question: 'هل يدعم التكبير 2x و 4x محلياً؟',
+          answer: 'نعم، يعمل محلياً 100% حتى 4096 بكسل لحماية ذاكرة المتصفح.',
+        },
+        {
+          question: 'هل يحافظ على شفافية صور PNG؟',
+          answer: 'نعم، تبقى قناة الشفافية محفوظة عند التصدير إلى PNG أو WebP.',
+        },
+        {
+          question: 'هل يمكن مقارنة الحدة قبل وبعد التكبير؟',
+          answer: 'نعم، باستخدام سلايدر المقارنة التفاعلي وأزرار التكبير (Fit / 1x / 2x).',
+        },
+      ],
+    },
+    en: {
+      name: 'AI Image Upscaler & Enhancer',
+      title: 'AI Image Upscaler & Enhancer (2x / 4x) — Sharp Edge-Preserving Local Tool',
+      description:
+        'Upscale images 2x or 4x locally with progressive Catmull-Rom scaling, bilateral denoising, halo-free luminance sharpening, and before/after slider.',
+      keywords: [
+        'ai image upscaler 2x 4x',
+        'enhance photo quality online',
+        'edge preserving upscale',
+        'denoise and sharpen image',
+        'increase image resolution',
+      ],
+      h1: 'AI Image Upscaler & Enhancer (2x / 4x)',
+      intro:
+        'Increase image resolution 2x or 4x directly in your browser using progressive Catmull-Rom interpolation, bilateral denoise, and luminance sharpening with live comparison.',
+      steps: [
+        'Upload a photo or launch the built-in Low-Res Sample.',
+        'Pick 2x or 4x scale and choose a preset (Photo, Crisp Edges, Restore, or Illustration).',
+        'Inspect edges with the before/after slider and zoom, then export PNG, JPG, or WebP.',
+      ],
+      faqs: [
+        {
+          question: 'Does 2x and 4x upscaling run locally?',
+          answer: 'Yes, processing runs 100% inside your browser up to a safe 4096px edge limit.',
+        },
+        {
+          question: 'Are transparent PNGs preserved?',
+          answer: 'Yes, alpha transparency stays intact in PNG and WebP exports.',
+        },
+        {
+          question: 'Can I compare sharpness before and after?',
+          answer: 'Yes—use the interactive vertical split slider with Fit, 1x, and 2x preview zoom.',
+        },
+      ],
+    },
+  },
+  'ecommerce-product-photo-studio': {
+    slug: 'ecommerce-product-photo-studio',
+    category: 'images',
+    toolId: 'ecommerce-product-photo-studio',
+    relatedSlugs: ['remove-background', 'compress-image', 'website-image-analyzer'],
+    ar: {
+      name: 'استوديو تجهيز صور المنتجات للمتاجر الإلكترونية والكتالوجات',
+      title: 'استوديو صور المنتجات (23 قالباً لـ Shopify وAmazon وWalmart والسوشيال ميديا) | حلول الصور',
+      description:
+        'جهّز صور منتجاتك دفعة واحدة عبر 23 قالباً للمتاجر العالمية (Shopify، Amazon، Noon، Walmart، TikTok Shop، Temu، Shein) والسوشيال ميديا (Instagram، YouTube، Pinterest، X) مع تصدير ZIP وCSV/JSON.',
+      keywords: [
+        'استوديو صور منتجات',
+        'تجهيز صور شوبيفاي وامازون وولمارت',
+        'مقاسات صور انستغرام وتيك توك شوب',
+        'خلفية بيضاء امازون نون وولمارت',
+        'تسمية صور SKU',
+      ],
+      h1: 'استوديو تجهيز صور المنتجات للمتاجر الإلكترونية والكتالوجات',
+      intro:
+        'أداة محلية 100% داخل المتصفح مع 23 قالباً جاهزاً في شريط أنيق قابل للفلترة: 15 متجراً عالمياً (Shopify، WooCommerce، Amazon، Noon، Walmart، TikTok Shop، Temu & Shein، Target & Zalando، Etsy، eBay، AliExpress، Mercado Libre، Rakuten، سلة وزد، Magento/OpenCart) و7 منصات سوشيال ميديا (Instagram، TikTok، Facebook، LinkedIn، Pinterest، YouTube، X، Snapchat/WhatsApp) ومقاس مخصص.',
+      steps: [
+        'صفِّ القوالب حسب (الكل | المتاجر العالمية | السوشيال ميديا | مخصص) واختر أحد القوالب الـ 23.',
+        'ارفع صور منتجاتك دفعة واحدة أو جرّب 3 منتجات جاهزة.',
+        'عدّل الظل والإضاءة وتسمية SKU ثم حمّل الكتالوج في ملف ZIP مع ملفات البيانات.',
+      ],
+      faqs: [
+        {
+          question: 'هل تُرفع صور المنتجات إلى أي خادم؟',
+          answer: 'لا، تعمل الأداة بالكامل داخل متصفحك مع تصدير فوري لملف ZIP وCSV/JSON.',
+        },
+        {
+          question: 'هل تتوافق القوالب مع شروط Amazon وNoon وWalmart؟',
+          answer: 'نعم، تُفعَّل الخلفية البيضاء النقية #FFFFFF ومقاس 2000×2000 px تلقائياً.',
+        },
+        {
+          question: 'ما عدد القوالب المتاحة للمتاجر والسوشيال ميديا؟',
+          answer: '23 قالباً: 15 متجراً ومنصة عالمية و7 قوالب سوشيال ميديا ومقاساً مخصصاً قابلة للفلترة السريعة.',
+        },
+      ],
+    },
+    en: {
+      name: 'Global E-commerce Product Photo Studio',
+      title: 'E-commerce & Social Product Photo Studio — 23 Presets (Amazon, Walmart, IG) | Image Solutions',
+      description:
+        'Batch-frame product photos across 23 global store & social media presets including Shopify, Amazon, Noon, Walmart, TikTok Shop, Temu/Shein, Target/Zalando, Instagram, Pinterest, YouTube, and X with ZIP & CSV/JSON export.',
+      keywords: [
+        'ecommerce product photo studio',
+        'amazon walmart white background maker',
+        'instagram tiktok shop product image resizer',
+        'batch sku image naming zip',
+        'social media product photo presets',
+      ],
+      h1: 'Global E-commerce Product Photo Studio',
+      intro:
+        'Prepare storefront & social-ad catalogs 100% locally in your browser with 23 filterable presets spanning 15 global marketplaces (Shopify, Amazon, Noon, Walmart, TikTok Shop, Temu & Shein, Target & Zalando, Magento/OpenCart, Etsy, eBay, Salla/Zid) and 7 social commerce formats (Instagram, TikTok, Facebook/LinkedIn, Pinterest, YouTube, X, Snapchat/WhatsApp), plus Custom.',
+      steps: [
+        'Filter the single-row bar (All | Global Stores | Social Media | Custom) and pick one of 23 presets.',
+        'Drop product photos in batch or launch the built-in 3 Demo Products pack.',
+        'Fine-tune padding, shadows, lighting, and SKU naming, then export ZIP + CSV/JSON.',
+      ],
+      faqs: [
+        {
+          question: 'Are my product images uploaded to a server?',
+          answer: 'Never. All processing, encoding, and ZIP archive generation run 100% locally in browser memory.',
+        },
+        {
+          question: 'Do Amazon, Noon, and Walmart presets enforce pure white backgrounds?',
+          answer: 'Yes—all three apply 2000×2000 px output and lock pure #FFFFFF white backgrounds automatically.',
+        },
+        {
+          question: 'How many store and social media presets are included?',
+          answer: '23 presets total: 15 global stores/marketplaces, 7 social commerce/ad sizes, and Custom dimensions.',
+        },
+      ],
+    },
+  },
 };

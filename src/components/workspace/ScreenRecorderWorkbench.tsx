@@ -167,6 +167,7 @@ export function ScreenRecorderWorkbench() {
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportProgress, setExportProgress] = useState<number>(0);
   const [isSharing, setIsSharing] = useState<boolean>(false);
+  const [shortcutFeedback, setShortcutFeedback] = useState<{ keys: string; label: string } | null>(null);
 
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const playbackVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -193,6 +194,8 @@ export function ScreenRecorderWorkbench() {
   const activeMimeInfoRef = useRef<ReturnType<typeof pickSupportedMimeType> | null>(null);
   const activeCanvasSizeRef = useRef<{ width: number; height: number }>({ width: 1280, height: 720 });
   const discardAndRestartRef = useRef<boolean>(false);
+  const shortcutToastTimerRef = useRef<number | null>(null);
+  const startRecordingRef = useRef<(() => Promise<void>) | null>(null);
   const clipsRef = useRef<RecordingClip[]>([]);
 
   // Live refs so compositing loop always reads latest PiP settings without restarting
@@ -349,6 +352,10 @@ export function ScreenRecorderWorkbench() {
           // Ignore teardown error
         }
       }
+      if (shortcutToastTimerRef.current !== null) {
+        window.clearTimeout(shortcutToastTimerRef.current);
+        shortcutToastTimerRef.current = null;
+      }
       releaseCaptureResources();
       stopIdleWebcam();
       clipsRef.current.forEach((clip) => URL.revokeObjectURL(clip.url));
@@ -432,6 +439,7 @@ export function ScreenRecorderWorkbench() {
     if (countdownTimerRef.current !== null) {
       window.clearInterval(countdownTimerRef.current);
       countdownTimerRef.current = null;
+      discardAndRestartRef.current = false;
       releaseCaptureResources();
       setStatus(clipsRef.current.length > 0 ? 'stopped' : 'idle');
       return;
@@ -650,6 +658,9 @@ export function ScreenRecorderWorkbench() {
         setElapsedSec(0);
         releaseCaptureResources();
         setStatus('idle');
+        if (startRecordingRef.current) {
+          void startRecordingRef.current();
+        }
         return;
       }
 
@@ -861,14 +872,29 @@ export function ScreenRecorderWorkbench() {
     ui.permissionCancelled,
   ]);
 
+  startRecordingRef.current = startRecording;
+
+  const flashShortcutBadge = useCallback((keys: string, label: string) => {
+    setShortcutFeedback({ keys, label });
+    if (shortcutToastTimerRef.current !== null) {
+      window.clearTimeout(shortcutToastTimerRef.current);
+    }
+    shortcutToastTimerRef.current = window.setTimeout(() => {
+      setShortcutFeedback(null);
+      shortcutToastTimerRef.current = null;
+    }, 1400);
+  }, []);
+
   const handleConfirmDiscardAndRerecord = useCallback(() => {
     setConfirmDiscardOpen(false);
-    if (status === 'recording' || status === 'paused' || status === 'countdown') {
+    if (status === 'recording' || status === 'paused') {
       discardAndRestartRef.current = true;
       stopRecording();
-      window.setTimeout(() => {
-        void startRecording();
-      }, 220);
+      return;
+    }
+    if (status === 'countdown') {
+      stopRecording();
+      void startRecording();
       return;
     }
 
@@ -912,27 +938,33 @@ export function ScreenRecorderWorkbench() {
         case 'KeyR':
           e.preventDefault();
           if (status === 'recording' || status === 'paused' || status === 'countdown') {
+            flashShortcutBadge('Alt + R', pro.shortcutRecord);
             stopRecording();
           } else if (status === 'idle' || status === 'stopped') {
+            flashShortcutBadge('Alt + R', pro.shortcutRecord);
             void startRecording();
           }
           break;
         case 'KeyP':
           e.preventDefault();
           if (status === 'recording' || status === 'paused') {
+            flashShortcutBadge('Alt + P', pro.shortcutPause);
             togglePause();
           }
           break;
         case 'KeyM':
           e.preventDefault();
+          flashShortcutBadge('Alt + M', pro.shortcutMic);
           toggleMicMute();
           break;
         case 'KeyC':
           e.preventDefault();
+          flashShortcutBadge('Alt + C', pro.shortcutCam);
           void toggleWebcamLive();
           break;
         case 'KeyS':
           e.preventDefault();
+          flashShortcutBadge('Alt + S', pro.shortcutScreenshot);
           void handleTakeScreenshot();
           break;
         default:
@@ -942,7 +974,21 @@ export function ScreenRecorderWorkbench() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleTakeScreenshot, startRecording, status, stopRecording, toggleMicMute, togglePause, toggleWebcamLive]);
+  }, [
+    flashShortcutBadge,
+    handleTakeScreenshot,
+    pro.shortcutCam,
+    pro.shortcutMic,
+    pro.shortcutPause,
+    pro.shortcutRecord,
+    pro.shortcutScreenshot,
+    startRecording,
+    status,
+    stopRecording,
+    toggleMicMute,
+    togglePause,
+    toggleWebcamLive,
+  ]);
 
   const handleExportActiveClip = async () => {
     if (!activeClip || isExporting) return;
@@ -1688,7 +1734,7 @@ export function ScreenRecorderWorkbench() {
                   [
                     ['720p', '720p HD'],
                     ['1080p', '1080p FHD'],
-                    ['source', 'Source'],
+                    ['source', pro.qualitySource],
                   ] as const
                 ).map(([qId, label]) => (
                   <button
@@ -1753,6 +1799,22 @@ export function ScreenRecorderWorkbench() {
               {/* Screenshot camera flash effect */}
               {flashActive && (
                 <div className="pointer-events-none absolute inset-0 z-30 bg-white/80 transition-opacity duration-150" />
+              )}
+
+              {/* Live keyboard shortcut feedback badge */}
+              {shortcutFeedback && (
+                <div
+                  aria-live="polite"
+                  className="pointer-events-none absolute start-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-white/20 bg-zinc-950/85 px-3 py-1.5 text-xs font-semibold text-white shadow-xl backdrop-blur-md rtl:translate-x-1/2"
+                >
+                  <kbd
+                    dir="ltr"
+                    className="rounded border border-white/25 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-bold"
+                  >
+                    {shortcutFeedback.keys}
+                  </kbd>
+                  <span>{shortcutFeedback.label}</span>
+                </div>
               )}
 
               {/* Live Compositing Canvas */}
@@ -1947,19 +2009,30 @@ export function ScreenRecorderWorkbench() {
                     </button>
 
                     {isActive && (
-                      <button
-                        type="button"
-                        onClick={togglePause}
-                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
-                          status === 'paused'
-                            ? 'border-amber-500/50 bg-amber-500 text-white hover:bg-amber-600'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
-                        }`}
-                        title="Alt + P"
-                      >
-                        {status === 'paused' ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-                        <span className="hidden sm:inline">{status === 'paused' ? ui.resume : ui.pause}</span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={togglePause}
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+                            status === 'paused'
+                              ? 'border-amber-500/50 bg-amber-500 text-white hover:bg-amber-600'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                          }`}
+                          title="Alt + P"
+                        >
+                          {status === 'paused' ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                          <span className="hidden sm:inline">{status === 'paused' ? ui.resume : ui.pause}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDiscardOpen(true)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-rose-500/40 hover:text-rose-500"
+                          title={pro.discardRerecord}
+                          aria-label={pro.discardRerecord}
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        </button>
+                      </>
                     )}
 
                     <button
@@ -2069,23 +2142,50 @@ export function ScreenRecorderWorkbench() {
                     <div className="mt-1.5 grid grid-cols-3 gap-1 md:grid-cols-1 md:gap-1.5">
                       {(
                         [
-                          ['high', pro.qualityHigh],
-                          ['balanced', pro.qualityBalanced],
-                          ['compact', pro.qualityCompact],
+                          [
+                            'high',
+                            pro.qualityHigh,
+                            exportFormat === 'mp3'
+                              ? '256k'
+                              : exportFormat === 'wav'
+                              ? '48kHz'
+                              : '100%',
+                          ],
+                          [
+                            'balanced',
+                            pro.qualityBalanced,
+                            exportFormat === 'mp3'
+                              ? '128k'
+                              : exportFormat === 'wav'
+                              ? '44.1kHz'
+                              : '3.2M',
+                          ],
+                          [
+                            'compact',
+                            pro.qualityCompact,
+                            exportFormat === 'mp3'
+                              ? '96k'
+                              : exportFormat === 'wav'
+                              ? '22kHz'
+                              : '1.8M',
+                          ],
                         ] as const
-                      ).map(([qId, label]) => (
+                      ).map(([qId, label, spec]) => (
                         <button
                           key={qId}
                           type="button"
                           disabled={isExporting}
                           onClick={() => setExportQuality(qId)}
-                          className={`rounded-lg border px-2 py-1.5 text-[11px] font-bold transition disabled:opacity-50 ${
+                          className={`flex items-center justify-between gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition disabled:opacity-50 ${
                             exportQuality === qId
                               ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
                               : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                           }`}
                         >
-                          {label}
+                          <span className="truncate">{label}</span>
+                          <span dir="ltr" className="hidden font-mono text-[10px] opacity-75 md:inline">
+                            {spec}
+                          </span>
                         </button>
                       ))}
                     </div>

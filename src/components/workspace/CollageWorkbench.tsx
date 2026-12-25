@@ -40,6 +40,7 @@ import {
 } from '../../lib/projectBrowserBridge.ts';
 import { UploadSourceMenu } from '../upload/UploadSourceMenu.tsx';
 import { ExportResultModal, type AdvancedExportFormat } from './ExportResultModal.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import { HistoryControls } from './HistoryControls.tsx';
 import { ProjectSaveOpenBar } from './ProjectSaveOpenBar.tsx';
 import { useHistory } from '../../hooks/useHistory.ts';
@@ -634,7 +635,12 @@ export function CollageWorkbench() {
       <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-start">
         {/* Interactive Collage Canvas Viewport */}
         <div className="flex flex-col justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-card-contrast)] p-4 lg:sticky lg:top-[72px] lg:col-span-8 lg:self-start lg:border-b-0 lg:border-e">
-          <div className="flex min-h-[460px] flex-1 items-center justify-center p-2">
+          <ZoomPanViewport
+            requireHandForSinglePointer={true}
+            resetKey={`${activeLayout.id}-${canvasW}x${canvasH}`}
+            viewportClassName="flex min-h-[460px] flex-1 items-center justify-center rounded-xl bg-[var(--bg-page)]/40"
+            contentClassName="flex items-center justify-center p-2"
+          >
             <div dir="ltr" className="relative inline-block max-w-full select-none">
               <canvas
                 ref={previewCanvasRef}
@@ -700,7 +706,7 @@ export function CollageWorkbench() {
                 })}
               </div>
             </div>
-          </div>
+          </ZoomPanViewport>
 
           {/* Bottom Metrics & Undo/Redo Bar */}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]">

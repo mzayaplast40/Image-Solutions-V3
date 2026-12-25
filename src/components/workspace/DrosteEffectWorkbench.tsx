@@ -13,6 +13,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import { DROSTE_EFFECT_UI } from '../../i18n/drosteEffectStrings.ts';
 import {
   DEFAULT_DROSTE_EFFECT_CONFIG,
@@ -353,12 +354,17 @@ export function DrosteEffectWorkbench() {
                   const f = e.dataTransfer.files?.[0];
                   if (f) loadImageFile(f);
                 }}
-                className={`relative flex min-h-[360px] items-center justify-center overflow-hidden rounded-2xl border p-4 ${
+                className={`relative min-h-[380px] overflow-hidden rounded-2xl border ${
                   isDraggingFile
                     ? 'border-[#C209C1] bg-[#C209C1]/10'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-card)]'
                 }`}
               >
+                <ZoomPanViewport
+                  className="min-h-[380px] w-full"
+                  contentClassName="p-4 pb-12"
+                  requireHandForSinglePointer={true}
+                >
                 <div
                   ref={stageRef}
                   dir="ltr"
@@ -436,6 +442,7 @@ export function DrosteEffectWorkbench() {
                     </div>
                   )}
                 </div>
+                </ZoomPanViewport>
               </div>
 
               {/* Compact Stats + Demo Switchers */}

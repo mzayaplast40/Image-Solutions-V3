@@ -18,6 +18,7 @@ import {
   samplePixelHexFromImageData,
   type ColorSwapRule,
 } from '../../lib/colorReplacerDuotoneEngine.ts';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 
 type ModeTab = 'replace' | 'duotone';
 type PreviewLayout = 'split' | 'after' | 'before';
@@ -350,6 +351,12 @@ export function ColorReplacerDuotoneWorkbench() {
           )}
 
           {/* Drag-drop + Split Comparison Stage */}
+          <ZoomPanViewport
+            requireHandForSinglePointer={Boolean(pickingRuleId) || layout === 'split'}
+            resetKey={layout}
+            viewportClassName="rounded-2xl"
+            contentClassName="w-full"
+          >
           <div
             ref={previewBoxRef}
             onClick={handleStageClick}
@@ -430,6 +437,7 @@ export function ColorReplacerDuotoneWorkbench() {
               </>
             )}
           </div>
+          </ZoomPanViewport>
 
           <p className="text-center text-[11px] text-[var(--text-secondary)]">
             {t(

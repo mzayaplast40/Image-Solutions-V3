@@ -22,6 +22,7 @@ import {
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
 import { UploadSourceMenu } from '../upload/UploadSourceMenu.tsx';
 import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 
 function loadImageElement(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -385,18 +386,21 @@ export function DeviceMockupStudioWorkbench() {
 
         {/* Live Preview & Export */}
         <div className="flex flex-col gap-4 lg:col-span-8">
-          <div
-            className={`relative flex min-h-[380px] flex-1 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-subtle)] p-4 ${
+          <ZoomPanViewport
+            requireHandForSinglePointer={false}
+            resetKey={`${settings.device}-${settings.canvasWidth}x${settings.canvasHeight}-${Boolean(loadedImg)}`}
+            viewportClassName={`flex min-h-[380px] flex-1 items-center justify-center rounded-2xl border border-[var(--border-subtle)] ${
               isTransparent
                 ? 'bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:16px_16px] bg-slate-100 dark:bg-slate-900'
                 : 'bg-[var(--bg-page)]'
             }`}
+            contentClassName="flex items-center justify-center p-4"
           >
             <canvas
               ref={previewCanvasRef}
               className="max-h-[540px] w-auto max-w-full rounded-xl shadow-xl"
             />
-          </div>
+          </ZoomPanViewport>
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
             <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">

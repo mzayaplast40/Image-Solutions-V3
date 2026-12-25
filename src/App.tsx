@@ -63,7 +63,37 @@ export default function App() {
                     element={<SectionPage forcedLang={code} />}
                   />
                 ))}
+                <Route
+                  path="/tools/image/website-image-savings"
+                  element={<Navigate to="/tools/website-image-analyzer" replace />}
+                />
+                <Route
+                  path="/tools/website-image-savings"
+                  element={<Navigate to="/tools/website-image-analyzer" replace />}
+                />
+                <Route
+                  path="/website-image-savings"
+                  element={<Navigate to="/tools/website-image-analyzer" replace />}
+                />
+                {SUPPORTED_LANG_CODES.flatMap((code) => [
+                  <Route
+                    key={`redir-img-${code}`}
+                    path={`/${code}/tools/image/website-image-savings`}
+                    element={<Navigate to={`/${code}/website-image-analyzer`} replace />}
+                  />,
+                  <Route
+                    key={`redir-tools-${code}`}
+                    path={`/${code}/tools/website-image-savings`}
+                    element={<Navigate to={`/${code}/website-image-analyzer`} replace />}
+                  />,
+                  <Route
+                    key={`redir-root-${code}`}
+                    path={`/${code}/website-image-savings`}
+                    element={<Navigate to={`/${code}/website-image-analyzer`} replace />}
+                  />,
+                ])}
                 <Route path="/tools/:sectionId/:slug" element={<ToolPage />} />
+                <Route path="/tools/:slug" element={<ToolPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 {SUPPORTED_LANG_CODES.map((code) => (
                   <Route

@@ -51,6 +51,11 @@ const ShadowMockupWorkbench = lazy(() =>
 const SiteImageAuditWorkbench = lazy(() =>
   import('../components/workspace/SiteImageAuditWorkbench.tsx').then((m) => ({ default: m.SiteImageAuditWorkbench }))
 );
+const EcommerceProductStudioWorkbench = lazy(() =>
+  import('../components/workspace/EcommerceProductStudioWorkbench.tsx').then((m) => ({
+    default: m.EcommerceProductStudioWorkbench,
+  }))
+);
 const SketchAndPixelWorkbench = lazy(() =>
   import('../components/workspace/SketchAndPixelWorkbench.tsx').then((m) => ({ default: m.SketchAndPixelWorkbench }))
 );
@@ -262,6 +267,21 @@ const DrosteEffectWorkbench = lazy(() =>
 const InfiniteZoomWorkbench = lazy(() =>
   import('../components/workspace/InfiniteZoomWorkbench.tsx').then((m) => ({
     default: m.InfiniteZoomWorkbench,
+  }))
+);
+const WebsiteImageAnalyzerWorkbench = lazy(() =>
+  import('../components/workspace/WebsiteImageAnalyzerWorkbench.tsx').then((m) => ({
+    default: m.WebsiteImageAnalyzerWorkbench,
+  }))
+);
+const ObjectRemoverWorkbench = lazy(() =>
+  import('../components/workspace/ObjectRemoverWorkbench.tsx').then((m) => ({
+    default: m.ObjectRemoverWorkbench,
+  }))
+);
+const ImageUpscalerWorkbench = lazy(() =>
+  import('../components/workspace/ImageUpscalerWorkbench.tsx').then((m) => ({
+    default: m.ImageUpscalerWorkbench,
   }))
 );
 const ColorContrastWorkbench = lazy(() =>
@@ -1019,6 +1039,22 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
       return <InfiniteZoomWorkbench />;
     }
 
+    if (tool.workbenchMode === 'website-image-analyzer') {
+      return <WebsiteImageAnalyzerWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'remove-object') {
+      return <ObjectRemoverWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'upscale-image') {
+      return <ImageUpscalerWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'ecommerce-product-photo-studio') {
+      return <EcommerceProductStudioWorkbench />;
+    }
+
     if (tool.workbenchMode === 'color-contrast-checker') {
       return <ColorContrastWorkbench />;
     }
@@ -1369,7 +1405,11 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
               tool.id === 'convolution-kernel-lab' ||
               tool.id === 'video-merger-joiner' ||
               tool.id === 'droste-effect-generator' ||
-              tool.id === 'infinite-zoom-animation'
+              tool.id === 'infinite-zoom-animation' ||
+              tool.id === 'website-image-analyzer' ||
+              tool.id === 'remove-object' ||
+              tool.id === 'upscale-image' ||
+              tool.id === 'ecommerce-product-photo-studio'
             }
           >
             {renderWorkspace()}

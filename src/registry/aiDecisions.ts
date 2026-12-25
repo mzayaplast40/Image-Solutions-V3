@@ -117,7 +117,7 @@ export const AI_DECISION_GROUPS: AiDecisionGroup[] = [
     architectureKind: 'external-paid-api',
     architectureLabelAr: 'API خارجي مدفوع عبر الخادم (@google/genai) — غير متاح مجانًا بلا حدود',
     architectureLabelEn: 'Paid Server-Side External API (@google/genai) — Explicitly Metered',
-    approvalState: 'proposed-pending-approval',
+    approvalState: 'hybrid-local-active',
     isFreeUnlimited: false,
     licenseApprovedForCommercialUse: true,
     recommendedStack: 'gemini-3.1-flash-lite-image / gemini-nano-banana-3 via server /api/images/edit (hard-mask + prompt, store: false)',
@@ -129,7 +129,7 @@ export const AI_DECISION_GROUPS: AiDecisionGroup[] = [
       },
     ],
     toolsCovered: [
-      { id: 'remove-object', nameAr: 'إزالة العناصر والأشخاص', nameEn: 'Remove Objects & People', activeNow: false, linkedSlug: 'remove-object' },
+      { id: 'remove-object', nameAr: 'إزالة العناصر والأشخاص', nameEn: 'Remove Objects & People', activeNow: true, linkedSlug: 'remove-object' },
       { id: 'remove-text', nameAr: 'إزالة النصوص من الصور', nameEn: 'Remove Text from Images', activeNow: false },
       { id: 'outpainting', nameAr: 'توسيع الصورة Outpainting', nameEn: 'Image Outpainting', activeNow: false },
       { id: 'generate-background', nameAr: 'توليد خلفية من وصف', nameEn: 'AI Background Generation', activeNow: false },
@@ -188,7 +188,7 @@ export const AI_DECISION_GROUPS: AiDecisionGroup[] = [
     toolsCovered: [
       { id: 'enhance-quality', nameAr: 'تحسين الجودة', nameEn: 'Quality Enhancement', activeNow: true, linkedSlug: 'adjust-image' },
       { id: 'denoise-dereflection', nameAr: 'إزالة التشويش والانعكاسات', nameEn: 'Denoise & De-reflection', activeNow: true, linkedSlug: 'adjust-image' },
-      { id: 'upscale-image', nameAr: 'تكبير الصور Super Resolution', nameEn: 'Super Resolution Upscaling', activeNow: false, linkedSlug: 'upscale-image' },
+      { id: 'upscale-image', nameAr: 'تكبير الصور Super Resolution', nameEn: 'Super Resolution Upscaling', activeNow: true, linkedSlug: 'upscale-image' },
     ],
     commercialLicenseAr:
       'المعالج المحلي مطوّر بالكامل داخل المنصة بترخيص حر دون أوزان خارجية؛ وReal-ESRGAN مرخّص BSD-3-Clause تجاريًا؛ وGemini Upscale ضمن خطة API المدفوعة.',

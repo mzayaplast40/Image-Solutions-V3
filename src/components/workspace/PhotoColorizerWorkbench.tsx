@@ -11,6 +11,7 @@ import {
 import { useApp } from '../../context/AppContext.tsx';
 import { useHistory } from '../../hooks/useHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import {
   analyzePhotoLuma,
   PHOTO_RESTORE_PRESETS,
@@ -346,34 +347,41 @@ export function PhotoColorizerWorkbench() {
                 />
               </div>
 
-              <div className="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-black/80 select-none">
-                {/* Base: Restored / Colorized */}
-                {processedUrl && (
+              <ZoomPanViewport
+                requireHandForSinglePointer={false}
+                resetKey={sourceUrl}
+                viewportClassName="rounded-xl border border-[var(--border-subtle)] bg-black/80 select-none"
+                contentClassName="relative flex w-full items-center justify-center"
+              >
+                <div className="relative w-full">
+                  {/* Base: Restored / Colorized */}
+                  {processedUrl && (
+                    <img
+                      src={processedUrl}
+                      alt={t('الصورة بعد التلوين والتحسين', 'Restored and colorized photo')}
+                      className="block max-h-[460px] w-full object-contain"
+                    />
+                  )}
+                  {/* Overlay: Original clipped by slider */}
                   <img
-                    src={processedUrl}
-                    alt={t('الصورة بعد التلوين والتحسين', 'Restored and colorized photo')}
-                    className="block max-h-[460px] w-full object-contain"
+                    src={sourceUrl}
+                    alt={t('الصورة الأصلية', 'Original photo')}
+                    className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                    style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
                   />
-                )}
-                {/* Overlay: Original clipped by slider */}
-                <img
-                  src={sourceUrl}
-                  alt={t('الصورة الأصلية', 'Original photo')}
-                  className="pointer-events-none absolute inset-0 h-full w-full object-contain"
-                  style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
-                />
-                {/* Divider line */}
-                <div
-                  className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-white shadow"
-                  style={{ left: `${splitPct}%` }}
-                />
-                <span className="pointer-events-none absolute top-3 left-3 rounded bg-black/65 px-2 py-0.5 text-[11px] font-semibold text-white">
-                  {t('قبل', 'Before')}
-                </span>
-                <span className="pointer-events-none absolute top-3 right-3 rounded bg-[var(--btn-primary)]/85 px-2 py-0.5 text-[11px] font-semibold text-white">
-                  {t('بعد', 'After')}
-                </span>
-              </div>
+                  {/* Divider line */}
+                  <div
+                    className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-white shadow"
+                    style={{ left: `${splitPct}%` }}
+                  />
+                  <span className="pointer-events-none absolute top-3 left-3 rounded bg-black/65 px-2 py-0.5 text-[11px] font-semibold text-white">
+                    {t('قبل', 'Before')}
+                  </span>
+                  <span className="pointer-events-none absolute top-3 right-3 rounded bg-[var(--btn-primary)]/85 px-2 py-0.5 text-[11px] font-semibold text-white">
+                    {t('بعد', 'After')}
+                  </span>
+                </div>
+              </ZoomPanViewport>
 
               <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
                 <span>{t('موضع المقارنة', 'Split Slider')}</span>

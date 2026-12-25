@@ -24,6 +24,9 @@ import { CONVOLUTION_FAQS_BY_LANG } from './convolutionStrings.ts';
 import { VIDEO_MERGER_FAQS_BY_LANG } from './videoMergerStrings.ts';
 import { DROSTE_EFFECT_FAQS_BY_LANG } from './drosteEffectStrings.ts';
 import { INFINITE_ZOOM_FAQS_BY_LANG } from './infiniteZoomStrings.ts';
+import { WEBSITE_IMAGE_ANALYZER_FAQS_BY_LANG } from './websiteImageAnalyzerStrings.ts';
+import { ECOMMERCE_STUDIO_FAQS_BY_LANG } from './ecommerceStudioStrings.ts';
+import { REMOVE_OBJECT_FAQS_BY_LANG, UPSCALE_IMAGE_FAQS_BY_LANG } from './stageI9Strings.ts';
 
 export interface LanguageMeta {
   code: Language;
@@ -1254,6 +1257,18 @@ export function buildLocalizedToolFaqs(
   }
   if (tool.id === 'infinite-zoom-animation' && INFINITE_ZOOM_FAQS_BY_LANG[lang]) {
     return INFINITE_ZOOM_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'website-image-analyzer' && WEBSITE_IMAGE_ANALYZER_FAQS_BY_LANG[lang]) {
+    return WEBSITE_IMAGE_ANALYZER_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'remove-object' && REMOVE_OBJECT_FAQS_BY_LANG[lang]) {
+    return REMOVE_OBJECT_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'upscale-image' && UPSCALE_IMAGE_FAQS_BY_LANG[lang]) {
+    return UPSCALE_IMAGE_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'ecommerce-product-photo-studio' && ECOMMERCE_STUDIO_FAQS_BY_LANG[lang]) {
+    return ECOMMERCE_STUDIO_FAQS_BY_LANG[lang]!;
   }
   const inFmt = tool.supportedInputFormats.join(', ');
   const outFmt = tool.supportedOutputFormats.join(', ');

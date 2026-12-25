@@ -179,7 +179,11 @@ export interface ToolDefinition {
     | 'convolution-kernel-lab'
     | 'video-merger-joiner'
     | 'droste-effect-generator'
-    | 'infinite-zoom-animation';
+    | 'infinite-zoom-animation'
+    | 'website-image-analyzer'
+    | 'remove-object'
+    | 'upscale-image'
+    | 'ecommerce-product-photo-studio';
   stepsAr: string[];
   stepsEn: string[];
   featuresAr: string[];

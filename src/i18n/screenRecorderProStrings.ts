@@ -54,6 +54,7 @@ export interface ScreenRecorderProStrings {
   continueEditingLabel: string;
   handoffTrimmer: string;
   handoffCompressor: string;
+  qualitySource: string;
 }
 
 export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> = {
@@ -106,6 +107,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'متابعة التعديل بدون إعادة رفع',
     handoffTrimmer: 'مُقطّع ومُغيّر أبعاد الفيديو',
     handoffCompressor: 'ضغط الفيديو / استخراج الصوت',
+    qualitySource: 'الأصلية',
   },
   en: {
     estimatedSizeLabel: 'Est. Size',
@@ -156,6 +158,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'Continue Editing (Zero Re-upload)',
     handoffTrimmer: 'Video Trimmer & Resizer',
     handoffCompressor: 'Compress Video / Audio',
+    qualitySource: 'Source',
   },
   es: {
     estimatedSizeLabel: 'Tamaño est.',
@@ -206,6 +209,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'Seguir editando (sin volver a subir)',
     handoffTrimmer: 'Recortador y redimensionador',
     handoffCompressor: 'Comprimir video / audio',
+    qualitySource: 'Original',
   },
   fr: {
     estimatedSizeLabel: 'Taille est.',
@@ -256,6 +260,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'Continuer le montage (sans ré-import)',
     handoffTrimmer: 'Découpeur & recadrage vidéo',
     handoffCompressor: 'Compresser vidéo / audio',
+    qualitySource: 'Source',
   },
   de: {
     estimatedSizeLabel: 'Gesch. Größe',
@@ -306,6 +311,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'Weiterbearbeiten (ohne erneuten Upload)',
     handoffTrimmer: 'Video-Trimmer & Resizer',
     handoffCompressor: 'Video komprimieren / Audio',
+    qualitySource: 'Original',
   },
   it: {
     estimatedSizeLabel: 'Dim. stima',
@@ -356,6 +362,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'Continua modifica (zero ricaricamento)',
     handoffTrimmer: 'Taglia e ridimensiona video',
     handoffCompressor: 'Comprimi video / audio',
+    qualitySource: 'Originale',
   },
   pt: {
     estimatedSizeLabel: 'Tam. est.',
@@ -406,6 +413,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'Continuar editando (sem reenviar)',
     handoffTrimmer: 'Cortador e redimensionador',
     handoffCompressor: 'Comprimir vídeo / áudio',
+    qualitySource: 'Original',
   },
   ru: {
     estimatedSizeLabel: 'Оценка размера',
@@ -456,6 +464,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'Продолжить монтаж (без повторной загрузки)',
     handoffTrimmer: 'Обрезка и размер видео',
     handoffCompressor: 'Сжатие видео / звук',
+    qualitySource: 'Оригинал',
   },
   zh: {
     estimatedSizeLabel: '预计大小',
@@ -506,6 +515,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: '继续编辑（无需重新上传）',
     handoffTrimmer: '视频裁剪与改尺寸',
     handoffCompressor: '视频压缩 / 提取音频',
+    qualitySource: '原始',
   },
   ja: {
     estimatedSizeLabel: '推定容量',
@@ -556,6 +566,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: '編集を続ける（再アップロード不要）',
     handoffTrimmer: '動画トリマー＆リサイズ',
     handoffCompressor: '動画圧縮・音声抽出',
+    qualitySource: 'オリジナル',
   },
   ko: {
     estimatedSizeLabel: '예상 크기',
@@ -606,6 +617,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: '이어서 편집 (재업로드 없음)',
     handoffTrimmer: '동영상 자르기 · 비율 조정',
     handoffCompressor: '동영상 압축 · 오디오 추출',
+    qualitySource: '원본',
   },
   hi: {
     estimatedSizeLabel: 'अनुमानित आकार',
@@ -656,6 +668,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'संपादन जारी रखें (बिना दोबारा अपलोड)',
     handoffTrimmer: 'वीडियो ट्रिमर और रीसाइज़र',
     handoffCompressor: 'वीडियो संपीड़न / ऑडियो',
+    qualitySource: 'मूल',
   },
   bn: {
     estimatedSizeLabel: 'আনুমানিক আকার',
@@ -706,6 +719,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'এডিট চালিয়ে যান (আপলোড ছাড়াই)',
     handoffTrimmer: 'ভিডিও ট্রিমিং ও রিসাইজ',
     handoffCompressor: 'ভিডিও কম্প্রেস / অডিও',
+    qualitySource: 'মূল',
   },
   tr: {
     estimatedSizeLabel: 'Tahmini boyut',
@@ -756,6 +770,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'Düzenlemeye devam et (tekrar yüklemeden)',
     handoffTrimmer: 'Video kesme ve boyutlandırma',
     handoffCompressor: 'Video sıkıştırma / ses',
+    qualitySource: 'Orijinal',
   },
   id: {
     estimatedSizeLabel: 'Est. ukuran',
@@ -806,5 +821,6 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     continueEditingLabel: 'Lanjut edit (tanpa unggah ulang)',
     handoffTrimmer: 'Pemotong & pengubah ukuran video',
     handoffCompressor: 'Kompres video / audio',
+    qualitySource: 'Asli',
   },
 };

@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import { loadImageFromFile, loadImageFromSrc } from '../../lib/imageEngine.ts';
 import {
   PIXEL_PALETTES,
@@ -657,12 +658,16 @@ export function SketchAndPixelWorkbench() {
               </div>
             </div>
 
-            <div className="flex min-h-[300px] items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3">
+            <ZoomPanViewport
+              className="min-h-[320px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]"
+              contentClassName="p-3 pb-12"
+              requireHandForSinglePointer={false}
+            >
               <canvas
                 ref={canvasRef}
                 className="max-h-[520px] max-w-full rounded-lg object-contain"
               />
-            </div>
+            </ZoomPanViewport>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               {sourceDims ? (

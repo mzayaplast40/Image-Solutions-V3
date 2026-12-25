@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { loadImageFromFile, loadImageFromSrc } from '../../lib/imageEngine.ts';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import {
   DEFAULT_QR_OPTIONS,
   buildQrSvgString,
@@ -820,12 +821,16 @@ export function QrCodeLogoWorkbench() {
               </div>
             )}
 
-            <div className="flex min-h-[340px] items-center justify-center rounded-xl border border-[var(--border-subtle)] p-6 [background-image:repeating-conic-gradient(#334155_0%_25%,#1e293b_0%_50%)] [background-size:18px_18px]">
+            <ZoomPanViewport
+              requireHandForSinglePointer={false}
+              viewportClassName="flex min-h-[340px] items-center justify-center rounded-xl border border-[var(--border-subtle)] [background-image:repeating-conic-gradient(#334155_0%_25%,#1e293b_0%_50%)] [background-size:18px_18px]"
+              contentClassName="flex items-center justify-center p-6"
+            >
               <canvas
                 ref={canvasRef}
                 className="h-[300px] w-[300px] sm:h-[340px] sm:w-[340px] rounded-lg shadow-lg"
               />
-            </div>
+            </ZoomPanViewport>
 
             <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
               <HistoryControls

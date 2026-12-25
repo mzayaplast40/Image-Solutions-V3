@@ -1,12 +1,16 @@
 import { pickSupportedMimeType, toEvenDimension } from './screenRecorderEngine.ts';
 
 export type MergeAspectMode = 'first' | '16:9' | '9:16' | '1:1' | '4:5';
-export type MergeBgMode = 'blur' | 'black';
+export type MergeBgMode = 'blur' | 'cover' | 'black';
 export type MergeQuality = '720p' | '1080p';
+export type MergeFps = 24 | 30 | 60;
 export type MergeOutputFormat = 'webm' | 'mp4';
+export type MergeTransitionType = 'cut' | 'crossfade' | 'fade-black' | 'wipe';
+export type MergeClipKind = 'video' | 'image';
 
 export interface MergeClipItem {
   id: string;
+  kind: MergeClipKind;
   file: File;
   url: string;
   name: string;
@@ -17,16 +21,31 @@ export interface MergeClipItem {
   trimStart: number;
   trimEnd: number;
   muted: boolean;
+  /** Per-clip volume from 0 to 1 (default 1) */
+  volume: number;
   thumbnailUrl?: string;
+}
+
+export interface MergeBgAudioTrack {
+  file: File;
+  url: string;
+  name: string;
+  sizeBytes: number;
+  durationSec: number;
+  /** Background music volume from 0 to 1 (default 0.35) */
+  volume: number;
 }
 
 export interface MergeExportOptions {
   aspect: MergeAspectMode;
   bgMode: MergeBgMode;
-  fadeSec: number;
+  transitionType: MergeTransitionType;
+  transitionSec: number;
   quality: MergeQuality;
+  fps: MergeFps;
   format: MergeOutputFormat;
   keepAudio: boolean;
+  bgAudio?: MergeBgAudioTrack | null;
 }
 
 export interface MergeResult {
@@ -127,6 +146,16 @@ export function computeFadeAlpha(
   return alpha;
 }
 
+export function computeTransitionProgress(
+  elapsedInClip: number,
+  clipDuration: number,
+  transitionSec: number
+): number {
+  const effectiveDur = Math.max(0, Math.min(transitionSec, clipDuration * 0.8));
+  if (effectiveDur <= 0.001) return 1;
+  return Math.max(0, Math.min(1, elapsedInClip / effectiveDur));
+}
+
 export function reorderClips<T>(items: T[], fromIdx: number, toIdx: number): T[] {
   if (
     fromIdx < 0 ||
@@ -143,6 +172,13 @@ export function reorderClips<T>(items: T[], fromIdx: number, toIdx: number): T[]
   return copy;
 }
 
+export function duplicateClipItem(clip: MergeClipItem): MergeClipItem {
+  return {
+    ...clip,
+    id: `mclip-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+  };
+}
+
 export function clampClipTrim(
   trimStart: number,
   trimEnd: number,
@@ -157,6 +193,16 @@ export function clampClipTrim(
   };
 }
 
+export function clampSlideDuration(seconds: number): number {
+  const safe = Number.isFinite(seconds) ? seconds : 3;
+  return Number(Math.max(0.5, Math.min(30, safe)).toFixed(1));
+}
+
+export function clampVolume(volume: number): number {
+  const safe = Number.isFinite(volume) ? volume : 1;
+  return Number(Math.max(0, Math.min(1, safe)).toFixed(2));
+}
+
 export function totalMergedDuration(clips: Pick<MergeClipItem, 'trimStart' | 'trimEnd'>[]): number {
   let sum = 0;
   for (const c of clips) {
@@ -165,9 +211,20 @@ export function totalMergedDuration(clips: Pick<MergeClipItem, 'trimStart' | 'tr
   return Number(sum.toFixed(2));
 }
 
-export function estimateMergedSizeBytes(totalSec: number, quality: MergeQuality): number {
+export function computeMergeBitrateBps(quality: MergeQuality, fps: MergeFps = 30): number {
+  const base = quality === '1080p' ? 5_200_000 : 2_800_000;
+  if (fps === 60) return Math.round(base * 1.35);
+  if (fps === 24) return Math.round(base * 0.85);
+  return base;
+}
+
+export function estimateMergedSizeBytes(
+  totalSec: number,
+  quality: MergeQuality,
+  fps: MergeFps = 30
+): number {
   const safeSec = Math.max(0, Number.isFinite(totalSec) ? totalSec : 0);
-  const bps = quality === '1080p' ? 5_200_000 : 2_800_000;
+  const bps = computeMergeBitrateBps(quality, fps);
   return Math.round((safeSec * bps) / 8);
 }
 
@@ -207,6 +264,13 @@ export function paintVideoFrameToCanvas(
 
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
 
+  if (bgMode === 'cover') {
+    const cover = computeClipFitRect(srcW, srcH, dstW, dstH, 'cover');
+    ctx.drawImage(source, cover.x, cover.y, cover.w, cover.h);
+    ctx.restore();
+    return;
+  }
+
   if (bgMode === 'blur') {
     const cover = computeClipFitRect(srcW, srcH, dstW, dstH, 'cover');
     ctx.save();
@@ -217,6 +281,60 @@ export function paintVideoFrameToCanvas(
 
   const contain = computeClipFitRect(srcW, srcH, dstW, dstH, 'contain');
   ctx.drawImage(source, contain.x, contain.y, contain.w, contain.h);
+  ctx.restore();
+}
+
+/**
+ * Composites transition frames between the previous clip snapshot and the incoming clip canvas.
+ */
+export function paintTransitionFrame(
+  ctx: CanvasRenderingContext2D,
+  prevFrame: HTMLCanvasElement | null,
+  currentFrame: HTMLCanvasElement,
+  dstW: number,
+  dstH: number,
+  transitionType: MergeTransitionType,
+  progress: number,
+  fadeBlackAlpha = 1
+): void {
+  const p = Math.max(0, Math.min(1, progress));
+
+  if (transitionType === 'fade-black') {
+    ctx.save();
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, dstW, dstH);
+    ctx.globalAlpha = Math.max(0, Math.min(1, fadeBlackAlpha));
+    ctx.drawImage(currentFrame, 0, 0, dstW, dstH);
+    ctx.restore();
+    return;
+  }
+
+  if (!prevFrame || transitionType === 'cut' || p >= 0.999) {
+    ctx.drawImage(currentFrame, 0, 0, dstW, dstH);
+    return;
+  }
+
+  if (transitionType === 'crossfade') {
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.drawImage(prevFrame, 0, 0, dstW, dstH);
+    ctx.globalAlpha = p;
+    ctx.drawImage(currentFrame, 0, 0, dstW, dstH);
+    ctx.restore();
+    return;
+  }
+
+  // Horizontal wipe (smooth ease-in-out left → right reveal)
+  const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  const splitX = Math.round(dstW * eased);
+  ctx.save();
+  ctx.drawImage(prevFrame, 0, 0, dstW, dstH);
+  if (splitX > 0) {
+    ctx.beginPath();
+    ctx.rect(0, 0, splitX, dstH);
+    ctx.clip();
+    ctx.drawImage(currentFrame, 0, 0, dstW, dstH);
+  }
   ctx.restore();
 }
 
@@ -271,6 +389,7 @@ export async function probeVideoClip(file: File): Promise<MergeClipItem> {
   const roundedDur = Number(meta.dur.toFixed(2));
   return {
     id: `mclip-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    kind: 'video',
     file,
     url,
     name: file.name,
@@ -281,8 +400,101 @@ export async function probeVideoClip(file: File): Promise<MergeClipItem> {
     trimStart: 0,
     trimEnd: roundedDur,
     muted: false,
+    volume: 1,
     thumbnailUrl,
   };
+}
+
+export async function probeImageSlide(file: File, defaultDurationSec = 3): Promise<MergeClipItem> {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.src = url;
+
+  await new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error('Image load timeout')), 8000);
+    img.onload = () => {
+      window.clearTimeout(timer);
+      resolve();
+    };
+    img.onerror = () => {
+      window.clearTimeout(timer);
+      reject(new Error('Unsupported image format'));
+    };
+  });
+
+  const w = img.naturalWidth || 1280;
+  const h = img.naturalHeight || 720;
+
+  let thumbnailUrl: string | undefined;
+  try {
+    const thumbCanvas = document.createElement('canvas');
+    thumbCanvas.width = 160;
+    thumbCanvas.height = 90;
+    const tCtx = thumbCanvas.getContext('2d');
+    if (tCtx) {
+      paintVideoFrameToCanvas(tCtx, img, w, h, 160, 90, 'black', 1);
+      thumbnailUrl = thumbCanvas.toDataURL('image/jpeg', 0.78);
+    }
+  } catch {
+    thumbnailUrl = url;
+  }
+
+  const dur = clampSlideDuration(defaultDurationSec);
+  return {
+    id: `mslide-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    kind: 'image',
+    file,
+    url,
+    name: file.name,
+    sizeBytes: file.size,
+    width: w,
+    height: h,
+    durationSec: dur,
+    trimStart: 0,
+    trimEnd: dur,
+    muted: true,
+    volume: 0,
+    thumbnailUrl,
+  };
+}
+
+export async function probeBackgroundAudio(file: File): Promise<MergeBgAudioTrack> {
+  const url = URL.createObjectURL(file);
+  const audio = document.createElement('audio');
+  audio.preload = 'metadata';
+  audio.src = url;
+
+  const durationSec = await new Promise<number>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error('Audio metadata timeout')), 10000);
+    audio.onloadedmetadata = () => {
+      window.clearTimeout(timer);
+      resolve(Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 1);
+    };
+    audio.onerror = () => {
+      window.clearTimeout(timer);
+      reject(new Error('Unsupported audio format'));
+    };
+  });
+
+  audio.src = '';
+  return {
+    file,
+    url,
+    name: file.name,
+    sizeBytes: file.size,
+    durationSec: Number(durationSec.toFixed(2)),
+    volume: 0.35,
+  };
+}
+
+export function loadImageElement(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Image decode failed'));
+    img.src = url;
+  });
 }
 
 /**
@@ -370,7 +582,8 @@ export async function mergeVideoClipsInBrowser(
   );
   const totalDur = Math.max(0.2, totalMergedDuration(clips));
   const mimeInfo = pickSupportedMimeType(opts.format);
-  const bitrateBps = opts.quality === '1080p' ? 5_200_000 : 2_800_000;
+  const fps: MergeFps = opts.fps ?? 30;
+  const bitrateBps = computeMergeBitrateBps(opts.quality, fps);
 
   const canvas = document.createElement('canvas');
   canvas.width = dstW;
@@ -378,33 +591,74 @@ export async function mergeVideoClipsInBrowser(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas context unavailable');
 
+  // Offscreen buffers for smooth crossfade / horizontal wipe transitions
+  const frameCanvas = document.createElement('canvas');
+  frameCanvas.width = dstW;
+  frameCanvas.height = dstH;
+  const frameCtx = frameCanvas.getContext('2d');
+
+  const prevCanvas = document.createElement('canvas');
+  prevCanvas.width = dstW;
+  prevCanvas.height = dstH;
+  const prevCtx = prevCanvas.getContext('2d');
+  let hasPrevFrame = false;
+
   const video = document.createElement('video');
   video.playsInline = true;
   video.crossOrigin = 'anonymous';
   video.preload = 'auto';
 
-  const canvasStream = canvas.captureStream(30);
+  const canvasStream = canvas.captureStream(fps);
   const outputTracks: MediaStreamTrack[] = [...canvasStream.getVideoTracks()];
 
-  // Mix clip audio through Web Audio API so transitions & mutes stay glitch-free
+  // Mix clip audio + optional looping background music via Web Audio API (silent locally)
+  const hasBgAudio = Boolean(opts.bgAudio && opts.bgAudio.volume > 0);
+  const needsAudioCtx = (opts.keepAudio || hasBgAudio) && typeof AudioContext !== 'undefined';
+
   let audioCtx: AudioContext | null = null;
-  let gainNode: GainNode | null = null;
-  if (opts.keepAudio && typeof AudioContext !== 'undefined') {
+  let clipGainNode: GainNode | null = null;
+  let bgGainNode: GainNode | null = null;
+  let bgSourceNode: AudioBufferSourceNode | null = null;
+
+  if (needsAudioCtx) {
     try {
       audioCtx = new AudioContext();
       if (audioCtx.state === 'suspended') {
         await audioCtx.resume().catch(() => undefined);
       }
-      const source = audioCtx.createMediaElementSource(video);
-      gainNode = audioCtx.createGain();
       const dest = audioCtx.createMediaStreamDestination();
-      source.connect(gainNode);
-      gainNode.connect(dest);
+
+      if (opts.keepAudio) {
+        const videoSource = audioCtx.createMediaElementSource(video);
+        clipGainNode = audioCtx.createGain();
+        videoSource.connect(clipGainNode);
+        clipGainNode.connect(dest);
+      }
+
+      if (hasBgAudio && opts.bgAudio) {
+        try {
+          const arrBuf = await opts.bgAudio.file.arrayBuffer();
+          const decoded = await audioCtx.decodeAudioData(arrBuf);
+          bgSourceNode = audioCtx.createBufferSource();
+          bgSourceNode.buffer = decoded;
+          bgSourceNode.loop = true;
+          bgGainNode = audioCtx.createGain();
+          bgGainNode.gain.setValueAtTime(clampVolume(opts.bgAudio.volume), audioCtx.currentTime);
+          bgSourceNode.connect(bgGainNode);
+          bgGainNode.connect(dest);
+        } catch {
+          // Ignore unsupported background track decode errors gracefully
+          bgSourceNode = null;
+          bgGainNode = null;
+        }
+      }
+
       dest.stream.getAudioTracks().forEach((t) => outputTracks.push(t));
     } catch {
-      // Fallback to silent merge if Web Audio cannot attach element
       audioCtx = null;
-      gainNode = null;
+      clipGainNode = null;
+      bgGainNode = null;
+      bgSourceNode = null;
     }
   }
 
@@ -425,6 +679,10 @@ export async function mergeVideoClipsInBrowser(
   };
 
   recorder.start(200);
+  if (bgSourceNode && audioCtx) {
+    bgSourceNode.start(audioCtx.currentTime);
+  }
+
   let elapsedAccum = 0;
 
   try {
@@ -434,75 +692,163 @@ export async function mergeVideoClipsInBrowser(
       const clipDur = Math.max(0.1, clip.trimEnd - clip.trimStart);
       const isFirst = i === 0;
       const isLast = i === clips.length - 1;
+      const activeTransType = isFirst ? 'cut' : opts.transitionType;
+      const effectiveTransSec = opts.transitionType === 'cut' ? 0 : Math.max(0, opts.transitionSec);
 
-      video.muted = clip.muted || !opts.keepAudio;
-      video.src = clip.url;
-      await new Promise<void>((resolve, reject) => {
-        const timer = window.setTimeout(() => reject(new Error('Clip load timeout')), 12000);
-        video.onloadedmetadata = () => {
-          window.clearTimeout(timer);
-          resolve();
-        };
-        video.onerror = () => {
-          window.clearTimeout(timer);
-          reject(new Error(`Failed to decode ${clip.name}`));
-        };
-      });
+      if (clip.kind === 'image') {
+        const img = await loadImageElement(clip.url);
+        if (clipGainNode && audioCtx) {
+          clipGainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+        }
 
-      video.currentTime = Math.max(0, clip.trimStart);
-      await new Promise<void>((resolve) => {
-        const done = () => resolve();
-        video.onseeked = done;
-        window.setTimeout(done, 500);
-      });
+        const startMs = performance.now();
+        await new Promise<void>((resolve) => {
+          let rafId = 0;
+          const step = () => {
+            if (callbacks.shouldCancel?.()) {
+              cancelAnimationFrame(rafId);
+              resolve();
+              return;
+            }
+            const relTime = (performance.now() - startMs) / 1000;
+            const targetCtx = frameCtx ?? ctx;
+            paintVideoFrameToCanvas(
+              targetCtx,
+              img,
+              clip.width,
+              clip.height,
+              dstW,
+              dstH,
+              opts.bgMode,
+              1
+            );
 
-      await video.play();
+            if (frameCtx) {
+              const transProgress = computeTransitionProgress(relTime, clipDur, effectiveTransSec);
+              const fadeAlpha = computeFadeAlpha(relTime, clipDur, effectiveTransSec, isFirst, isLast);
+              paintTransitionFrame(
+                ctx,
+                hasPrevFrame ? prevCanvas : null,
+                frameCanvas,
+                dstW,
+                dstH,
+                opts.transitionType === 'fade-black' ? 'fade-black' : activeTransType,
+                transProgress,
+                fadeAlpha
+              );
+            }
 
-      await new Promise<void>((resolve) => {
-        let rafId = 0;
-        const step = () => {
-          if (callbacks.shouldCancel?.()) {
-            video.pause();
-            cancelAnimationFrame(rafId);
-            resolve();
-            return;
-          }
+            const overallPct = Math.min(98, Math.round(((elapsedAccum + Math.min(relTime, clipDur)) / totalDur) * 100));
+            callbacks.onProgress?.(overallPct, i);
 
-          const relTime = Math.max(0, video.currentTime - clip.trimStart);
-          const alpha = computeFadeAlpha(relTime, clipDur, opts.fadeSec, isFirst, isLast);
-          if (gainNode && audioCtx) {
-            const targetGain = clip.muted || !opts.keepAudio ? 0 : alpha;
-            gainNode.gain.setValueAtTime(targetGain, audioCtx.currentTime);
-          }
-
-          paintVideoFrameToCanvas(
-            ctx,
-            video,
-            video.videoWidth || clip.width,
-            video.videoHeight || clip.height,
-            dstW,
-            dstH,
-            opts.bgMode,
-            alpha
-          );
-
-          const overallPct = Math.min(98, Math.round(((elapsedAccum + relTime) / totalDur) * 100));
-          callbacks.onProgress?.(overallPct, i);
-
-          if (video.ended || video.currentTime >= clip.trimEnd - 0.04) {
-            video.pause();
-            cancelAnimationFrame(rafId);
-            resolve();
-            return;
-          }
+            if (relTime >= clipDur) {
+              cancelAnimationFrame(rafId);
+              resolve();
+              return;
+            }
+            rafId = requestAnimationFrame(step);
+          };
           rafId = requestAnimationFrame(step);
-        };
-        rafId = requestAnimationFrame(step);
-      });
+        });
+      } else {
+        video.muted = clip.muted || !opts.keepAudio;
+        video.src = clip.url;
+        await new Promise<void>((resolve, reject) => {
+          const timer = window.setTimeout(() => reject(new Error('Clip load timeout')), 12000);
+          video.onloadedmetadata = () => {
+            window.clearTimeout(timer);
+            resolve();
+          };
+          video.onerror = () => {
+            window.clearTimeout(timer);
+            reject(new Error(`Failed to decode ${clip.name}`));
+          };
+        });
 
+        video.currentTime = Math.max(0, clip.trimStart);
+        await new Promise<void>((resolve) => {
+          const done = () => resolve();
+          video.onseeked = done;
+          window.setTimeout(done, 500);
+        });
+
+        await video.play();
+
+        await new Promise<void>((resolve) => {
+          let rafId = 0;
+          const step = () => {
+            if (callbacks.shouldCancel?.()) {
+              video.pause();
+              cancelAnimationFrame(rafId);
+              resolve();
+              return;
+            }
+
+            const relTime = Math.max(0, video.currentTime - clip.trimStart);
+            const fadeAlpha = computeFadeAlpha(relTime, clipDur, effectiveTransSec, isFirst, isLast);
+            const transProgress = computeTransitionProgress(relTime, clipDur, effectiveTransSec);
+
+            if (clipGainNode && audioCtx) {
+              const clipVol = clip.muted || !opts.keepAudio ? 0 : clampVolume(clip.volume);
+              const env = opts.transitionType === 'cut' ? 1 : fadeAlpha;
+              clipGainNode.gain.setValueAtTime(clipVol * env, audioCtx.currentTime);
+            }
+
+            const targetCtx = frameCtx ?? ctx;
+            paintVideoFrameToCanvas(
+              targetCtx,
+              video,
+              video.videoWidth || clip.width,
+              video.videoHeight || clip.height,
+              dstW,
+              dstH,
+              opts.bgMode,
+              1
+            );
+
+            if (frameCtx) {
+              paintTransitionFrame(
+                ctx,
+                hasPrevFrame ? prevCanvas : null,
+                frameCanvas,
+                dstW,
+                dstH,
+                opts.transitionType === 'fade-black' ? 'fade-black' : activeTransType,
+                transProgress,
+                fadeAlpha
+              );
+            }
+
+            const overallPct = Math.min(98, Math.round(((elapsedAccum + relTime) / totalDur) * 100));
+            callbacks.onProgress?.(overallPct, i);
+
+            if (video.ended || video.currentTime >= clip.trimEnd - 0.04) {
+              video.pause();
+              cancelAnimationFrame(rafId);
+              resolve();
+              return;
+            }
+            rafId = requestAnimationFrame(step);
+          };
+          rafId = requestAnimationFrame(step);
+        });
+      }
+
+      // Snapshot final frame for next clip's crossfade or wipe transition
+      if (prevCtx) {
+        prevCtx.drawImage(frameCanvas, 0, 0, dstW, dstH);
+        hasPrevFrame = true;
+      }
       elapsedAccum += clipDur;
     }
   } finally {
+    if (bgSourceNode) {
+      try {
+        bgSourceNode.stop();
+      } catch {
+        // Ignore already-stopped source
+      }
+    }
     video.pause();
     video.src = '';
     if (recorder.state !== 'inactive') {

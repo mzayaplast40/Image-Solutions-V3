@@ -23,6 +23,7 @@ import { HistoryControls } from './HistoryControls.tsx';
 import { UploadSourceMenu } from '../upload/UploadSourceMenu.tsx';
 import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
+import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 
 interface SolidBgParams {
   targetColor: RgbColor;
@@ -459,7 +460,12 @@ export function SolidBgRemoverWorkbench() {
               </div>
             </div>
 
-            <div className={`flex min-h-[280px] items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] ${backdropClass}`}>
+            <ZoomPanViewport
+              requireHandForSinglePointer={true}
+              resetKey={`${imageName}-${imageDims?.w ?? 0}x${imageDims?.h ?? 0}`}
+              viewportClassName={`flex min-h-[280px] items-center justify-center rounded-xl border border-[var(--border-subtle)] ${backdropClass}`}
+              contentClassName="flex w-full items-center justify-center p-2"
+            >
               <canvas
                 ref={canvasRef}
                 onMouseMove={handleCanvasMouseMove}
@@ -467,7 +473,7 @@ export function SolidBgRemoverWorkbench() {
                 onClick={handleCanvasClick}
                 className="max-h-[440px] w-full cursor-crosshair object-contain"
               />
-            </div>
+            </ZoomPanViewport>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               {imageDims ? (

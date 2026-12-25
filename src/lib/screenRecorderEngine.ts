@@ -332,8 +332,11 @@ export function captureCanvasScreenshotBlob(canvas: HTMLCanvasElement): Promise<
 }
 
 export function captureVideoScreenshotBlob(video: HTMLVideoElement): Promise<Blob> {
-  const w = video.videoWidth || 1280;
-  const h = video.videoHeight || 720;
+  if (video.readyState < 2 || video.videoWidth <= 0 || video.videoHeight <= 0) {
+    return Promise.reject(new Error('Video frame not ready'));
+  }
+  const w = video.videoWidth;
+  const h = video.videoHeight;
   const temp = document.createElement('canvas');
   temp.width = w;
   temp.height = h;
@@ -390,7 +393,7 @@ export async function transcodeBlobWithQuality(
     };
   }
 
-  // Real local re-encode via hidden video + canvas + captureStream
+  // Real local re-encode via hidden video + canvas + silent AudioContext routing
   return new Promise((resolve) => {
     const tempUrl = URL.createObjectURL(clip.blob);
     const video = document.createElement('video');
@@ -400,7 +403,23 @@ export async function transcodeBlobWithQuality(
     video.preload = 'auto';
 
     let finished = false;
+    let rafId = 0;
+    let audioCtx: AudioContext | null = null;
+    let safetyTimer = 0;
+
     const cleanup = () => {
+      if (safetyTimer) {
+        window.clearTimeout(safetyTimer);
+        safetyTimer = 0;
+      }
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => undefined);
+        audioCtx = null;
+      }
       URL.revokeObjectURL(tempUrl);
       video.src = '';
     };
@@ -418,6 +437,10 @@ export async function transcodeBlobWithQuality(
       });
     };
 
+    // Safety timeout prevents UI hanging if metadata or ended event never fires
+    const maxWaitMs = Math.max(25_000, Math.round(clip.durationSec * 2500) + 15_000);
+    safetyTimer = window.setTimeout(() => fallbackOriginal(targetFormat === 'mp4'), maxWaitMs);
+
     video.onerror = () => fallbackOriginal(targetFormat === 'mp4');
 
     video.onloadedmetadata = async () => {
@@ -434,16 +457,27 @@ export async function transcodeBlobWithQuality(
         const baseBps = quality === 'high' ? 5_500_000 : quality === 'compact' ? 1_800_000 : 3_200_000;
         const stream = canvas.captureStream(30);
 
-        // Attach audio track from video element when supported
-        const vWithCapture = video as HTMLVideoElement & {
-          captureStream?: () => MediaStream;
-          mozCaptureStream?: () => MediaStream;
-        };
+        // Route audio silently into the recording stream without playing through speakers
         try {
-          const mediaStream = vWithCapture.captureStream?.() || vWithCapture.mozCaptureStream?.();
-          mediaStream?.getAudioTracks().forEach((t) => stream.addTrack(t));
+          const AudioCtx =
+            window.AudioContext ||
+            (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+          if (AudioCtx) {
+            audioCtx = new AudioCtx();
+            const source = audioCtx.createMediaElementSource(video);
+            const dest = audioCtx.createMediaStreamDestination();
+            source.connect(dest);
+            dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+          } else {
+            const vWithCapture = video as HTMLVideoElement & {
+              captureStream?: () => MediaStream;
+              mozCaptureStream?: () => MediaStream;
+            };
+            const mediaStream = vWithCapture.captureStream?.() || vWithCapture.mozCaptureStream?.();
+            mediaStream?.getAudioTracks().forEach((t) => stream.addTrack(t));
+          }
         } catch {
-          // Proceed video-only if element captureStream is restricted
+          // Proceed video-only if audio graph routing is unavailable
         }
 
         const opts: MediaRecorderOptions = { videoBitsPerSecond: baseBps };
@@ -461,8 +495,10 @@ export async function transcodeBlobWithQuality(
           if (ev.data && ev.data.size > 0) chunks.push(ev.data);
         };
 
-        const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : Math.max(1, clip.durationSec);
-        let rafId = 0;
+        const dur =
+          Number.isFinite(video.duration) && video.duration > 0
+            ? video.duration
+            : Math.max(1, clip.durationSec);
 
         const drawLoop = () => {
           if (finished) return;
@@ -477,7 +513,6 @@ export async function transcodeBlobWithQuality(
         recorder.onstop = () => {
           if (finished) return;
           finished = true;
-          cancelAnimationFrame(rafId);
           const outMime = chunks[0]?.type || mimeInfo.mimeType || 'video/webm';
           const outExt: 'mp4' | 'webm' = outMime.includes('mp4') ? 'mp4' : 'webm';
           const outBlob = new Blob(chunks, { type: outMime });
@@ -495,6 +530,9 @@ export async function transcodeBlobWithQuality(
           if (recorder.state !== 'inactive') recorder.stop();
         };
 
+        if (audioCtx && audioCtx.state === 'suspended') {
+          await audioCtx.resume().catch(() => undefined);
+        }
         recorder.start(200);
         await video.play();
         rafId = requestAnimationFrame(drawLoop);
