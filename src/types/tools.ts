@@ -184,7 +184,17 @@ export interface ToolDefinition {
     | 'remove-object'
     | 'upscale-image'
     | 'ecommerce-product-photo-studio'
-    | 'video-to-url';
+    | 'video-to-url'
+    | 'social-quote-maker'
+    | 'og-preview-generator'
+    | 'id-card-a4-merger'
+    | 'email-signature-generator'
+    | 'seo-sitemap-robots-generator'
+    | 'code-formatter-minifier'
+    | 'pdf-assets-extractor'
+    | 'password-generator-analyzer'
+    | 'favicon-app-icon-generator'
+    | 'color-blindness-simulator';
   stepsAr: string[];
   stepsEn: string[];
   featuresAr: string[];

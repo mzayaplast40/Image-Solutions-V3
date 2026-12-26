@@ -289,6 +289,56 @@ const VideoToUrlWorkbench = lazy(() =>
     default: m.VideoToUrlWorkbench,
   }))
 );
+const SocialQuoteMakerWorkbench = lazy(() =>
+  import('../components/workspace/SocialQuoteMakerWorkbench.tsx').then((m) => ({
+    default: m.SocialQuoteMakerWorkbench,
+  }))
+);
+const OgPreviewGeneratorWorkbench = lazy(() =>
+  import('../components/workspace/OgPreviewGeneratorWorkbench.tsx').then((m) => ({
+    default: m.OgPreviewGeneratorWorkbench,
+  }))
+);
+const IdCardA4MergerWorkbench = lazy(() =>
+  import('../components/workspace/IdCardA4MergerWorkbench.tsx').then((m) => ({
+    default: m.IdCardA4MergerWorkbench,
+  }))
+);
+const EmailSignatureGeneratorWorkbench = lazy(() =>
+  import('../components/workspace/EmailSignatureGeneratorWorkbench.tsx').then((m) => ({
+    default: m.EmailSignatureGeneratorWorkbench,
+  }))
+);
+const SeoSitemapRobotsWorkbench = lazy(() =>
+  import('../components/workspace/SeoSitemapRobotsWorkbench.tsx').then((m) => ({
+    default: m.SeoSitemapRobotsWorkbench,
+  }))
+);
+const CodeFormatterMinifierWorkbench = lazy(() =>
+  import('../components/workspace/CodeFormatterMinifierWorkbench.tsx').then((m) => ({
+    default: m.CodeFormatterMinifierWorkbench,
+  }))
+);
+const PdfAssetsExtractorWorkbench = lazy(() =>
+  import('../components/workspace/PdfAssetsExtractorWorkbench.tsx').then((m) => ({
+    default: m.PdfAssetsExtractorWorkbench,
+  }))
+);
+const PasswordGeneratorAnalyzerWorkbench = lazy(() =>
+  import('../components/workspace/PasswordGeneratorAnalyzerWorkbench.tsx').then((m) => ({
+    default: m.PasswordGeneratorAnalyzerWorkbench,
+  }))
+);
+const FaviconAppIconWorkbench = lazy(() =>
+  import('../components/workspace/FaviconAppIconWorkbench.tsx').then((m) => ({
+    default: m.FaviconAppIconWorkbench,
+  }))
+);
+const ColorBlindnessSimulatorWorkbench = lazy(() =>
+  import('../components/workspace/ColorBlindnessSimulatorWorkbench.tsx').then((m) => ({
+    default: m.ColorBlindnessSimulatorWorkbench,
+  }))
+);
 const ColorContrastWorkbench = lazy(() =>
   import('../components/workspace/ColorContrastWorkbench.tsx').then((m) => ({ default: m.ColorContrastWorkbench }))
 );
@@ -1040,6 +1090,46 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
       return <VideoToUrlWorkbench />;
     }
 
+    if (tool.workbenchMode === 'social-quote-maker') {
+      return <SocialQuoteMakerWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'og-preview-generator') {
+      return <OgPreviewGeneratorWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'id-card-a4-merger') {
+      return <IdCardA4MergerWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'email-signature-generator') {
+      return <EmailSignatureGeneratorWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'seo-sitemap-robots-generator') {
+      return <SeoSitemapRobotsWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'code-formatter-minifier') {
+      return <CodeFormatterMinifierWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'pdf-assets-extractor') {
+      return <PdfAssetsExtractorWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'password-generator-analyzer') {
+      return <PasswordGeneratorAnalyzerWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'favicon-app-icon-generator') {
+      return <FaviconAppIconWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'color-blindness-simulator') {
+      return <ColorBlindnessSimulatorWorkbench />;
+    }
+
     if (tool.workbenchMode === 'droste-effect-generator') {
       return <DrosteEffectWorkbench />;
     }
@@ -1419,7 +1509,17 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
               tool.id === 'remove-object' ||
               tool.id === 'upscale-image' ||
               tool.id === 'ecommerce-product-photo-studio' ||
-              tool.id === 'video-to-url'
+              tool.id === 'video-to-url' ||
+              tool.id === 'social-quote-maker' ||
+              tool.id === 'og-preview-generator' ||
+              tool.id === 'id-card-a4-merger' ||
+              tool.id === 'email-signature-generator' ||
+              tool.id === 'seo-sitemap-robots-generator' ||
+              tool.id === 'code-formatter-minifier' ||
+              tool.id === 'pdf-assets-extractor' ||
+              tool.id === 'password-generator-analyzer' ||
+              tool.id === 'favicon-app-icon-generator' ||
+              tool.id === 'color-blindness-simulator'
             }
           >
             {renderWorkspace()}

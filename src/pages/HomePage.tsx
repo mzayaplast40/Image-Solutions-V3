@@ -33,6 +33,16 @@ const SECTION_ICONS = {
 const INITIAL_VISIBLE_COUNT = 32;
 
 const FEATURED_TOOL_ORDER = [
+  'favicon-app-icon-generator',
+  'color-blindness-simulator',
+  'pdf-assets-extractor',
+  'password-generator-analyzer',
+  'seo-sitemap-robots-generator',
+  'code-formatter-minifier',
+  'id-card-a4-merger',
+  'email-signature-generator',
+  'social-quote-maker',
+  'og-preview-generator',
   'video-to-url',
   'ecommerce-product-photo-studio',
   'remove-object',

@@ -957,12 +957,12 @@ const SECTION_TRANSLATIONS: Record<
   Record<SectionId, { name: string; description: string; stageLabel?: string }>
 > = {
   es: {
-    image: { name: 'Soluciones de Imagen', stageLabel: '38 herramientas activas ahora', description: 'Redimensiona, recorta, comprime, convierte y diseña imágenes localmente.' },
+    image: { name: 'Soluciones de Imagen', stageLabel: '48 herramientas activas ahora', description: 'Redimensiona, recorta, comprime, convierte y diseña imágenes localmente.' },
     pdf: { name: 'Soluciones PDF', description: 'Combina, divide, comprime, edita y convierte documentos PDF en tu navegador.' },
-    file: { name: 'Soluciones de Archivos', stageLabel: '25 herramientas activas ahora', description: 'Convierte CSV, JSON, archivos ZIP, subtítulos, SQL, códigos de barras, grabación de pantalla y recorte/redimensionado de vídeo.' },
+    file: { name: 'Soluciones de Archivos', stageLabel: '27 herramientas activas ahora', description: 'Convierte CSV, JSON, archivos ZIP, subtítulos, SQL, códigos de barras, grabación de pantalla y recorte/redimensionado de vídeo.' },
     text: {
       name: 'Soluciones de Texto',
-      stageLabel: '14 herramientas activas ahora',
+      stageLabel: '18 herramientas activas ahora',
       description: 'Contador de palabras, limpieza, comparador inteligente de similitud, slugs y SEO, transformador masivo de listas, OCR y regex.',
     },
     excel: {
@@ -970,15 +970,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5 herramientas Excel activas ahora',
       description: 'Tablas Excel profesionales, ordenación de nombres y análisis del ID nacional egipcio, detección de duplicados y comparación, división y limpieza de nombres árabes, y división/fusión de hojas Excel 100% local en el navegador.',
     },
-    'color-design': { name: 'Color y Diseño', stageLabel: '13 herramientas activas ahora', description: 'Contrastes WCAG, paletas, degradados CSS, sombras, patrones SVG y códigos QR Pro con logo.' },
+    'color-design': { name: 'Color y Diseño', stageLabel: '16 herramientas activas ahora', description: 'Contrastes WCAG, paletas, degradados CSS, sombras, patrones SVG y códigos QR Pro con logo.' },
   },
   fr: {
-    image: { name: 'Solutions Image', stageLabel: '38 outils actifs maintenant', description: 'Redimensionnez, recadrez, compressez et convertissez vos images localement.' },
+    image: { name: 'Solutions Image', stageLabel: '48 outils actifs maintenant', description: 'Redimensionnez, recadrez, compressez et convertissez vos images localement.' },
     pdf: { name: 'Solutions PDF', description: 'Fusionnez, divisez, compressez, éditez et convertissez vos PDF dans le navigateur.' },
-    file: { name: 'Solutions Fichiers', stageLabel: '25 outils actifs maintenant', description: 'Convertissez CSV, JSON, ZIP, sous-titres, codes-barres, enregistreur d’écran, découpe/redimensionnement vidéo et données.' },
+    file: { name: 'Solutions Fichiers', stageLabel: '27 outils actifs maintenant', description: 'Convertissez CSV, JSON, ZIP, sous-titres, codes-barres, enregistreur d’écran, découpe/redimensionnement vidéo et données.' },
     text: {
       name: 'Solutions Texte',
-      stageLabel: '14 outils actifs maintenant',
+      stageLabel: '18 outils actifs maintenant',
       description: 'Compteur de mots, nettoyage, comparateur intelligent, slugs & SEO, transformateur de listes, OCR et testeur regex.',
     },
     excel: {
@@ -986,15 +986,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5 outils Excel actifs maintenant',
       description: 'Tableaux Excel professionnels, tri de noms et analyse du numéro national égyptien, détection de doublons et comparaison, découpage de noms arabes, et division/fusion de feuilles Excel 100% local dans le navigateur.',
     },
-    'color-design': { name: 'Couleur & Design', stageLabel: '13 outils actifs maintenant', description: 'Contraste WCAG, palettes, dégradés CSS, ombres, motifs SVG et QR Pro avec logo.' },
+    'color-design': { name: 'Couleur & Design', stageLabel: '16 outils actifs maintenant', description: 'Contraste WCAG, palettes, dégradés CSS, ombres, motifs SVG et QR Pro avec logo.' },
   },
   de: {
-    image: { name: 'Bild-Lösungen', stageLabel: '38 aktive Tools bereit', description: 'Bilder lokal skalieren, zuschneiden, komprimieren und konvertieren.' },
+    image: { name: 'Bild-Lösungen', stageLabel: '48 aktive Tools bereit', description: 'Bilder lokal skalieren, zuschneiden, komprimieren und konvertieren.' },
     pdf: { name: 'PDF-Lösungen', description: 'PDFs im Browser zusammenfügen, teilen, komprimieren, bearbeiten und konvertieren.' },
-    file: { name: 'Datei-Lösungen', stageLabel: '25 aktive Tools bereit', description: 'CSV, JSON, ZIP-Archive, Untertitel, Barcodes, Bildschirmrekorder, Video-Trimmer & Resizer und Datenformate umwandeln.' },
+    file: { name: 'Datei-Lösungen', stageLabel: '27 aktive Tools bereit', description: 'CSV, JSON, ZIP-Archive, Untertitel, Barcodes, Bildschirmrekorder, Video-Trimmer & Resizer und Datenformate umwandeln.' },
     text: {
       name: 'Text-Lösungen',
-      stageLabel: '14 aktive Tools bereit',
+      stageLabel: '18 aktive Tools bereit',
       description: 'Wortzähler, Textbereinigung, intelligenter Ähnlichkeitsvergleich, Slug- & SEO-Optimierer, Listentransformator, OCR und Regex.',
     },
     excel: {
@@ -1002,15 +1002,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5 aktive Excel-Tools bereit',
       description: 'Professionelle Excel-Tabellen, Namenssortierung und Analyse ägyptischer National-IDs, Duplikatprüfung und Listenvergleich, arabische Namenstrennung sowie Aufteilen und Zusammenführen von Excel-Blättern – 100% lokal im Browser.',
     },
-    'color-design': { name: 'Farbe & Design', stageLabel: '13 aktive Tools bereit', description: 'WCAG-Kontrast, Paletten, CSS-Verläufe, Schatten, SVG-Muster und Pro QR-Codes.' },
+    'color-design': { name: 'Farbe & Design', stageLabel: '16 aktive Tools bereit', description: 'WCAG-Kontrast, Paletten, CSS-Verläufe, Schatten, SVG-Muster und Pro QR-Codes.' },
   },
   pt: {
-    image: { name: 'Soluções de Imagem', stageLabel: '38 ferramentas ativas agora', description: 'Redimensione, recorte, comprima e converta imagens localmente.' },
+    image: { name: 'Soluções de Imagem', stageLabel: '48 ferramentas ativas agora', description: 'Redimensione, recorte, comprima e converta imagens localmente.' },
     pdf: { name: 'Soluções PDF', description: 'Mescle, divida, comprima, edite e converta PDFs no navegador.' },
-    file: { name: 'Soluções de Arquivos', stageLabel: '25 ferramentas ativas agora', description: 'Converta CSV, JSON, ZIP, legendas, códigos de barras, gravador de tela, corte/redimensionamento de vídeo e dados.' },
+    file: { name: 'Soluções de Arquivos', stageLabel: '27 ferramentas ativas agora', description: 'Converta CSV, JSON, ZIP, legendas, códigos de barras, gravador de tela, corte/redimensionamento de vídeo e dados.' },
     text: {
       name: 'Soluções de Texto',
-      stageLabel: '14 ferramentas ativas agora',
+      stageLabel: '18 ferramentas ativas agora',
       description: 'Contador de palavras, limpeza, comparador inteligente, slugs e SEO, transformador de listas em massa, OCR e regex.',
     },
     excel: {
@@ -1018,15 +1018,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5 ferramentas Excel ativas agora',
       description: 'Tabelas Excel profissionais, ordenação de nomes e análise do ID nacional egípcio, detecção de duplicados e comparação, divisão e limpeza de nomes árabes, e divisão/mesclagem de planilhas Excel 100% local no navegador.',
     },
-    'color-design': { name: 'Cor e Design', stageLabel: '13 ferramentas ativas agora', description: 'Contraste WCAG, paletas, gradientes CSS, sombras, padrões SVG e QR Pro.' },
+    'color-design': { name: 'Cor e Design', stageLabel: '16 ferramentas ativas agora', description: 'Contraste WCAG, paletas, gradientes CSS, sombras, padrões SVG e QR Pro.' },
   },
   hi: {
-    image: { name: 'इमेज समाधान', stageLabel: '38 सक्रिय टूल तैयार', description: 'ब्राउज़र में इमेज रीसाइज़, क्रॉप, कम्प्रेस और कन्वर्ट करें।' },
+    image: { name: 'इमेज समाधान', stageLabel: '48 सक्रिय टूल तैयार', description: 'ब्राउज़र में इमेज रीसाइज़, क्रॉप, कम्प्रेस और कन्वर्ट करें।' },
     pdf: { name: 'PDF समाधान', description: 'PDF मर्ज, स्प्लिट, कम्प्रेस, एडिट और कन्वर्ट करें।' },
-    file: { name: 'फ़ाइल समाधान', stageLabel: '25 सक्रिय टूल तैयार', description: 'CSV, JSON, ZIP, बारकोड, स्क्रीन रिकॉर्डर, वीडियो ट्रिमर व रीसाइज़र और डेटा फ़ाइलों को सुरक्षित बदलें।' },
+    file: { name: 'फ़ाइल समाधान', stageLabel: '27 सक्रिय टूल तैयार', description: 'CSV, JSON, ZIP, बारकोड, स्क्रीन रिकॉर्डर, वीडियो ट्रिमर व रीसाइज़र और डेटा फ़ाइलों को सुरक्षित बदलें।' },
     text: {
       name: 'टेक्स्ट समाधान',
-      stageLabel: '14 सक्रिय टूल तैयार',
+      stageLabel: '18 सक्रिय टूल तैयार',
       description: 'वर्ड काउंटर, स्मार्ट अंतर तुलना, स्लग/हैशटैग व SEO ऑप्टिमाइज़र, बल्क सूची ट्रांसफ़ॉर्मर, OCR और regex टूल।',
     },
     excel: {
@@ -1034,15 +1034,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5 सक्रिय Excel टूल तैयार',
       description: 'प्रोफेशनल Excel टेबल, नाम सूची क्रम व मिस्र राष्ट्रीय आईडी विश्लेषण, डुप्लीकेट पहचान व तुलना, अरबी नाम विभाजन/सफाई, और Excel शीट विभाजन व मर्ज—ब्राउज़र में 100% लोकल।',
     },
-    'color-design': { name: 'रंग और डिज़ाइन', stageLabel: '13 सक्रिय टूल तैयार', description: 'WCAG कंट्रास्ट, पैलेट, CSS ग्रेडिएंट, शैडो, SVG पैटर्न और प्रो QR कोड।' },
+    'color-design': { name: 'रंग और डिज़ाइन', stageLabel: '16 सक्रिय टूल तैयार', description: 'WCAG कंट्रास्ट, पैलेट, CSS ग्रेडिएंट, शैडो, SVG पैटर्न और प्रो QR कोड।' },
   },
   ru: {
-    image: { name: 'Решения для изображений', stageLabel: '38 активных инструментов', description: 'Изменение размера, обрезка, сжатие, конвертация и дизайн изображений локально.' },
+    image: { name: 'Решения для изображений', stageLabel: '48 активных инструментов', description: 'Изменение размера, обрезка, сжатие, конвертация и дизайн изображений локально.' },
     pdf: { name: 'Решения для PDF', description: 'Объединяйте, разделяйте, сжимайте, редактируйте и конвертируйте PDF прямо в браузере.' },
-    file: { name: 'Решения для файлов', stageLabel: '25 активных инструментов', description: 'CSV, JSON, ZIP, субтитры, SQL, штрих-коды, запись экрана, обрезка и изменение пропорций видео.' },
+    file: { name: 'Решения для файлов', stageLabel: '27 активных инструментов', description: 'CSV, JSON, ZIP, субтитры, SQL, штрих-коды, запись экрана, обрезка и изменение пропорций видео.' },
     text: {
       name: 'Решения для текста',
-      stageLabel: '14 активных инструментов',
+      stageLabel: '18 активных инструментов',
       description: 'Подсчёт слов, очистка, умное сравнение сходства, слаги/хэштеги/SEO, массовый редактор списков, OCR и regex.',
     },
     excel: {
@@ -1050,15 +1050,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5 активных инструментов Excel',
       description: 'Профессиональные таблицы Excel, сортировка имён и анализ египетского ID, поиск дубликатов и сравнение списков, разделение/очистка арабских имён и разделение/объединение листов — 100% локально в браузере.',
     },
-    'color-design': { name: 'Цвет и дизайн', stageLabel: '13 активных инструментов', description: 'Контраст WCAG, палитры, CSS-градиенты, тени, SVG-узоры и Pro QR-коды.' },
+    'color-design': { name: 'Цвет и дизайн', stageLabel: '16 активных инструментов', description: 'Контраст WCAG, палитры, CSS-градиенты, тени, SVG-узоры и Pro QR-коды.' },
   },
   zh: {
-    image: { name: '图片解决方案', stageLabel: '38 款工具现已上线', description: '在浏览器本地完成缩放、裁剪、压缩、转换与视觉设计。' },
+    image: { name: '图片解决方案', stageLabel: '48 款工具现已上线', description: '在浏览器本地完成缩放、裁剪、压缩、转换与视觉设计。' },
     pdf: { name: 'PDF 解决方案', description: '在线合并、拆分、压缩、编辑和转换 PDF 文档。' },
-    file: { name: '文件解决方案', stageLabel: '25 款工具现已上线', description: '安全转换 CSV、JSON、ZIP、字幕、SQL、条形码、屏幕录制与视频裁剪缩放。' },
+    file: { name: '文件解决方案', stageLabel: '27 款工具现已上线', description: '安全转换 CSV、JSON、ZIP、字幕、SQL、条形码、屏幕录制与视频裁剪缩放。' },
     text: {
       name: '文本解决方案',
-      stageLabel: '14 款工具现已上线',
+      stageLabel: '18 款工具现已上线',
       description: '字数统计、智能文本差异与相似度、URL Slug 与 SEO 优化、批量列表转换与提取、OCR 与正则测试。',
     },
     excel: {
@@ -1066,15 +1066,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5 款 Excel 工具现已上线',
       description: '专业 Excel 表格设计、姓名智能排序与埃及身份证解析、重复项检测与列表对比、阿拉伯语姓名拆分清洗，以及工作表拆分合并——100% 浏览器本地运行。',
     },
-    'color-design': { name: '色彩与设计', stageLabel: '13 款工具现已上线', description: 'WCAG 对比度、调色板、CSS 渐变、阴影、SVG 纹理与专业二维码。' },
+    'color-design': { name: '色彩与设计', stageLabel: '16 款工具现已上线', description: 'WCAG 对比度、调色板、CSS 渐变、阴影、SVG 纹理与专业二维码。' },
   },
   ja: {
-    image: { name: '画像ソリューション', stageLabel: '38個のツールが稼働中', description: 'リサイズ、切り抜き、圧縮、変換、デザインをブラウザでローカル処理。' },
+    image: { name: '画像ソリューション', stageLabel: '48個のツールが稼働中', description: 'リサイズ、切り抜き、圧縮、変換、デザインをブラウザでローカル処理。' },
     pdf: { name: 'PDF ソリューション', description: 'PDF の結合、分割、圧縮、編集、変換をブラウザ内で完結。' },
-    file: { name: 'ファイルソリューション', stageLabel: '25個のツールが稼働中', description: 'CSV、JSON、ZIP、字幕、SQL、バーコード、画面録画、動画トリマー＆リサイズを安全に処理。' },
+    file: { name: 'ファイルソリューション', stageLabel: '27個のツールが稼働中', description: 'CSV、JSON、ZIP、字幕、SQL、バーコード、画面録画、動画トリマー＆リサイズを安全に処理。' },
     text: {
       name: 'テキストソリューション',
-      stageLabel: '14個のツールが稼働中',
+      stageLabel: '18個のツールが稼働中',
       description: '文字数カウント、スマート差分・類似度比較、スラッグ/タグ/SEO最適化、一括リスト変換、OCR、正規表現テスト。',
     },
     excel: {
@@ -1082,15 +1082,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5つの Excel ツールが稼働中',
       description: '高機能 Excel 表作成、氏名ソートとエジプト国民ID解析、重複検出とリスト比較、アラビア語氏名の分割・正規化、シート分割・結合を 100% ローカルで実行。',
     },
-    'color-design': { name: 'カラー＆デザイン', stageLabel: '13個のツールが稼働中', description: 'WCAG コントラスト、パレット、CSS グラデーション、影、SVG パターン、高機能QR。' },
+    'color-design': { name: 'カラー＆デザイン', stageLabel: '16個のツールが稼働中', description: 'WCAG コントラスト、パレット、CSS グラデーション、影、SVG パターン、高機能QR。' },
   },
   ko: {
-    image: { name: '이미지 솔루션', stageLabel: '38개 도구 활성', description: '브라우저에서 로컬로 크기 조정, 자르기, 압축, 변환 및 디자인을 처리합니다.' },
+    image: { name: '이미지 솔루션', stageLabel: '48개 도구 활성', description: '브라우저에서 로컬로 크기 조정, 자르기, 압축, 변환 및 디자인을 처리합니다.' },
     pdf: { name: 'PDF 솔루션', description: 'PDF 병합, 분할, 압축, 편집, 변환을 브라우저에서 바로 실행하세요.' },
-    file: { name: '파일 솔루션', stageLabel: '25개 도구 활성', description: 'CSV, JSON, ZIP, 자막, SQL, 바코드, 화면 녹화 및 영상 자르기·비율 변환을 안전하게 처리합니다.' },
+    file: { name: '파일 솔루션', stageLabel: '27개 도구 활성', description: 'CSV, JSON, ZIP, 자막, SQL, 바코드, 화면 녹화 및 영상 자르기·비율 변환을 안전하게 처리합니다.' },
     text: {
       name: '텍스트 솔루션',
-      stageLabel: '14개 도구 활성',
+      stageLabel: '18개 도구 활성',
       description: '단어 수 계산, 스마트 차이·유사도 비교, 슬러그·해시태그·SEO, 대량 목록 변환, OCR 및 정규식 테스트.',
     },
     excel: {
@@ -1098,15 +1098,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5개의 Excel 도구 활성',
       description: '전문 Excel 표 디자인, 이름 정렬 및 이집트 주민번호 분석, 중복 감지 및 목록 비교, 아랍어 이름 분리·정리, 시트 분할·병합을 100% 로컬로 처리합니다.',
     },
-    'color-design': { name: '색상 및 디자인', stageLabel: '13개 도구 활성', description: 'WCAG 대비 검사, 팔레트, CSS 그라디언트, 그림자, SVG 패턴 및 프로 QR.' },
+    'color-design': { name: '색상 및 디자인', stageLabel: '16개 도구 활성', description: 'WCAG 대비 검사, 팔레트, CSS 그라디언트, 그림자, SVG 패턴 및 프로 QR.' },
   },
   tr: {
-    image: { name: 'Görsel Çözümleri', stageLabel: '38 aktif araç hazır', description: 'Tarayıcıda yerel olarak boyutlandırma, kırpma, sıkıştırma ve dönüştürme.' },
+    image: { name: 'Görsel Çözümleri', stageLabel: '48 aktif araç hazır', description: 'Tarayıcıda yerel olarak boyutlandırma, kırpma, sıkıştırma ve dönüştürme.' },
     pdf: { name: 'PDF Çözümleri', description: 'PDF dosyalarını tarayıcıda birleştirin, bölün, sıkıştırın ve dönüştürün.' },
-    file: { name: 'Dosya Çözümleri', stageLabel: '25 aktif araç hazır', description: 'CSV, JSON, ZIP, altyazı, SQL, barkod, ekran kaydedici, video kırpıcı/boyutlandırıcı ve veri formatlarını işleyin.' },
+    file: { name: 'Dosya Çözümleri', stageLabel: '27 aktif araç hazır', description: 'CSV, JSON, ZIP, altyazı, SQL, barkod, ekran kaydedici, video kırpıcı/boyutlandırıcı ve veri formatlarını işleyin.' },
     text: {
       name: 'Metin Çözümleri',
-      stageLabel: '14 aktif araç hazır',
+      stageLabel: '18 aktif araç hazır',
       description: 'Kelime sayacı, akıllı fark ve benzerlik, slug/hashtag/SEO optimizasyonu, toplu liste dönüştürücü, OCR ve regex.',
     },
     excel: {
@@ -1114,15 +1114,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5 aktif Excel aracı hazır',
       description: 'Profesyonel Excel tabloları, ad sıralama ve Mısır ulusal kimlik analizi, yineleme tespiti ve liste karşılaştırma, Arapça ad ayırma/temizleme ve sayfa bölme/birleştirme — 100% yerel.',
     },
-    'color-design': { name: 'Renk ve Tasarım', stageLabel: '13 aktif araç hazır', description: 'WCAG kontrastı, paletler, CSS gradyanları, gölgeler, SVG desenleri ve Pro QR.' },
+    'color-design': { name: 'Renk ve Tasarım', stageLabel: '16 aktif araç hazır', description: 'WCAG kontrastı, paletler, CSS gradyanları, gölgeler, SVG desenleri ve Pro QR.' },
   },
   it: {
-    image: { name: 'Soluzioni Immagini', stageLabel: '38 strumenti attivi ora', description: 'Ridimensiona, ritaglia, comprimi, converti e progetta immagini localmente.' },
+    image: { name: 'Soluzioni Immagini', stageLabel: '48 strumenti attivi ora', description: 'Ridimensiona, ritaglia, comprimi, converti e progetta immagini localmente.' },
     pdf: { name: 'Soluzioni PDF', description: 'Unisci, dividi, comprimi, modifica e converti PDF direttamente nel browser.' },
-    file: { name: 'Soluzioni File', stageLabel: '25 strumenti attivi ora', description: 'Converti CSV, JSON, ZIP, sottotitoli, SQL, codici a barre, registratore schermo, taglio e ridimensionamento video.' },
+    file: { name: 'Soluzioni File', stageLabel: '27 strumenti attivi ora', description: 'Converti CSV, JSON, ZIP, sottotitoli, SQL, codici a barre, registratore schermo, taglio e ridimensionamento video.' },
     text: {
       name: 'Soluzioni Testo',
-      stageLabel: '14 strumenti attivi ora',
+      stageLabel: '18 strumenti attivi ora',
       description: 'Conteggio parole, comparatore di similarità, slug/hashtag/SEO, trasformatore liste di massa, OCR e regex.',
     },
     excel: {
@@ -1130,15 +1130,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5 strumenti Excel attivi ora',
       description: 'Tabelle Excel professionali, ordinamento nomi e analisi ID nazionale egiziano, rilevamento duplicati e confronto liste, divisione/pulizia nomi arabi e divisione/unione fogli — 100% locale nel browser.',
     },
-    'color-design': { name: 'Colore e Design', stageLabel: '13 strumenti attivi ora', description: 'Contrasto WCAG, palette, gradienti CSS, ombre, pattern SVG e QR Pro.' },
+    'color-design': { name: 'Colore e Design', stageLabel: '16 strumenti attivi ora', description: 'Contrasto WCAG, palette, gradienti CSS, ombre, pattern SVG e QR Pro.' },
   },
   bn: {
-    image: { name: 'ইমেজ সমাধান', stageLabel: '৩৮টি সক্রিয় টুল প্রস্তুত', description: 'ব্রাউজারে লোকালি রিসাইজ, ক্রপ, কমপ্রেস, কনভার্ট ও ডিজাইন করুন।' },
+    image: { name: 'ইমেজ সমাধান', stageLabel: '৪৮টি সক্রিয় টুল প্রস্তুত', description: 'ব্রাউজারে লোকালি রিসাইজ, ক্রপ, কমপ্রেস, কনভার্ট ও ডিজাইন করুন।' },
     pdf: { name: 'PDF সমাধান', description: 'PDF মার্জ, স্প্লিট, কমপ্রেস, এডিট ও কনভার্ট করুন।' },
-    file: { name: 'ফাইল সমাধান', stageLabel: '২৫টি সক্রিয় টুল প্রস্তুত', description: 'CSV, JSON, ZIP, সাবটাইটেল, SQL, বারকোড, স্ক্রিন রেকর্ডার, ভিডিও ট্রিমার ও রিসাইজার কনভার্ট করুন।' },
+    file: { name: 'ফাইল সমাধান', stageLabel: '২৭টি সক্রিয় টুল প্রস্তুত', description: 'CSV, JSON, ZIP, সাবটাইটেল, SQL, বারকোড, স্ক্রিন রেকর্ডার, ভিডিও ট্রিমার ও রিসাইজার কনভার্ট করুন।' },
     text: {
       name: 'টেক্সট সমাধান',
-      stageLabel: '১৪টি সক্রিয় টুল প্রস্তুত',
+      stageLabel: '১৮টি সক্রিয় টুল প্রস্তুত',
       description: 'শব্দ গণনা, স্মার্ট পার্থক্য ও সাদৃশ্য তুলনা, স্লাগ/হ্যাশট্যাগ/SEO, বাল্ক তালিকা রূপান্তর, OCR ও regex টেস্টার।',
     },
     excel: {
@@ -1146,15 +1146,15 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '৫টি সক্রিয় Excel টুল প্রস্তুত',
       description: 'পেশাদার Excel টেবিল, নাম সাজানো ও মিশরীয় জাতীয় আইডি বিশ্লেষণ, ডুপ্লিকেট শনাক্ত ও তুলনা, আরবি নাম বিভাজন/পরিষ্কার এবং শিট বিভাজন/একত্রীকরণ — ১০০% লোকাল।',
     },
-    'color-design': { name: 'রং ও ডিজাইন', stageLabel: '১৩টি সক্রিয় টুল প্রস্তুত', description: 'WCAG কনট্রাস্ট, প্যালেট, CSS গ্রেডিয়েন্ট, শ্যাডো, SVG প্যাটার্ন ও প্রো QR।' },
+    'color-design': { name: 'রং ও ডিজাইন', stageLabel: '১৬টি সক্রিয় টুল প্রস্তুত', description: 'WCAG কনট্রাস্ট, প্যালেট, CSS গ্রেডিয়েন্ট, শ্যাডো, SVG প্যাটার্ন ও প্রো QR।' },
   },
   id: {
-    image: { name: 'Solusi Gambar', stageLabel: '38 alat aktif sekarang', description: 'Ubah ukuran, potong, kompres, konversi, dan desain gambar secara lokal.' },
+    image: { name: 'Solusi Gambar', stageLabel: '48 alat aktif sekarang', description: 'Ubah ukuran, potong, kompres, konversi, dan desain gambar secara lokal.' },
     pdf: { name: 'Solusi PDF', description: 'Gabung, pisah, kompres, edit, dan konversi dokumen PDF langsung di browser.' },
-    file: { name: 'Solusi File', stageLabel: '25 alat aktif sekarang', description: 'Konversi CSV, JSON, ZIP, subtitle, SQL, barcode, perekam layar, pemotong & pengubah rasio video.' },
+    file: { name: 'Solusi File', stageLabel: '27 alat aktif sekarang', description: 'Konversi CSV, JSON, ZIP, subtitle, SQL, barcode, perekam layar, pemotong & pengubah rasio video.' },
     text: {
       name: 'Solusi Teks',
-      stageLabel: '14 alat aktif sekarang',
+      stageLabel: '18 alat aktif sekarang',
       description: 'Penghitung kata, pembanding kemiripan cerdas, slug/hashtag/SEO, pengatur daftar massal, OCR, dan regex.',
     },
     excel: {
@@ -1162,7 +1162,7 @@ const SECTION_TRANSLATIONS: Record<
       stageLabel: '5 alat Excel aktif sekarang',
       description: 'Tabel Excel profesional, pengurutan nama & analisis ID nasional Mesir, deteksi duplikat & perbandingan daftar, pemisahan/pembersihan nama Arab, serta pemisahan/penggabungan sheet — 100% lokal.',
     },
-    'color-design': { name: 'Warna & Desain', stageLabel: '13 alat aktif sekarang', description: 'Kontras WCAG, palet, gradien CSS, bayangan, pola SVG, dan QR Pro.' },
+    'color-design': { name: 'Warna & Desain', stageLabel: '16 alat aktif sekarang', description: 'Kontras WCAG, palet, gradien CSS, bayangan, pola SVG, dan QR Pro.' },
   },
 };
 

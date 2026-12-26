@@ -1122,4 +1122,800 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
       ],
     },
   },
+  'social-quote-maker': {
+    slug: 'social-quote-maker',
+    category: 'images',
+    toolId: 'social-quote-maker',
+    relatedSlugs: ['ecommerce-product-photo-studio', 'carousel-splitter', 'add-text'],
+    ar: {
+      name: 'صانع منشورات وبطاقات الاقتباس الاحترافية',
+      title: 'صانع بطاقات الاقتباس ومنشورات السوشيال ميديا PNG/WebP مجاناً | حلول الصور',
+      description:
+        'صمّم بطاقات اقتباس احترافية لمربع إنستجرام 1:1 وستوري 9:16 وإكس/لينكدإن 16:9 بخطوط عربية وإنجليزية وتأثير Glassmorphism وتدرجات فاخرة وتصدير فوري PNG/WebP محلياً 100%.',
+      keywords: [
+        'صانع بطاقات اقتباس',
+        'تصميم منشورات اقتباسات',
+        'social quote maker',
+        'instagram quote card generator',
+        'glassmorphism quote maker',
+      ],
+      h1: 'صانع منشورات وبطاقات الاقتباس الاحترافية (1:1 و9:16 و16:9)',
+      intro:
+        'حوّل نصوصك واقتباساتك إلى بطاقات بصرية أنيقة جاهزة للنشر الفوري على إنستجرام وستوري وإكس ولينكدإن باستخدام خلفيات متدرجة فاخرة أو بطاقة زجاجية Glassmorphism أو صورك الخاصة — محلياً 100% داخل متصفحك.',
+      steps: [
+        'اختر المقاس المطلوب (Instagram 1:1 أو Story 9:16 أو X/LinkedIn 16:9) وأدخل نص الاقتباس.',
+        'خصّص الخلفية (تدرج فاخر، بطاقة زجاجية Glassmorphism، أو صورة مرفوعة) واختر الخط العربي أو الإنجليزي والحجم والمحاذاة.',
+        'أضف اسم الحساب والصورة الرمزية وعلامة التوثيق ثم صدّر البطاقة فوراً بجودة عالية PNG أو WebP.',
+      ],
+      faqs: [
+        {
+          question: 'هل تعمل الأداة بدون رفع الصور أو النصوص إلى الإنترنت؟',
+          answer:
+            'نعم، يتم تصميم البطاقة ومعالجة الصور وتصدير PNG/WebP محلياً 100% داخل ذاكرة متصفحك.',
+        },
+        {
+          question: 'هل تدعم الخطوط العربية وتنسيق RTL بشكل احترافي؟',
+          answer:
+            'نعم، تضم الأداة خطوطاً عربية شهيرة مثل Cairo وTajawal وAlmarai وAmiri وAref Ruqaa مع اكتشاف تلقائي لاتجاه الكتابة RTL/LTR.',
+        },
+        {
+          question: 'ما هي دقة التصدير لكل مقاس؟',
+          answer:
+            '1080×1080 لمربع إنستجرام 1:1، و1080×1920 للستوري والريلز 9:16، و1200×675 لمنصتي X ولينكدإن 16:9.',
+        },
+      ],
+    },
+    en: {
+      name: 'Social Quote & Post Card Maker',
+      title: 'Social Quote & Post Card Maker — 1:1, 9:16 & 16:9 PNG/WebP | Image Solutions',
+      description:
+        'Design stunning Instagram Square (1:1), Story (9:16), and X/LinkedIn (16:9) quote cards with luxury gradients, Glassmorphism, Arabic/English fonts, avatars & PNG/WebP export — 100% local.',
+      keywords: [
+        'social quote maker',
+        'quote card generator online',
+        'instagram quote creator',
+        'glassmorphism post maker',
+        'arabic quote image designer',
+      ],
+      h1: 'Social Quote & Post Card Maker — Luxury Gradients & Glassmorphism',
+      intro:
+        'Turn words and quotes into scroll-stopping social visuals sized for Instagram Square, Stories, X, and LinkedIn with luxury gradients, frosted Glassmorphism cards, custom background images, Arabic & English webfonts, and full-resolution PNG/WebP export.',
+      steps: [
+        'Select your aspect preset (1:1 Square, 9:16 Story, or 16:9 X/LinkedIn) and type your quote.',
+        'Pick a luxury gradient, frosted Glassmorphism style, or custom photo, and fine-tune typography and alignment.',
+        'Add author name, handle, and avatar, then download full-resolution PNG/WebP or copy to clipboard.',
+      ],
+      faqs: [
+        {
+          question: 'Are my photos or quotes uploaded anywhere?',
+          answer:
+            'Never. Every gradient, blur, avatar crop, and PNG/WebP export runs 100% locally in your browser.',
+        },
+        {
+          question: 'Does it include Arabic fonts and RTL wrapping?',
+          answer:
+            'Yes—includes Cairo, Tajawal, Almarai, Amiri, Aref Ruqaa, and Changa alongside English fonts with auto RTL/LTR detection.',
+        },
+        {
+          question: 'What resolution are exported files?',
+          answer:
+            'Full native resolution: 1080×1080 (1:1), 1080×1920 (9:16), and 1200×675 (16:9) with zero watermarks.',
+        },
+      ],
+    },
+  },
+  'og-preview-generator': {
+    slug: 'og-preview-generator',
+    category: 'text',
+    toolId: 'og-preview-generator',
+    relatedSlugs: ['slug-hashtag-seo-optimizer', 'social-quote-maker', 'website-image-analyzer'],
+    ar: {
+      name: 'مولّد ومعاين بطاقات الروابط والسوشيال ميديا',
+      title: 'مولّد ومعاين بطاقات الروابط Open Graph لـ 5 منصات | حلول الصور',
+      description:
+        'عاين شكل روابط موقعك على WhatsApp وFacebook وX وLinkedIn وTelegram بالوضعين الليلي والنهاري، وولّد صورة 1200×630 وانسخ أكواد HTML Meta Tags الجاهزة بضغطة واحدة.',
+      keywords: [
+        'معاين بطاقات الروابط',
+        'مولد open graph',
+        'معاينة رابط واتساب وفيسبوك',
+        'مولد بطاقة 1200x630',
+        'twitter card meta generator',
+      ],
+      h1: 'مولّد ومعاين بطاقات الروابط والسوشيال ميديا (Open Graph)',
+      intro:
+        'اختبر مظهر روابطك قبل مشاركتها عبر 5 منصات (WhatsApp وFacebook وX/Twitter وLinkedIn وTelegram) في الوضعين النهاري والليلي، وولّد صورة OG قياسية 1200×630 مع نسخ كامل وسوم HTML Meta وOpen Graph محلياً 100%.',
+      steps: [
+        'أدخل عنوان الصفحة والوصف والرابط واسم الموقع وحساب X.',
+        'ارفع صورة معاينة لفحص أبعادها أو ولّد بطاقة Open Graph قياسية 1200×630 ونزّلها PNG/WebP.',
+        'قارن المعاينات عبر المنصات الخمس في الوضع الليلي والنهاري ثم انسخ أكواد HTML Meta الجاهزة.',
+      ],
+      faqs: [
+        {
+          question: 'ما هو المقاس المثالي لصورة Open Graph؟',
+          answer:
+            'المقاس الموصى به عالمياً هو 1200×630 بكسل بنسبة عرض إلى ارتفاع 1.91:1.',
+        },
+        {
+          question: 'هل يدعم المعاين الوضعين الليلي والنهاري؟',
+          answer:
+            'نعم، يمكنك التبديل فوراً بين الوضع الليلي والنهاري لمشاهدة كيف يبدو الرابط على WhatsApp وFacebook وX وLinkedIn وTelegram.',
+        },
+        {
+          question: 'كيف أستخدم أكواد HTML Meta المولّدة؟',
+          answer:
+            'انسخ جميع الوسوم بضغطة واحدة والصقها داخل وسم <head> في موقعك أو نزّلها كملف .html جاهز.',
+        },
+      ],
+    },
+    en: {
+      name: 'Open Graph Link Card Generator & Previewer',
+      title: 'Open Graph Link Previewer & 1200×630 OG Card Generator | Image Solutions',
+      description:
+        'Preview links live on WhatsApp, Facebook, X, LinkedIn & Telegram in Light/Dark modes, generate crisp 1200×630 OG cards (PNG/WebP), and copy HTML Meta Tags locally.',
+      keywords: [
+        'open graph preview generator',
+        'social link preview tool',
+        'og image 1200x630 generator',
+        'whatsapp facebook link preview',
+        'html meta tags generator',
+      ],
+      h1: 'Open Graph Link Card Generator & 5-Platform Previewer',
+      intro:
+        'Verify how your links render across WhatsApp, Facebook, X/Twitter, LinkedIn, and Telegram in both Light and Dark modes. Generate branded 1200×630 OG images and copy complete HTML Meta, Open Graph, and Twitter Card tags in one click.',
+      steps: [
+        'Fill in your page title, description, canonical URL, site name, and optional X handle.',
+        'Upload a preview image to check its resolution or design a 1200×630 OG card exported as PNG/WebP.',
+        'Review all 5 platform previews in Light/Dark modes and copy or download the complete HTML meta tags.',
+      ],
+      faqs: [
+        {
+          question: 'What is the standard Open Graph image dimension?',
+          answer:
+            '1200×630 pixels (1.91:1 aspect ratio) is the universal recommended size across major social and chat apps.',
+        },
+        {
+          question: 'Which platforms are previewed live?',
+          answer:
+            'WhatsApp, Facebook, X/Twitter (summary & summary_large_image), LinkedIn, and Telegram in both Light and Dark themes.',
+        },
+        {
+          question: 'Where do I paste the generated HTML meta tags?',
+          answer:
+            'Inside the <head> section of your HTML pages or framework metadata definitions.',
+        },
+      ],
+    },
+  },
+  'id-card-a4-merger': {
+    slug: 'id-card-a4-merger',
+    category: 'pdf',
+    toolId: 'id-card-a4-merger',
+    relatedSlugs: ['images-to-pdf', 'receipt-document-scanner', 'passport-id-photo-maker'],
+    ar: {
+      name: 'مُجمّع البطاقات والمستندات وجهين في صفحة A4',
+      title: 'دمج وجه وظهر البطاقة الشخصية أو الرخصة في ورقة A4 PDF مجاناً | حلول الصور',
+      description:
+        'ارفع صورة الوجه والظهر (بطاقة شخصية، رخصة، كارت عمل) مع قص وتعديل الميلان وتصفية الخلفية، ورتّبها بالحجم القياسي الحقيقي 8.56×5.4 سم في ورقة A4 جاهزة للطباعة PDF/PNG.',
+      keywords: [
+        'دمج وجه وظهر البطاقة في ورقة A4',
+        'طباعة البطاقة الشخصية وجهين pdf',
+        'تجميع رخصة القيادة A4',
+        'id card front back a4 merger',
+        'طباعة كارت العمل بحجمه الحقيقي',
+      ],
+      h1: 'مُجمّع البطاقات والمستندات وجهين في صفحة A4 بالحجم القياسي الحقيقي',
+      intro:
+        'اجمع وجه وظهر البطاقة الشخصية أو الرخصة أو كارت العمل تلقائياً في منتصف صفحة A4 بمقاس ISO القياسي الحقيقي (8.56 × 5.4 سم) مع قص وتدوير وتعديل الميلان وتصفية الخلفية للطباعة وتكرار النسخة وتصدير PDF أو PNG بدقة 300 DPI — محلياً 100%.',
+      steps: [
+        'ارفع صورة الوجه الأمامي والوجه الخلفي للبطاقة (أو جرّب البطاقة النموذجية المدمجة).',
+        'اضبط القص والتكبير وتعديل الميلان واختر فلتر التباين التلقائي أو الأبيض والأسود للطباعة.',
+        'اختر عدد النسخ المكررة (1× إلى 4×) ثم نزّل ملف PDF جاهزاً للطباعة أو PNG بدقة 300 DPI.',
+      ],
+      faqs: [
+        {
+          question: 'هل تُرفع صور بطاقتي الشخصية إلى الإنترنت؟',
+          answer:
+            'لا إطلاقاً، تتم جميع عمليات القص والتصفية وتجميع صفحة PDF محلياً 100% داخل متصفحك.',
+        },
+        {
+          question: 'ما هو الحجم الفيزيائي للبطاقة داخل ورقة A4؟',
+          answer:
+            'المقاس القياسي العالمي ISO/IEC 7810 ID-1 (8.56 × 5.4 سم) مع خيار كارت العمل (9.0 × 5.0 سم).',
+        },
+        {
+          question: 'هل يمكن تكرار النسخة على نفس ورقة A4؟',
+          answer:
+            'نعم، يمكنك تكرار زوج الوجه والظهر حتى 4 مرات تلقائياً مع خطوط قص منقّطة.',
+        },
+      ],
+    },
+    en: {
+      name: 'ID Card Front & Back A4 Merger',
+      title: 'ID Card Front & Back A4 Merger — True 8.56×5.4 cm Print PDF | Image Solutions',
+      description:
+        'Combine front and back ID cards, driver licenses, or business cards onto a single A4 sheet at true 8.56×5.4 cm size with crop, deskew, B&W print cleanup & 300 DPI PDF/PNG export.',
+      keywords: [
+        'id card front and back a4 pdf',
+        'combine id card images on one page',
+        'print id card actual size 8.56x5.4',
+        'driver license a4 sheet maker',
+        'client side id card copier',
+      ],
+      h1: 'ID Card & License Front/Back A4 Merger (True 8.56×5.4 cm)',
+      intro:
+        'Place front and back scans of ID cards, driver licenses, or business cards neatly centered on A4 paper at true ISO/IEC 7810 ID-1 scale (8.56 × 5.4 cm). Adjust crop zoom, 90° rotation, ±15° deskew, B&W print cleanup, sheet repeats, and export 300 DPI PDF or PNG locally.',
+      steps: [
+        'Upload Front and Back photos of your card (or launch the built-in sample ID card).',
+        'Adjust crop zoom, pan, tilt deskew, and apply Auto Clean contrast or Crisp B&W ink-saver filtering.',
+        'Select repeat copies (1×–4×) and cut guides, then export Print-Ready PDF, 300 DPI PNG, or print directly.',
+      ],
+      faqs: [
+        {
+          question: 'Do my sensitive ID photos leave my device?',
+          answer:
+            'Never. Every crop, filter pass, and PDF build runs 100% locally in your browser.',
+        },
+        {
+          question: 'How do I print at actual physical card dimensions?',
+          answer:
+            'Download the PDF and choose "100% / Actual Size" in your printer settings rather than Fit to Page.',
+        },
+        {
+          question: 'Can I place multiple copies on one A4 page?',
+          answer:
+            'Yes—repeat 1× to 4× front-and-back pairs automatically depending on orientation and layout.',
+        },
+      ],
+    },
+  },
+  'email-signature-generator': {
+    slug: 'email-signature-generator',
+    category: 'text',
+    toolId: 'email-signature-generator',
+    relatedSlugs: ['electronic-signature-maker', 'og-preview-generator', 'slug-hashtag-seo-optimizer'],
+    ar: {
+      name: 'مولّد التوقيع الإلكتروني الاحترافي للبريد',
+      title: 'مولّد التوقيع الإلكتروني للبريد (Gmail وOutlook وApple Mail) | حلول الصور',
+      description:
+        'صمّم توقيع بريد إلكتروني احترافياً بـ 5 قوالب عصرية متوافقة مع Gmail وOutlook وApple Mail مع الصورة والشعار وأيقونات السوشيال وزر نسخ التوقيع المنسّق مباشرة.',
+      keywords: [
+        'مولد توقيع بريد الكتروني',
+        'تصميم توقيع gmail احترافي',
+        'توقيع outlook html',
+        'email signature generator عربي',
+        'نسخ توقيع البريد المنسق',
+      ],
+      h1: 'مولّد التوقيع الإلكتروني الاحترافي للبريد (Gmail / Outlook / Apple Mail)',
+      intro:
+        'أنشئ توقيعاً احترافياً متوافقاً تماماً مع Gmail وOutlook وApple Mail بدون أي خبرة برمجية عبر 5 قوالب جداول HTML آمنة تدعم العربية والإنجليزية والصورة الشخصية وأيقونات السوشيال ميديا ونسخ التوقيع المنسّق بضغطة واحدة.',
+      steps: [
+        'اختر قالباً من القوالب الـ 5 وأدخل الاسم والمسمى الوظيفي والشركة وبيانات التواصل.',
+        'أضف الصورة أو الشعار واختر لون الهوية والخط وروابط السوشيال ميديا.',
+        'اضغط «نسخ التوقيع المنسق» والصقه فوراً في إعدادات Gmail أو Outlook أو Apple Mail.',
+      ],
+      faqs: [
+        {
+          question: 'هل أحتاج خبرة برمجية لإضافة التوقيع إلى بريدي؟',
+          answer:
+            'لا إطلاقاً؛ استخدم زر «نسخ التوقيع المنسق» ثم الصقه مباشرة باستخدام Ctrl+V في إعدادات بريدك.',
+        },
+        {
+          question: 'هل تحافظ القوالب على التنسيق في Gmail وOutlook؟',
+          answer:
+            'نعم، جميع القوالب مبنية بجداول HTML مضمنة CSS الآمنة التي تدعمها عميلات البريد الكبرى.',
+        },
+        {
+          question: 'هل يدعم التوقيع اللغة العربية والخطوط المتوافقة؟',
+          answer:
+            'نعم، مع اكتشاف تلقائي لاتجاه RTL/LTR وتوفير خطوط قياسية متوافقة مع جميع الأجهزة.',
+        },
+      ],
+    },
+    en: {
+      name: 'Professional Email Signature Generator',
+      title: 'Free Email Signature Generator — Gmail, Outlook & Apple Mail | Image Solutions',
+      description:
+        'Build table-safe HTML email signatures for Gmail, Outlook & Apple Mail with 5 modern templates, logo/avatar, social badges, Copy Rich Signature & HTML download.',
+      keywords: [
+        'email signature generator free',
+        'gmail html signature maker',
+        'outlook email signature builder',
+        'apple mail rich signature',
+        'copy rich email signature',
+      ],
+      h1: 'Professional Email Signature Generator (Gmail, Outlook & Apple Mail)',
+      intro:
+        'Create clean, brand-matched HTML table signatures that render consistently in Gmail, Outlook, and Apple Mail—with RTL/LTR auto detection, avatar/logo support, solid social icons, live inbox previews, and one-click Copy Rich Signature.',
+      steps: [
+        'Choose from 5 modern templates and fill in your name, role, company, and contact details.',
+        'Upload your photo/logo or paste an HTTPS URL, pick brand color, font, and social profiles.',
+        'Click Copy Rich Signature and paste directly into Gmail, Outlook, or Apple Mail—or download HTML.',
+      ],
+      faqs: [
+        {
+          question: 'Do I need coding knowledge to install the signature?',
+          answer:
+            'Not at all—click Copy Rich Signature and paste straight into your email settings with Ctrl+V / Cmd+V.',
+        },
+        {
+          question: 'Why do these templates hold up in Outlook and Gmail?',
+          answer:
+            'They rely exclusively on inline-styled HTML tables (avoiding unsupported flexbox/grid layouts).',
+        },
+        {
+          question: 'Can I include Arabic and English signatures?',
+          answer:
+            'Yes—RTL/LTR direction adapts automatically to your name, title, and company text.',
+        },
+      ],
+    },
+  },
+  'seo-sitemap-robots-generator': {
+    slug: 'seo-sitemap-robots-generator',
+    category: 'files',
+    toolId: 'seo-sitemap-robots-generator',
+    relatedSlugs: ['og-preview-generator', 'slug-hashtag-seo-optimizer', 'code-formatter-minifier'],
+    ar: {
+      name: 'مولّد ملفات Sitemap.xml و Robots.txt للسيو',
+      title: 'مولّد Sitemap.xml و Robots.txt للسيو مع حظر بوتات الذكاء الاصطناعي | حلول الصور',
+      description:
+        'ولّد ملف robots.txt بقوالب WordPress وNext.js والمتاجر وتحكم في بوتات AI، وأنشئ ملف sitemap.xml قياسياً مع Priority وChangefreq وتحميل مباشر محلياً 100%.',
+      keywords: [
+        'مولد robots.txt',
+        'مولد sitemap.xml',
+        'حظر بوتات الذكاء الاصطناعي gptbot',
+        'wordpress robots txt generator',
+        'خريطة الموقع للسيو',
+      ],
+      h1: 'مولّد ملفات Sitemap.xml و Robots.txt الاحترافي للسيو',
+      intro:
+        'أنشئ ملف robots.txt بقوالب جاهزة لـ WordPress وNext.js والمتاجر الإلكترونية ووضع Staging مع تحكم مستقل في بوتات الذكاء الاصطناعي، وولّد ملف sitemap.xml قياسياً من قائمة روابطك مع Priority وChangefreq وLastmod وتحميل فوري.',
+      steps: [
+        'في تبويب robots.txt اختر القالب المناسب واضبط السماح أو الحظر لبوتات الذكاء الاصطناعي ومحركات البحث.',
+        'في تبويب sitemap.xml ألصق روابطك وحدد الأولوية وتكرار التحديث والتاريخ لكل صفحة.',
+        'انسخ المحتوى أو حمّل ملفي robots.txt وsitemap.xml مباشرة لرفعهما في جذر موقعك.',
+      ],
+      faqs: [
+        {
+          question: 'هل يمكنني حظر بوتات الذكاء الاصطناعي مثل GPTBot وClaudeBot فقط؟',
+          answer:
+            'نعم، يمكنك السماح لمحركات البحث مثل Googlebot وحظر بوتات AI بنقرة واحدة.',
+        },
+        {
+          question: 'هل يزيل مولّد sitemap.xml الروابط المكررة تلقائياً؟',
+          answer:
+            'نعم، يحوّل المسارات النسبية إلى روابط كاملة ويزيل التكرار ويهرب رموز XML تلقائياً.',
+        },
+        {
+          question: 'هل تُحفظ روابط موقعي على أي خادم؟',
+          answer:
+            'لا إطلاقاً، تتم كل عملية التوليد والتنزيل محلياً 100% داخل متصفحك.',
+        },
+      ],
+    },
+    en: {
+      name: 'Sitemap.xml & Robots.txt SEO Generator',
+      title: 'Sitemap.xml & Robots.txt Generator — WordPress, Next.js & AI Bots | Image Solutions',
+      description:
+        'Create valid robots.txt files with WordPress, Next.js, E-commerce & AI crawler controls, plus standards-compliant sitemap.xml with priority, changefreq & downloads.',
+      keywords: [
+        'robots txt generator online',
+        'sitemap xml builder free',
+        'block gptbot claudebot robots',
+        'nextjs wordpress robots preset',
+        'seo sitemap generator local',
+      ],
+      h1: 'Sitemap.xml & Robots.txt SEO File Generator',
+      intro:
+        'Generate clean robots.txt files with presets for WordPress, Next.js/React, E-commerce, and Staging plus independent AI crawler toggles, alongside standards-compliant sitemap.xml output with editable Priority, Changefreq, and Lastmod.',
+      steps: [
+        'Configure robots.txt using a ready platform preset and allow/block toggles for AI crawlers and search bots.',
+        'Paste your URLs or relative paths in sitemap.xml and set Priority, Changefreq, and Lastmod.',
+        'Copy or download robots.txt and sitemap.xml directly to place at your domain root.',
+      ],
+      faqs: [
+        {
+          question: 'Can I block AI bots while keeping Google Search allowed?',
+          answer:
+            'Yes—click Block All AI to disallow GPTBot, ClaudeBot, PerplexityBot, and others while leaving search bots allowed.',
+        },
+        {
+          question: 'Does the sitemap generator accept relative paths?',
+          answer:
+            'Yes—relative paths like /about are expanded with your base domain, deduplicated, and XML-escaped.',
+        },
+        {
+          question: 'Are my URLs uploaded anywhere?',
+          answer:
+            'Never. Everything generates and downloads 100% locally inside your browser.',
+        },
+      ],
+    },
+  },
+  'code-formatter-minifier': {
+    slug: 'code-formatter-minifier',
+    category: 'files',
+    toolId: 'code-formatter-minifier',
+    relatedSlugs: ['json-formatter-validator', 'data-format-converter', 'seo-sitemap-robots-generator'],
+    ar: {
+      name: 'مُنسّق ومُضغّط ومُدقّق الأكواد (JSON / HTML / CSS / XML)',
+      title: 'مُنسّق ومُضغّط الأكواد JSON وHTML وCSS وXML مع فحص الأخطاء | حلول الصور',
+      description:
+        'محرر مزدوج لتنسيق (Beautify) أو ضغط (Minify) أكواد JSON وHTML وCSS وXML مع حساب نسبة توفير الحجم بالبايت والنسبة المئوية وفحص الأخطاء النحوية برقم السطر.',
+      keywords: [
+        'منسق ومضغط الاكواد',
+        'beautify minify html css xml json',
+        'فاحص اخطاء الكود برقم السطر',
+        'ضغط css html لتسريع الموقع',
+        'code formatter minifier online',
+      ],
+      h1: 'مُنسّق ومُضغّط ومُدقّق الأكواد (JSON / HTML / CSS / XML)',
+      intro:
+        'محرر مزدوج سريع يعمل محلياً 100% لتنسيق الأكواد (Beautify) أو ضغطها (Minify) عبر JSON وHTML وCSS وXML مع حساب التوفير الفوري بالبايت والنسبة المئوية وتحديد رقم السطر عند اكتشاف أي خطأ نحوي.',
+      steps: [
+        'الصق الكود أو ارفع ملف .json أو .html أو .css أو .xml واضغط «كشف تلقائي» إن لزم.',
+        'اختر وضع التنسيق (Beautify) مع المسافة البادئة أو وضع الضغط (Minify) لتقليل حجم الملف.',
+        'راجع حالة الفحص النحوي ثم انسخ النتيجة أو نزّل الملف مباشرة.',
+      ],
+      faqs: [
+        {
+          question: 'ما اللغات المدعومة في الأداة؟',
+          answer:
+            'تدعم الأداة 4 لغات أساسية للويب: JSON وHTML وCSS وXML مع كشف تلقائي للغة.',
+        },
+        {
+          question: 'هل تعرض الأداة رقم السطر عند وجود خطأ؟',
+          answer:
+            'نعم، يفحص المحرك الأخطاء النحوية لحظياً ويُظهر رقم السطر وتفاصيل الخطأ بوضوح.',
+        },
+        {
+          question: 'هل يُرفع الكود المصدري إلى الإنترنت؟',
+          answer:
+            'لا إطلاقاً، تتم كل عمليات التنسيق والضغط والفحص محلياً 100% داخل متصفحك.',
+        },
+      ],
+    },
+    en: {
+      name: 'Code Formatter, Minifier & Validator (JSON / HTML / CSS / XML)',
+      title: 'Code Formatter, Minifier & Validator — JSON, HTML, CSS & XML | Image Solutions',
+      description:
+        'Dual-pane Beautify & Minify tool for JSON, HTML, CSS & XML with real-time byte-savings %, line-level syntax validation, auto-detect, copy & file download.',
+      keywords: [
+        'code formatter minifier',
+        'html css xml beautifier',
+        'json syntax validator line number',
+        'minify html css json online',
+        'local code beautifier',
+      ],
+      h1: 'Code Formatter, Minifier & Validator (JSON / HTML / CSS / XML)',
+      intro:
+        'Beautify messy code or minify payloads for faster websites across JSON, HTML, CSS, and XML in one dual-pane local studio—complete with byte-savings %, line-number syntax diagnostics, file uploads, copy, and download.',
+      steps: [
+        'Paste code or upload a JSON, HTML, CSS, or XML file (or click Auto Detect).',
+        'Toggle Beautify (2/4 spaces or Tab) or Minify and track saved bytes and percentage live.',
+        'Check syntax validation diagnostics, then copy or download the formatted file.',
+      ],
+      faqs: [
+        {
+          question: 'Which code formats are supported?',
+          answer:
+            'JSON, HTML, CSS, and XML with automatic language detection and file upload support.',
+        },
+        {
+          question: 'Does it flag syntax errors with line numbers?',
+          answer:
+            'Yes—live validation highlights JSON parse errors, malformed XML, unclosed HTML tags, and CSS brace issues with line numbers.',
+        },
+        {
+          question: 'Is my source code sent to a server?',
+          answer:
+            'Never. Every transformation and validation check runs 100% locally in your browser.',
+        },
+      ],
+    },
+  },
+  'pdf-assets-extractor': {
+    slug: 'pdf-assets-extractor',
+    category: 'pdf',
+    toolId: 'pdf-assets-extractor',
+    relatedSlugs: ['pdf-search-extract', 'pdf-to-images', 'pdf-table-extract'],
+    ar: {
+      name: 'مُستخرج الروابط والصور عالية الجودة من PDF',
+      title: 'استخراج الروابط التشعبية والصور الأصلية من PDF إلى CSV/TXT/ZIP | حلول الصور',
+      description:
+        'افحص أي ملف PDF محلياً لاستخراج جميع الروابط التشعبية مع أرقام صفحاتها إلى CSV/TXT واستخراج الصور المدمجة بجودتها الأصلية وتحميلها فردياً أو في ZIP واحد.',
+      keywords: [
+        'استخراج الروابط من PDF',
+        'استخراج صور PDF الأصلية',
+        'pdf links extractor csv',
+        'extract images from pdf zip',
+        'فحص روابط بي دي اف محليا',
+      ],
+      h1: 'مُستخرج الروابط التشعبية والصور عالية الجودة من PDF',
+      intro:
+        'استخرج جميع الروابط القابلة للنقر والروابط النصية والبريد الإلكتروني مع رقم الصفحة لتصديرها كـ CSV أو TXT، واسحب جميع الصور المدمجة بجودتها الأصلية داخل أرشيف ZIP واحد — محلياً 100% داخل متصفحك.',
+      steps: [
+        'ارفع ملف PDF أو اسحبه لمنطقة الفحص أو جرّب الملف النموذجي المدمج.',
+        'صفّي الروابط حسب النوع أو المصدر وأزل المكرر ثم صدّر CSV أو TXT.',
+        'حمّل الصور الأصلية فردياً أو اضغط «تحميل الكل ZIP».',
+      ],
+      faqs: [
+        {
+          question: 'هل تُرفع ملفات PDF الخاصة بي للخادم؟',
+          answer: 'لا إطلاقاً، كل خطوات الاستخراج والضغط تعمل محلياً 100% داخل متصفحك.',
+        },
+        {
+          question: 'هل تُحفظ الصور بجودتها الأصلية؟',
+          answer: 'نعم، تُستخرج ملفات JPEG الخام بلا فقدان وملفات PNG بكامل أبعادها الأصلية.',
+        },
+        {
+          question: 'هل يستخرج الروابط النصية غير القابلة للنقر؟',
+          answer: 'نعم، يلتقط الروابط القابلة للنقر Annotations وكذلك الروابط وعناوين البريد المكتوبة نصياً.',
+        },
+      ],
+    },
+    en: {
+      name: 'PDF Links & Original Images Extractor',
+      title: 'PDF Links & Original Images Extractor — CSV, TXT & ZIP | Image Solutions',
+      description:
+        'Scan any PDF locally to extract all hyperlinks with page numbers to CSV/TXT and download embedded images at original quality individually or in a single ZIP.',
+      keywords: [
+        'pdf hyperlinks extractor',
+        'extract pdf images original quality',
+        'export pdf links csv txt',
+        'pdf assets extractor zip',
+        'local pdf image extractor',
+      ],
+      h1: 'PDF Hyperlinks & Original-Quality Images Extractor',
+      intro:
+        'Inspect clickable PDF link annotations plus inline text URLs/emails tagged with page numbers for CSV/TXT export, and pull lossless raw JPEG and PNG assets directly into a single ZIP archive—100% locally.',
+      steps: [
+        'Drop a PDF file onto the workspace or launch the built-in sample catalog PDF.',
+        'Filter, search, and deduplicate extracted links, then copy all or export CSV/TXT.',
+        'Preview original image dimensions and download individually or bundle all into ZIP.',
+      ],
+      faqs: [
+        {
+          question: 'Are PDF files uploaded anywhere?',
+          answer: 'Never. Every scan, image extraction, and ZIP build runs 100% locally in your browser.',
+        },
+        {
+          question: 'Are images extracted losslessly?',
+          answer: 'Yes—raw /DCTDecode JPEG streams are extracted byte-for-byte, and PNG/Flate assets retain full resolution.',
+        },
+        {
+          question: 'Does it capture plain-text URLs inside paragraphs?',
+          answer: 'Yes—it captures both clickable link annotations and inline URLs or email addresses.',
+        },
+      ],
+    },
+  },
+  'password-generator-analyzer': {
+    slug: 'password-generator-analyzer',
+    category: 'text',
+    toolId: 'password-generator-analyzer',
+    relatedSlugs: ['password-generator-checker', 'hash-checksum-diff', 'text-codec-suite'],
+    ar: {
+      name: 'مولّد كلمات المرور الآمنة وفاحص القوة والتشفير',
+      title: 'مولّد كلمات المرور الآمنة وفاحص الإنتروبيا ووقت الكسر وSHA-256 | حلول الصور',
+      description:
+        'ولّد كلمات مرور عشوائية وعبارات مرور ورموز PIN عبر CSPRNG، وافحص القوة والإنتروبيا ووقت الكسر عبر 3 سيناريوهات وتجزئة SHA-256/512 محلياً 100%.',
+      keywords: [
+        'مولد كلمات المرور الآمنة',
+        'فاحص قوة كلمة المرور',
+        'حاسبة الإنتروبيا ووقت الكسر',
+        'password generator entropy analyzer',
+        'تجزئة sha256 محليا',
+      ],
+      h1: 'مولّد كلمات المرور الآمنة وفاحص القوة والتشفير (CSPRNG)',
+      intro:
+        'استوديو أمان محلي 100% يولّد كلمات مرور عشوائية (8–128)، وعبارات مرور قابلة للتذكر، ورموز PIN، مع قياس إنتروبيا شانون وتقدير وقت الكسر عبر 3 سيناريوهات هجوم، ومعاينة تجزئة SHA-256/Salted/SHA-512 دون إنترنت.',
+      steps: [
+        'اختر وضع كلمة مرور عشوائية أو عبارة مرور أو رمز PIN.',
+        'تحكّم بالطول ومجموعات الأحرف واستبعاد الأحرف المتشابهة أو الصق كلمة مرور لفحصها.',
+        'راجع مقياس القوة وسيناريوهات وقت الكسر وتجزئة SHA ثم انسخ أو نزّل الدفعة كـ TXT.',
+      ],
+      faqs: [
+        {
+          question: 'هل يغادر أي حرف من كلمة المرور جهازي؟',
+          answer: 'لا إطلاقاً، كل التوليد والفحص والتجزئة يعمل محلياً داخل متصفحك عبر Web Crypto API.',
+        },
+        {
+          question: 'ما هي سيناريوهات وقت الكسر المحسوبة؟',
+          answer: 'يحسب المحرك الوقت التقديري لهجوم إلكتروني مقيد (100/ث)، وGPU محلي (10¹⁰/ث)، وعنقود GPU ضخم (10¹²/ث).',
+        },
+        {
+          question: 'هل يمكنني توليد عدة كلمات مرور دفعة واحدة؟',
+          answer: 'نعم، حتى 20 كلمة مرور أو عبارة مرور في دفعة واحدة مع نسخ الكل أو تحميل TXT.',
+        },
+      ],
+    },
+    en: {
+      name: 'Password Generator, Strength Analyzer & Hasher',
+      title: 'CSPRNG Password Generator, Entropy Analyzer & SHA-256 Hasher | Image Solutions',
+      description:
+        'Generate secure passwords, passphrases & PINs locally with Web Crypto CSPRNG, Shannon entropy, 3-scenario crack times, pattern diagnostics & salted SHA-256/512 hashing.',
+      keywords: [
+        'secure password generator local',
+        'passphrase generator entropy',
+        'password crack time calculator',
+        'shannon entropy password checker',
+        'salted sha256 browser hash',
+      ],
+      h1: 'Password Generator, Entropy Analyzer & Local SHA Hasher',
+      intro:
+        'Generate unbiased CSPRNG passwords (8–128 chars), memorable Diceware-style passphrases, and crypto PINs, inspect live Shannon entropy and 3-scenario crack times, detect weak patterns, and compute salted SHA-256/SHA-512 digests—100% locally.',
+      steps: [
+        'Select Random Password, Memorable Passphrase, or Crypto PIN mode.',
+        'Tune length, character sets, and similar-char exclusions—or type any password to audit live.',
+        'Inspect strength score, crack scenarios, and local SHA hashes, then copy or export batch TXT.',
+      ],
+      faqs: [
+        {
+          question: 'Does any password character leave my browser?',
+          answer: 'Never. Generation, analysis, and SHA hashing run 100% locally using the Web Crypto API.',
+        },
+        {
+          question: 'Which crack-time attack rates are modeled?',
+          answer: 'Online throttled (100/sec), fast offline GPU rig (10¹⁰/sec), and massive GPU cluster (10¹²/sec).',
+        },
+        {
+          question: 'Can I generate batches of passwords?',
+          answer: 'Yes—generate up to 20 items at once with copy-all and TXT download.',
+        },
+      ],
+    },
+  },
+  'favicon-app-icon-generator': {
+    slug: 'favicon-app-icon-generator',
+    category: 'color-design',
+    toolId: 'favicon-app-icon-generator',
+    relatedSlugs: ['favicon-generator', 'ui-theme-generator', 'pro-qr-generator-scanner'],
+    ar: {
+      name: 'مولّد حزمة أيقونات المواقع والتطبيقات (Favicon & App Icons Pack)',
+      title: 'مولّد حزمة Favicon وApp Icons وsite.webmanifest (ZIP) | حلول الصور',
+      description:
+        'ارفع شعاراً واحداً وولّد جميع مقاسات الأيقونات القياسية (16–512 وfavicon.ico وApple Touch وAndroid Chrome) مع site.webmanifest وكود HTML وتحميل ZIP محلياً 100%.',
+      keywords: [
+        'مولد favicon zip',
+        'صانع ايقونات التطبيقات',
+        'site.webmanifest generator',
+        'apple touch icon 180x180',
+        'favicon app icon generator',
+      ],
+      h1: 'مولّد حزمة أيقونات المواقع والتطبيقات (Favicon & App Icons Pack)',
+      intro:
+        'حوّل شعارك إلى حزمة كاملة جاهزة للنشر تضم 16×16 و32×32 و48×48 وfavicon.ico وapple-touch-icon 180×180 وandroid-chrome 192×192 و512×512 مع خلفيات وتدرجات وقص دائري/مربع ودليل Maskable 80% وsite.webmanifest وكود HTML وتحميل ZIP واحد.',
+      steps: [
+        'ارفع صورة شعارك أو جرّب الشعار التجريبي المدمج.',
+        'اختر شكل القص والخلفية الثابتة أو المتدرجة واضبط هوامش الأمان.',
+        'انسخ كود HTML أو حمّل الحزمة الكاملة كملف ZIP واحد.',
+      ],
+      faqs: [
+        {
+          question: 'ما المقاسات المضمّنة في حزمة ZIP؟',
+          answer: '16×16 و32×32 و48×48 وfavicon.ico متعدد الدقات و180×180 و192×192 و512×512 مع site.webmanifest وكود HTML.',
+        },
+        {
+          question: 'هل يدعم دليل المنطقة الآمنة لأيقونات Maskable؟',
+          answer: 'نعم، يتضمن زراً لإظهار دائرة الأمان 80% لضمان عدم قص الشعار على أجهزة أندرويد.',
+        },
+        {
+          question: 'هل يُرفع شعاري لأي خادم؟',
+          answer: 'لا إطلاقاً، تتم كل خطوات التصميم وتوليد ICO وZIP محلياً 100% داخل متصفحك.',
+        },
+      ],
+    },
+    en: {
+      name: 'Favicon & App Icons Pack Generator',
+      title: 'Favicon & App Icons Pack Generator (ICO, 16–512, Manifest & ZIP) | Image Solutions',
+      description:
+        'Generate 16–512 PNGs, multi-res favicon.ico, apple-touch-icon 180, android-chrome 192/512, editable site.webmanifest & HTML tags from one logo — 100% local ZIP.',
+      keywords: [
+        'favicon app icons pack generator',
+        'favicon ico 16 32 48 zip',
+        'site webmanifest generator',
+        'apple touch icon generator',
+        'pwa maskable icon maker',
+      ],
+      h1: 'Favicon & App Icons Pack Generator (16–512 + Manifest + ZIP)',
+      intro:
+        'Design polished favicons and PWA app icons with square, rounded, or circle masks, solid or gradient backgrounds, safe-zone padding, live Browser Tab/SERP/Mobile mockups, multi-res favicon.ico, site.webmanifest, HTML snippet, and one-click ZIP export.',
+      steps: [
+        'Upload your logo (PNG/SVG/JPG/WebP) or customize the built-in emblem.',
+        'Pick shape mask, background fill, and safe-zone padding while checking live mockups.',
+        'Copy the <head> HTML snippet or download the full ZIP pack.',
+      ],
+      faqs: [
+        {
+          question: 'Which files are included in the ZIP bundle?',
+          answer: '16/32/48 PNGs, multi-res favicon.ico, apple-touch-icon 180, android-chrome 192 & 512, site.webmanifest, and favicon-snippet.html.',
+        },
+        {
+          question: 'Does it preview maskable safe zones?',
+          answer: 'Yes—toggle the 80% inner safe-zone circle to prevent unwanted cropping on Android launchers.',
+        },
+        {
+          question: 'Does my logo leave my device?',
+          answer: 'Never. Everything generates and zips 100% locally in your browser.',
+        },
+      ],
+    },
+  },
+  'color-blindness-simulator': {
+    slug: 'color-blindness-simulator',
+    category: 'color-design',
+    toolId: 'color-blindness-simulator',
+    relatedSlugs: ['color-contrast-checker', 'color-palette-generator', 'ui-theme-generator'],
+    ar: {
+      name: 'مُحاكي عمى الألوان وفاحص وضوح التصاميم',
+      title: 'مُحاكي عمى الألوان (8 أنواع) مع مقارنة قبل/بعد وتقرير PNG | حلول الصور',
+      description:
+        'ارفع أي صورة أو واجهة تصميم وعاينها لحظياً عبر 8 أنواع من عمى الألوان (Protanopia, Deuteranopia, Tritanopia, Achromatopsia...) مع مقارنة قبل/بعد وتصدير PNG.',
+      keywords: [
+        'محاكي عمى الألوان',
+        'فاحص وضوح التصاميم',
+        'protanopia deuteranopia simulator',
+        'color blindness image checker',
+        'تقرير عمى الالوان png',
+      ],
+      h1: 'مُحاكي عمى الألوان وفاحص وضوح التصاميم (8 أنواع)',
+      intro:
+        'اختبر وضوح واجهاتك والرسوم البيانية عبر 8 أنواع من قصور الرؤية اللونية مع شريط مقارنة تفاعلي (قبل/بعد)، وعرض متجاور، وشبكة الـ 8 أنواع معاً، وتصدير تقارير PNG جاهزة لفرق التصميم والهندسة محلياً 100%.',
+      steps: [
+        'ارفع لقطة شاشة أو تصميماً أو الصق بـ Ctrl+V أو افتح نموذج لوحة التحكم المدمج.',
+        'جرّب أنواع الرؤية اللونية الـ 8 واستخدم شريط قبل/بعد أو شبكة الكل (8).',
+        'صدّر صورة المقارنة أو تقرير الشبكة الكاملة بصيغة PNG.',
+      ],
+      faqs: [
+        {
+          question: 'كم نوعاً من عمى الألوان تحاكيه الأداة؟',
+          answer: 'تحاكي 8 أنواع دقيقة (Protanopia, Protanomaly, Deuteranopia, Deuteranomaly, Tritanopia, Tritanomaly, Achromatopsia, Achromatomaly) مع الرؤية الطبيعية.',
+        },
+        {
+          question: 'هل يمكنني تصدير تقرير للتصميم أو فريق الجودة؟',
+          answer: 'نعم، تتوفر أزرار تصدير صورة مقارنة قبل/بعد مع نسبة تغيّر اللون وتقرير شبكة الـ 8 أنواع كاملة PNG.',
+        },
+        {
+          question: 'هل تُرفع صوري إلى الإنترنت؟',
+          answer: 'لا إطلاقاً، تتم المحاكاة والتصدير محلياً 100% داخل متصفحك.',
+        },
+      ],
+    },
+    en: {
+      name: 'Color Blindness Simulator & Accessibility Inspector',
+      title: 'Color Blindness Simulator — 8 Vision Types & PNG Reports | Image Solutions',
+      description:
+        'Upload any image or UI design to preview 8 color vision deficiency types live with Before/After split slider, All-8 grid, shift metrics & exportable PNG reports.',
+      keywords: [
+        'color blindness simulator online',
+        'protanopia deuteranopia tritanopia test',
+        'ui accessibility vision checker',
+        'before after color blind slider',
+        'cvd matrix report png',
+      ],
+      h1: 'Color Blindness Simulator & UI Clarity Inspector (8 Modes)',
+      intro:
+        'Test screenshots, charts, and brand assets live across Protanopia, Protanomaly, Deuteranopia, Deuteranomaly, Tritanopia, Tritanomaly, Achromatopsia, and Achromatomaly with interactive Before/After comparisons and exportable PNG QA reports.',
+      steps: [
+        'Upload a screenshot, paste with Ctrl+V, or inspect the built-in UI accessibility sample.',
+        'Toggle across all 8 deficiency types with Split Slider, Side-by-Side, or All-8 Grid.',
+        'Export an annotated Before/After comparison PNG or full 4×2 matrix report.',
+      ],
+      faqs: [
+        {
+          question: 'Which 8 vision modes are included?',
+          answer: 'Protanopia, Protanomaly, Deuteranopia, Deuteranomaly, Tritanopia, Tritanomaly, Achromatopsia, and Achromatomaly (plus Normal Vision).',
+        },
+        {
+          question: 'Can I download QA comparison images?',
+          answer: 'Yes—export both annotated Before/After PNGs and full 4×2 All-8 Grid reports.',
+        },
+        {
+          question: 'Are screenshots uploaded to a server?',
+          answer: 'Never. Simulation and PNG export run 100% locally in your browser.',
+        },
+      ],
+    },
+  },
 };
