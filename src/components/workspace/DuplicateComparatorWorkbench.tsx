@@ -9,11 +9,11 @@ import {
   GitCompare,
   Layers,
   ScanSearch,
-  Search,
   Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
+import { NeumorphicSearchInput } from '../search/NeumorphicSearchInput.tsx';
 import { useApp } from '../../context/AppContext.tsx';
 import {
   DUPLICATE_COMPARATOR_UI,
@@ -1011,14 +1011,11 @@ export function DuplicateComparatorWorkbench() {
           )}
 
           {hasData && (
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)] ltr:left-3 rtl:right-3" />
-              <input
-                type="text"
+            <div className="w-full sm:w-60">
+              <NeumorphicSearchInput
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={ui.searchPlaceholder}
-                className="w-52 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--btn-primary)] focus:outline-none sm:w-60 ltr:pl-8 ltr:pr-3 rtl:pl-3 rtl:pr-8"
+                onChange={setSearchQuery}
+                ariaLabel={ui.searchPlaceholder}
               />
             </div>
           )}

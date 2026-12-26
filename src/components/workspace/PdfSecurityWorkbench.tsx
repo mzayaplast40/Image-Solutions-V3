@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { NeumorphicSearchInput } from '../search/NeumorphicSearchInput.tsx';
 import {
   AlertCircle,
   CheckCircle2,
@@ -1045,14 +1046,15 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
               <label className="block text-xs font-bold text-[var(--text-primary)]">
                 {t('تحديد تلقائي عبر البحث عن نص أو أرقام حساسة:', 'Mark Redactions by Text Search or Auto-Detect:')}
               </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={redactSearchQuery}
-                  onChange={(e) => setRedactSearchQuery(e.target.value)}
-                  placeholder={t('مثال: 29805120104591 أو اسم...', 'e.g. 29805120104591 or name...')}
-                  className="min-h-[38px] flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)]"
-                />
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <NeumorphicSearchInput
+                    value={redactSearchQuery}
+                    onChange={setRedactSearchQuery}
+                    ariaLabel={t('تحديد تلقائي عبر البحث عن نص أو أرقام حساسة', 'Mark Redactions by Text Search')}
+                    clearLabel={t('مسح البحث', 'Clear search')}
+                  />
+                </div>
                 <button
                   type="button"
                   disabled={!sourceFile || !redactSearchQuery.trim()}

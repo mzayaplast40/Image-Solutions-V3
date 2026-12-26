@@ -7,12 +7,12 @@ import {
   Database,
   Download,
   FileSpreadsheet,
-  Search,
   Sparkles,
   SplitSquareHorizontal,
   Trash2,
   Upload,
 } from 'lucide-react';
+import { NeumorphicSearchInput } from '../search/NeumorphicSearchInput.tsx';
 import { useApp } from '../../context/AppContext.tsx';
 import {
   ARABIC_NAME_SPLITTER_UI,
@@ -752,14 +752,11 @@ export function ArabicNameSplitterWorkbench() {
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 md:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           {hasData && (
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)] ltr:left-3 rtl:right-3" />
-              <input
-                type="text"
+            <div className="w-full sm:w-64">
+              <NeumorphicSearchInput
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={ui.searchPlaceholder}
-                className="w-56 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--btn-primary)] focus:outline-none sm:w-64 ltr:pl-8 ltr:pr-3 rtl:pl-3 rtl:pr-8"
+                onChange={setSearchQuery}
+                ariaLabel={ui.searchPlaceholder}
               />
             </div>
           )}

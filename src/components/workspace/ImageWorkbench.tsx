@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { NeumorphicSearchInput } from '../search/NeumorphicSearchInput.tsx';
 import {
   ArrowLeftRight,
   Award,
@@ -36,7 +37,6 @@ import {
   RotateCcw,
   RotateCw,
   Ruler,
-  Search,
   Shrink,
   SlidersHorizontal,
   Sparkles,
@@ -3046,16 +3046,12 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                     </span>
                   </div>
 
-                  <div className="relative">
-                    <Search className="pointer-events-none absolute start-2.5 top-2.5 h-3.5 w-3.5 text-[var(--text-secondary)]" />
-                    <input
-                      type="text"
-                      value={fontSearch}
-                      onChange={(e) => setFontSearch(e.target.value)}
-                      placeholder={t('ابحث بالاسم: القاهرة، أميري، Oswald...', 'Search fonts: Cairo, Amiri, Oswald...')}
-                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1.5 pe-2.5 ps-8 text-xs text-[var(--text-primary)]"
-                    />
-                  </div>
+                  <NeumorphicSearchInput
+                    value={fontSearch}
+                    onChange={setFontSearch}
+                    ariaLabel={t('ابحث بالاسم: القاهرة، أميري، Oswald...', 'Search fonts: Cairo, Amiri, Oswald...')}
+                    clearLabel={t('مسح البحث', 'Clear search')}
+                  />
 
                   <div className="flex flex-wrap gap-1">
                     {(

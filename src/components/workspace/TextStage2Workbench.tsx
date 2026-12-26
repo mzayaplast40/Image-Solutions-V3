@@ -16,12 +16,12 @@ import {
   Loader2,
   RefreshCw,
   ScanText,
-  Search,
   ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
+import { NeumorphicSearchInput } from '../search/NeumorphicSearchInput.tsx';
 import { useApp } from '../../context/AppContext.tsx';
 import {
   OCR_CORE_PATH,
@@ -624,17 +624,14 @@ function OcrImageToTextView({ copiedKey, onCopy, t }: SharedProps) {
         <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div>
-              <label htmlFor="ocr-lang-search" className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
-                <Search className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-                <span>{t('ابحث في اللغات الـ 12', 'Filter 12 Languages')}</span>
-              </label>
-              <input
-                id="ocr-lang-search"
-                type="search"
+              <span className="mb-1.5 block text-xs font-bold text-[var(--text-primary)]">
+                {t('ابحث في اللغات الـ 12', 'Filter 12 Languages')}
+              </span>
+              <NeumorphicSearchInput
                 value={langSearch}
-                onChange={(e) => setLangSearch(e.target.value)}
-                placeholder={t('مثال: فرنسي، fra، 日本語...', 'e.g. French, fra, chi_sim...')}
-                className="min-h-[40px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:border-[var(--btn-primary)] focus:outline-none"
+                onChange={setLangSearch}
+                ariaLabel={t('ابحث في اللغات الـ 12', 'Filter 12 Languages')}
+                clearLabel={t('مسح البحث', 'Clear search')}
               />
             </div>
 

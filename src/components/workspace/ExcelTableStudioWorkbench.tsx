@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { NeumorphicSearchInput } from '../search/NeumorphicSearchInput.tsx';
 import {
   AlignCenter,
   AlignLeft,
@@ -3726,24 +3727,24 @@ export function ExcelTableStudioWorkbench() {
           </div>
 
           <div className="space-y-2">
-            <div className="relative">
-              <input
-                ref={findInputRef}
-                type="text"
-                dir="auto"
-                value={findQuery}
-                onChange={(e) => setFindQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleFindStep(e.shiftKey ? -1 : 1);
-                  }
-                }}
-                placeholder={t('ابحث عن نص أو رقم...', 'Find text or number...')}
-                className="h-8 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 pe-14 text-xs text-[var(--text-primary)] focus:border-[var(--btn-primary)] focus:outline-none"
-              />
+            <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <NeumorphicSearchInput
+                  ref={findInputRef}
+                  value={findQuery}
+                  onChange={setFindQuery}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleFindStep(e.shiftKey ? -1 : 1);
+                    }
+                  }}
+                  ariaLabel={t('ابحث عن نص أو رقم...', 'Find text or number...')}
+                  clearLabel={t('مسح البحث', 'Clear search')}
+                />
+              </div>
               {findQuery && (
-                <span className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 font-mono-tabular text-[10px] font-bold text-[var(--text-secondary)]">
+                <span className="shrink-0 font-mono-tabular text-[11px] font-bold text-[var(--text-secondary)]">
                   {findMatches.length > 0 ? `${safeFindIdx + 1}/${findMatches.length}` : '0'}
                 </span>
               )}

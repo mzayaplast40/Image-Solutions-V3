@@ -1,12 +1,13 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Search, X, ArrowUpLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { getToolSeoHref } from '../../config/seo-tools-config.ts';
 import { extractLangPrefix } from '../../i18n/languages.ts';
 import { getLocalizedTool } from '../../i18n/toolCatalogTranslations.ts';
 import { searchTools, suggestNearbyTools } from '../../lib/search.ts';
 import type { SectionId, ToolDefinition } from '../../types/tools.ts';
+import { NeumorphicSearchInput } from './NeumorphicSearchInput.tsx';
 
 interface SearchBoxProps {
   initialQuery?: string;
@@ -120,47 +121,19 @@ export function SearchBox({
   return (
     <div ref={containerRef} className="relative w-full">
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-secondary)] start-4"
-          />
-          <input
-            type="search"
-            role="combobox"
-            aria-expanded={showSuggestionsDropdown && isOpen && query.trim().length > 0}
-            aria-controls={listboxId}
-            aria-activedescendant={activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined}
-            aria-label={t('ابحث في أدوات المنصة', 'Search platform tools')}
+        <div className="flex-1" onFocusCapture={() => setIsOpen(true)}>
+          <NeumorphicSearchInput
+            size="lg"
             value={query}
-            onChange={(e) => handleInputChange(e.target.value)}
-            onFocus={() => setIsOpen(true)}
+            onChange={handleInputChange}
             onKeyDown={handleKeyDown}
-            placeholder={
+            ariaLabel={
               placeholderAr && placeholderEn
                 ? t(placeholderAr, placeholderEn)
-                : ui.searchPlaceholder
+                : t('ابحث في أدوات المنصة', 'Search platform tools')
             }
-            className="min-h-[50px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-3 ps-12 pe-20 text-sm md:text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] shadow-sm transition-colors focus:border-[var(--btn-highlight)] focus:outline-none"
+            clearLabel={t('مسح البحث', 'Clear search')}
           />
-          {!query && (
-            <kbd
-              aria-hidden="true"
-              className="pointer-events-none hidden sm:inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[var(--text-secondary)] absolute top-1/2 -translate-y-1/2 end-3"
-            >
-              Ctrl+K
-            </kbd>
-          )}
-          {query && (
-            <button
-              type="button"
-              onClick={handleClear}
-              aria-label={t('مسح البحث', 'Clear search')}
-              className="absolute top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] end-2.5"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
         </div>
 
         <select

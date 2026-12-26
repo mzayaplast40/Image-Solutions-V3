@@ -9,12 +9,12 @@ import {
   LayoutGrid,
   Package,
   Receipt,
-  Search,
   Stethoscope,
   Truck,
   Users,
   X,
 } from 'lucide-react';
+import { NeumorphicSearchInput } from '../search/NeumorphicSearchInput.tsx';
 import { useApp } from '../../context/AppContext.tsx';
 import {
   ALL_EXCEL_TEMPLATES,
@@ -138,19 +138,15 @@ export function ExcelTemplatesModal({
 
         {/* Search Bar + Mobile Categories */}
         <div className="shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/70 px-5 py-3 space-y-2.5">
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)] start-3.5" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t(
-                'ابحث في 105 قوالب: درجات، عاملين، رواتب، فاتورة، جرد، إيجار، مواعيد...',
-                'Search 105 templates: grades, staff, payroll, invoice, stock, rent...'
-              )}
-              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] ps-10 pe-4 text-xs sm:text-sm text-[var(--text-primary)] focus:border-[var(--btn-primary)] focus:outline-none"
-            />
-          </div>
+          <NeumorphicSearchInput
+            value={query}
+            onChange={setQuery}
+            ariaLabel={t(
+              'ابحث في 105 قوالب: درجات، عاملين، رواتب، فاتورة، جرد، إيجار، مواعيد...',
+              'Search 105 templates: grades, staff, payroll, invoice, stock, rent...'
+            )}
+            clearLabel={t('مسح البحث', 'Clear search')}
+          />
 
           {/* Mobile Horizontal Category Strip */}
           <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto pb-1">

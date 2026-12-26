@@ -8,11 +8,9 @@ import {
   FileText,
   FolderKanban,
   Image as ImageIcon,
-  Search,
   Sparkles,
   Star,
   Type,
-  X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { getToolSeoHref } from '../../config/seo-tools-config.ts';
@@ -22,6 +20,7 @@ import { searchTools } from '../../lib/search.ts';
 import { TOOLS } from '../../registry/tools.ts';
 import type { Language, SectionId, ToolDefinition } from '../../types/tools.ts';
 import { ColorDesignSectionIcon } from '../icons/ColorDesignIcons.tsx';
+import { NeumorphicSearchInput } from './NeumorphicSearchInput.tsx';
 
 const QUICK_POPULAR_IDS = [
   'compress-image',
@@ -394,30 +393,17 @@ export function QuickSearchModal() {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Row */}
-        <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5">
-          <Search className="h-5 w-5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
-          <input
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5">
+          <NeumorphicSearchInput
             ref={inputRef}
-            type="search"
+            size="lg"
+            autoFocus
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={setQuery}
             onKeyDown={handleInputKeyDown}
-            placeholder={ui.searchPlaceholder}
-            className="w-full bg-transparent text-sm md:text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none"
+            ariaLabel={ui.searchPlaceholder || t('البحث السريع في الأدوات', 'Quick Tool Search')}
+            clearLabel={t('مسح البحث', 'Clear search')}
           />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label={t('مسح البحث', 'Clear search')}
-              className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-          <kbd className="hidden sm:inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-[var(--text-secondary)]">
-            ESC
-          </kbd>
         </div>
 
         {/* Results */}

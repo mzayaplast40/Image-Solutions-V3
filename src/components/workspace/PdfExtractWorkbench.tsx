@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import { NeumorphicSearchInput } from '../search/NeumorphicSearchInput.tsx';
 import {
   Check,
   Copy,
@@ -715,13 +716,11 @@ export function PdfExtractWorkbench({ initialTab = 'search' }: PdfExtractWorkben
                       {t('ابحث عن كلمة أو عبارة داخل المستند', 'Search Keyword or Phrase')}
                     </span>
                     <div className="flex gap-2">
-                      <input
-                        type="text"
-                        dir="auto"
+                      <NeumorphicSearchInput
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder={t('مثال: Report أو Batch أو المبيعات', 'e.g. Report or Analytics')}
-                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                        onChange={setSearchQuery}
+                        ariaLabel={t('ابحث عن كلمة أو عبارة داخل المستند', 'Search Keyword or Phrase')}
+                        clearLabel={t('مسح البحث', 'Clear search')}
                       />
                     </div>
                   </label>
