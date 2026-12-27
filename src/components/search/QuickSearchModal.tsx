@@ -8,11 +8,20 @@ import {
   FileText,
   FolderKanban,
   Image as ImageIcon,
+  Moon,
+  RotateCcw,
+  Search,
   Sparkles,
   Star,
+  Sun,
+  Trash2,
   Type,
+  Workflow,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { EXCELLENCE_STRINGS } from '../../i18n/excellenceStrings.ts';
+import { emitToast } from '../../lib/toastBus.ts';
+import { readLocalImpact, resetLocalImpact } from '../../lib/localImpactStore.ts';
 import { getToolSeoHref } from '../../config/seo-tools-config.ts';
 import { extractLangPrefix, getLanguageMeta } from '../../i18n/languages.ts';
 import { getLocalizedTool } from '../../i18n/toolCatalogTranslations.ts';
@@ -241,7 +250,16 @@ function renderSectionBadge(section: SectionId) {
 }
 
 export function QuickSearchModal() {
-  const { lang, t, ui, favoriteToolIds, recentToolIds } = useApp();
+  const {
+    lang,
+    t,
+    ui,
+    theme,
+    toggleTheme,
+    favoriteToolIds,
+    recentToolIds,
+    clearRecentTools,
+  } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -254,6 +272,7 @@ export function QuickSearchModal() {
   const activeLangPrefix = extractLangPrefix(location.pathname);
   const isRtl = getLanguageMeta(lang).dir === 'rtl';
   const labels = PALETTE_LABELS[lang] ?? PALETTE_LABELS.en;
+  const eco = EXCELLENCE_STRINGS[lang];
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -341,10 +360,88 @@ export function QuickSearchModal() {
 
   const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
 
+  const quickCommands = useMemo(() => {
+    const impact = readLocalImpact();
+    const list: Array<{
+      id: string;
+      label: string;
+      keywords: string;
+      icon: typeof Moon;
+      run: () => void;
+    }> = [
+      {
+        id: 'toggle-theme',
+        label: theme === 'dark' ? eco.cmdToggleThemeLight : eco.cmdToggleThemeDark,
+        keywords: 'theme dark light mode مظهر ليلي نهاري داكن فاتح',
+        icon: theme === 'dark' ? Sun : Moon,
+        run: () => {
+          toggleTheme();
+          emitToast(eco.cmdThemeSwitchedToast, 'amber');
+        },
+      },
+      {
+        id: 'go-workflows',
+        label: eco.cmdGoWorkflows,
+        keywords: 'workflow recipes مسارات عمل جاهزة',
+        icon: Workflow,
+        run: () => {
+          const homePath = activeLangPrefix ? `/${activeLangPrefix}` : '/';
+          navigate(homePath);
+          window.setTimeout(() => {
+            document.getElementById('quick-workflows-heading')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 160);
+        },
+      },
+      {
+        id: 'go-search',
+        label: eco.cmdGoSearch,
+        keywords: 'search all بحث الكل',
+        icon: Search,
+        run: () => {
+          navigate(activeLangPrefix ? `/${activeLangPrefix}/search` : '/search');
+        },
+      },
+    ];
+    if (recentToolIds.length > 0) {
+      list.push({
+        id: 'clear-history',
+        label: eco.cmdClearHistory,
+        keywords: 'clear history recent مسح سجل اخيرة',
+        icon: Trash2,
+        run: () => clearRecentTools(),
+      });
+    }
+    if (impact.filesProcessed > 0) {
+      list.push({
+        id: 'reset-impact',
+        label: eco.cmdResetImpact,
+        keywords: 'reset stats impact counter تصفير عداد احصاءات',
+        icon: RotateCcw,
+        run: () => {
+          resetLocalImpact();
+          emitToast(eco.impactResetToast, 'accent');
+        },
+      });
+    }
+    const q = query.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (cmd) =>
+        cmd.label.toLowerCase().includes(q) ||
+        cmd.keywords.toLowerCase().includes(q)
+    );
+  }, [theme, eco, activeLangPrefix, navigate, recentToolIds.length, clearRecentTools, query, toggleTheme, open]);
+
   const handleSelect = (tool: ToolDefinition) => {
     setOpen(false);
     setQuery('');
     navigate(getToolSeoHref(tool, activeLangPrefix));
+  };
+
+  const handleRunCommand = (run: () => void) => {
+    setOpen(false);
+    setQuery('');
+    run();
   };
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -370,6 +467,8 @@ export function QuickSearchModal() {
       const chosen = displayedTools[activeIndex];
       if (chosen) {
         handleSelect(chosen);
+      } else if (quickCommands.length > 0) {
+        handleRunCommand(quickCommands[0].run);
       } else if (query.trim()) {
         const searchBase = activeLangPrefix ? `/${activeLangPrefix}/search` : '/search';
         setOpen(false);
@@ -501,12 +600,38 @@ export function QuickSearchModal() {
                 );
               })}
             </ul>
-          ) : (
+          ) : quickCommands.length === 0 ? (
             <div className="px-4 py-8 text-center">
               <p className="text-sm font-semibold text-[var(--text-primary)]">
                 {labels.emptyTitle(query)}
               </p>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">{labels.emptyHint}</p>
+            </div>
+          ) : null}
+
+          {/* Command Palette Quick Actions */}
+          {quickCommands.length > 0 && (
+            <div className="mt-2 border-t border-[var(--border-subtle)] pt-2">
+              <div className="flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold text-[var(--text-secondary)]">
+                <Sparkles className="h-3.5 w-3.5 text-[var(--nav-hover-gold)]" aria-hidden="true" />
+                <span>{eco.cmdSectionTitle}</span>
+              </div>
+              <div className="mt-1 grid grid-cols-1 gap-1 sm:grid-cols-2">
+                {quickCommands.map((cmd) => {
+                  const Icon = cmd.icon;
+                  return (
+                    <button
+                      key={cmd.id}
+                      type="button"
+                      onClick={() => handleRunCommand(cmd.run)}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-start text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--nav-hover-gold)]/45 hover:bg-[var(--bg-surface)] hover:text-[var(--nav-hover-gold)]"
+                    >
+                      <Icon className="h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+                      <span className="truncate">{cmd.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

@@ -2,7 +2,7 @@
 // Image Solutions – حلول الصور
 // Smart Service Worker for App Shell & Local Tools Offline Support (Image, PDF, Files, Text, Excel Studio)
 
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v4';
 const CACHE_SHELL = `image-solutions-shell-${CACHE_VERSION}`;
 const CACHE_RUNTIME = `image-solutions-runtime-${CACHE_VERSION}`;
 const CACHE_FONTS = `image-solutions-fonts-${CACHE_VERSION}`;
@@ -14,6 +14,7 @@ const APP_SHELL_URLS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/manifest.webmanifest',
   '/favicon.svg',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
@@ -24,24 +25,58 @@ const APP_SHELL_URLS = [
 const IMMUTABLE_ASSET_RE =
   /\/assets\/.+-[A-Za-z0-9_-]{6,}\.(js|mjs|css|woff2?|ttf|svg|png|jpe?g|webp|gif|wasm)$/i;
 const STATIC_ASSET_RE =
-  /\.(js|mjs|css|woff2?|ttf|eot|svg|png|jpe?g|webp|gif|ico|wasm|json)$/i;
+  /\.(js|mjs|css|woff2?|ttf|eot|svg|png|jpe?g|webp|gif|ico|wasm|json|webmanifest)$/i;
+
+function extractHtmlAssets(html) {
+  const urls = new Set();
+  const attrRe = /(?:src|href)=["'](\/assets\/[^"'?#]+(?:\.(?:js|mjs|css|woff2?|wasm)))["']/gi;
+  let match;
+  while ((match = attrRe.exec(html)) !== null) {
+    urls.add(match[1]);
+  }
+  return Array.from(urls);
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_SHELL)
-      .then((cache) =>
-        Promise.allSettled(
-          APP_SHELL_URLS.map((url) =>
-            fetch(new Request(url, { cache: 'reload' })).then((response) => {
-              if (response.ok) {
-                return cache.put(url, response);
+      .then(async (shellCache) => {
+        const runtimeCache = await caches.open(CACHE_RUNTIME);
+        const assetUrls = new Set();
+
+        await Promise.allSettled(
+          APP_SHELL_URLS.map(async (url) => {
+            const response = await fetch(new Request(url, { cache: 'reload' }));
+            if (response.ok) {
+              if (url === '/' || url === '/index.html') {
+                const cloneForParse = response.clone();
+                try {
+                  const html = await cloneForParse.text();
+                  for (const asset of extractHtmlAssets(html)) {
+                    assetUrls.add(asset);
+                  }
+                } catch {
+                  // Ignore parse errors
+                }
               }
-              return undefined;
+              await shellCache.put(url, response);
+            }
+          })
+        );
+
+        // Precache core JS/CSS entry bundles discovered from index.html so the app boots 100% offline immediately
+        if (assetUrls.size > 0) {
+          await Promise.allSettled(
+            Array.from(assetUrls).map(async (url) => {
+              const response = await fetch(new Request(url, { cache: 'force-cache' }));
+              if (response.ok) {
+                await runtimeCache.put(url, response);
+              }
             })
-          )
-        )
-      )
+          );
+        }
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -65,8 +100,27 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+    return;
+  }
+  if (event.data.type === 'PRECACHE_URLS' && Array.isArray(event.data.urls)) {
+    const urls = event.data.urls.filter((u) => typeof u === 'string' && u.startsWith('/'));
+    if (urls.length > 0) {
+      event.waitUntil(
+        caches.open(CACHE_RUNTIME).then((cache) =>
+          Promise.allSettled(
+            urls.map(async (url) => {
+              const existing = await cache.match(url);
+              if (existing) return;
+              const resp = await fetch(url);
+              if (resp.ok) await cache.put(url, resp);
+            })
+          )
+        )
+      );
+    }
   }
 });
 
@@ -155,11 +209,12 @@ self.addEventListener('fetch', (event) => {
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Bypass Vite dev-server internals and HMR pings
+  // Bypass Vite dev-server internals, HMR pings, and unbundled dev source modules
   if (
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/__vite') ||
     url.pathname.includes('node_modules/.vite') ||
+    (url.pathname.startsWith('/src/') && !url.pathname.startsWith('/src/assets/')) ||
     url.searchParams.has('t')
   ) {
     return;

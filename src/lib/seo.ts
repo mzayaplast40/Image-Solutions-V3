@@ -5,6 +5,7 @@ import {
 } from '../config/seo-tools-config.ts';
 import { SECTIONS, TOOLS } from '../registry/tools.ts';
 import {
+  SUPPORTED_LANGUAGES,
   SUPPORTED_LANG_CODES,
   UI_STRINGS,
   getLanguageMeta,
@@ -45,8 +46,13 @@ export function buildAbsoluteUrl(origin: string, routePath: string): string {
   return `${cleanOrigin}${cleanPath}`;
 }
 
-export function buildHomeStructuredData(lang: Language, origin: string): Record<string, unknown> {
+export function buildHomeStructuredData(
+  lang: Language,
+  origin: string,
+  langPrefix?: Language
+): Record<string, unknown> {
   const baseUrl = normalizeOrigin(origin);
+  const homeUrl = buildAbsoluteUrl(baseUrl, langPrefix ? `/${langPrefix}` : '/');
   const activeToolsCount = TOOLS.filter((tool) => tool.status === 'available').length;
   const ui = UI_STRINGS[lang];
   const siteName = ui.brandTitle;
@@ -55,8 +61,8 @@ export function buildHomeStructuredData(lang: Language, origin: string): Record<
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': `${baseUrl}/#website`,
-        url: `${baseUrl}/`,
+        '@id': `${homeUrl}#website`,
+        url: homeUrl,
         name: siteName,
         inLanguage: lang,
         description: `${ui.heroTitle} — ${ui.catalogTitle(activeToolsCount)}. ${ui.heroSubtitle}`,
@@ -68,9 +74,9 @@ export function buildHomeStructuredData(lang: Language, origin: string): Record<
       },
       {
         '@type': 'WebApplication',
-        '@id': `${baseUrl}/#app`,
+        '@id': `${homeUrl}#app`,
         name: siteName,
-        url: `${baseUrl}/`,
+        url: homeUrl,
         inLanguage: lang,
         applicationCategory: 'MultimediaApplication',
         operatingSystem: 'All',
@@ -217,14 +223,22 @@ export function buildToolStructuredData(
         url: `${baseUrl}/`,
       },
       browserRequirements:
-        tool.engineLocation === 'browser'
-          ? 'Requires HTML5 Canvas in a modern browser'
-          : tool.engineLocation === 'server'
-          ? 'Requires modern web browser and server connectivity'
-          : 'Scheduled roadmap utility',
+        lang === 'ar'
+          ? tool.engineLocation === 'browser'
+            ? 'يتطلب متصفحاً حديثاً يدعم HTML5 Canvas (معالجة محلية 100%)'
+            : tool.engineLocation === 'server'
+              ? 'يتطلب متصفحاً حديثاً واتصالاً آمناً بالخادم'
+              : 'أداة مجدولة ضمن خارطة الطريق'
+          : tool.engineLocation === 'browser'
+            ? 'Requires HTML5 Canvas in a modern browser'
+            : tool.engineLocation === 'server'
+              ? 'Requires modern web browser and server connectivity'
+              : 'Scheduled roadmap utility',
       description,
       ...(seoLocale ? { keywords: seoLocale.keywords.join(', ') } : {}),
-      featureList: lang === 'ar' ? tool.featuresAr : tool.featuresEn,
+      ...(lang === 'ar' || lang === 'en'
+        ? { featureList: lang === 'ar' ? tool.featuresAr : tool.featuresEn }
+        : {}),
       offers: {
         '@type': 'Offer',
         price: '0',
@@ -417,47 +431,173 @@ ${rows}
 
 export function buildRobotsTxt(origin: string): string {
   const baseUrl = normalizeOrigin(origin);
-  return `User-agent: *
+  const aiBots = [
+    'GPTBot',
+    'ChatGPT-User',
+    'PerplexityBot',
+    'ClaudeBot',
+    'Google-Extended',
+    'Applebot-Extended',
+  ];
+  const aiRules = aiBots
+    .map(
+      (bot) => `User-agent: ${bot}
 Allow: /
+Allow: /llms.txt
+Disallow: /api/`
+    )
+    .join('\n\n');
+
+  return `# Robots & AI Discovery Policy — Image Solutions (15 languages)
+User-agent: *
+Allow: /
+Allow: /llms.txt
 Disallow: /api/
 
+${aiRules}
+
 Sitemap: ${baseUrl}/sitemap.xml
+# AI Discovery Index (Markdown): ${baseUrl}/llms.txt
 `;
+}
+
+export function buildLlmsTxt(origin: string): string {
+  const baseUrl = normalizeOrigin(origin);
+  const activeTools = TOOLS.filter((t) => t.status === 'available');
+  const localCount = activeTools.filter((t) => t.engineLocation === 'browser').length;
+  const serverCount = activeTools.filter((t) => t.engineLocation === 'server').length;
+
+  const lines: string[] = [
+    '# Image Solutions — حلول الصور',
+    '',
+    `> Unified multilingual web utility platform providing ${activeTools.length} active tools (${localCount} 100% browser-local for maximum privacy + ${serverCount} server-assisted) across ${SECTIONS.length} specialized divisions and ${SUPPORTED_LANGUAGES.length} languages.`,
+    '',
+    '## Core Facts',
+    `- Canonical Origin: ${baseUrl}/`,
+    `- Active Tools: ${activeTools.length} (${localCount} client-side / browser-local, ${serverCount} server-assisted stateless)`,
+    `- Divisions: ${SECTIONS.length}`,
+    `- Supported Languages: ${SUPPORTED_LANGUAGES.length} (${SUPPORTED_LANG_CODES.join(', ')})`,
+    `- Sitemap (with full hreflang alternates): ${baseUrl}/sitemap.xml`,
+    `- Robots Policy: ${baseUrl}/robots.txt`,
+    `- AI Governance Policy: ${baseUrl}/ai-governance`,
+    `- Pricing: 100% Free to use (no account required for local tools)`,
+    '',
+    '## Supported Languages',
+    ...SUPPORTED_LANGUAGES.map(
+      (l) => `- [${l.englishName} (${l.nativeName})](${baseUrl}/${l.code}) — \`/${l.code}\` (${l.dir.toUpperCase()})`
+    ),
+    '',
+    '## Divisions',
+  ];
+
+  for (const section of SECTIONS) {
+    const secTools = activeTools.filter((t) => t.section === section.id);
+    lines.push(
+      `- [${section.nameEn} (${section.nameAr})](${baseUrl}/sections/${section.id}) — ${secTools.length} active tools: ${section.descriptionEn}`
+    );
+  }
+
+  lines.push('', '## Complete Active Tool Directory');
+
+  for (const section of SECTIONS) {
+    const secTools = activeTools.filter((t) => t.section === section.id);
+    lines.push('', `### ${section.nameEn} (${secTools.length} tools)`);
+    for (const tool of secTools) {
+      const seo = getSeoToolByToolId(tool.id);
+      const url = buildAbsoluteUrl(
+        baseUrl,
+        seo ? `/${seo.slug}` : `/tools/${tool.section}/${tool.slug}`
+      );
+      const mode = tool.engineLocation === 'browser' ? '100% Local' : 'Server-Assisted';
+      const formats = `${tool.supportedInputFormats.join('/')} -> ${tool.supportedOutputFormats.join('/')}`;
+      lines.push(
+        `- [${tool.nameEn}](${url}) — ${tool.shortDescEn} | Mode: ${mode} | Formats: ${formats}`
+      );
+    }
+  }
+
+  const subRoutes = SEO_TOOLS_LIST.filter((e) => e.isSubRoute);
+  if (subRoutes.length > 0) {
+    lines.push('', '## Dedicated Conversion Sub-Routes');
+    for (const sub of subRoutes) {
+      lines.push(`- [${sub.en.name}](${buildAbsoluteUrl(baseUrl, `/${sub.slug}`)}) — ${sub.en.intro}`);
+    }
+  }
+
+  lines.push(
+    '',
+    '## Platform Information',
+    `- [Privacy Policy](${baseUrl}/privacy-policy)`,
+    `- [Terms of Use](${baseUrl}/terms-of-use)`,
+    `- [About & Contact](${baseUrl}/about-contact)`,
+    `- [AI Governance](${baseUrl}/ai-governance)`,
+    ''
+  );
+
+  return lines.join('\n');
 }
 
 function upsertMetaTag(attrName: 'name' | 'property', attrValue: string, content: string) {
   if (typeof document === 'undefined') return;
-  let el = document.querySelector(`meta[${attrName}="${attrValue}"]`) as HTMLMetaElement | null;
+  const matches = document.querySelectorAll(`meta[${attrName}="${attrValue}"]`);
+  let el = matches[0] as HTMLMetaElement | undefined;
   if (!el) {
     el = document.createElement('meta');
     el.setAttribute(attrName, attrValue);
     document.head.appendChild(el);
+  } else {
+    for (let i = 1; i < matches.length; i += 1) {
+      matches[i].remove();
+    }
   }
   el.setAttribute('content', content);
 }
 
 function upsertLinkTag(rel: string, href: string) {
   if (typeof document === 'undefined') return;
-  let el = document.querySelector(`link[rel="${rel}"]`) as HTMLLinkElement | null;
+  const matches = document.querySelectorAll(`link[rel="${rel}"]`);
+  let el = matches[0] as HTMLLinkElement | undefined;
   if (!el) {
     el = document.createElement('link');
     el.setAttribute('rel', rel);
     document.head.appendChild(el);
+  } else {
+    for (let i = 1; i < matches.length; i += 1) {
+      matches[i].remove();
+    }
   }
   el.setAttribute('href', href);
 }
 
 function upsertHreflangTag(hreflang: string, href: string) {
   if (typeof document === 'undefined') return;
-  let el = document.querySelector(`link[rel="alternate"][hreflang="${hreflang}"]`) as HTMLLinkElement | null;
+  const matches = document.querySelectorAll(`link[rel="alternate"][hreflang="${hreflang}"]`);
+  let el = matches[0] as HTMLLinkElement | undefined;
   if (!el) {
     el = document.createElement('link');
     el.setAttribute('rel', 'alternate');
     el.setAttribute('hreflang', hreflang);
     el.setAttribute('data-managed-hreflang', 'true');
     document.head.appendChild(el);
+  } else {
+    el.setAttribute('data-managed-hreflang', 'true');
+    for (let i = 1; i < matches.length; i += 1) {
+      matches[i].remove();
+    }
   }
   el.setAttribute('href', href);
+}
+
+function syncAlternateOgLocales(activeLocale: string) {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('meta[property="og:locale:alternate"]').forEach((node) => node.remove());
+  for (const l of SUPPORTED_LANGUAGES) {
+    if (l.ogLocale === activeLocale) continue;
+    const meta = document.createElement('meta');
+    meta.setAttribute('property', 'og:locale:alternate');
+    meta.setAttribute('content', l.ogLocale);
+    document.head.appendChild(meta);
+  }
 }
 
 function removeManagedHreflangTags() {
@@ -490,6 +630,7 @@ export function applyPageSeo(payload: PageSeoPayload): void {
   upsertMetaTag('property', 'og:type', 'website');
   upsertMetaTag('property', 'og:site_name', siteName);
   upsertMetaTag('property', 'og:locale', langMeta.ogLocale);
+  syncAlternateOgLocales(langMeta.ogLocale);
   upsertMetaTag('property', 'og:url', canonicalUrl);
   upsertMetaTag('property', 'og:title', payload.title);
   upsertMetaTag('property', 'og:description', payload.description);

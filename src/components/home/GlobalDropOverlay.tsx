@@ -18,6 +18,7 @@ import {
 import { useApp } from '../../context/AppContext.tsx';
 import { getToolSeoHref } from '../../config/seo-tools-config.ts';
 import { TOOLS } from '../../registry/tools.ts';
+import { getLocalizedTool } from '../../i18n/toolCatalogTranslations.ts';
 import type { Language, ToolDefinition } from '../../types/tools.ts';
 
 type FileKind =
@@ -423,29 +424,32 @@ export function GlobalDropOverlay({ forcedLang }: GlobalDropOverlayProps) {
               </p>
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {suggestedTools.map((tool) => (
-                  <button
-                    key={tool.id}
-                    type="button"
-                    onClick={() => handleOpenTool(tool)}
-                    className="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-start shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-[border-color,background-color,box-shadow] hover:border-[var(--btn-primary)]/45 hover:bg-[var(--bg-elevated)] hover:shadow-[0_8px_20px_-12px_rgba(111,13,192,0.16)] cursor-pointer"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-[var(--accent-text)]">
-                          {t(tool.categoryAr, tool.categoryEn)}
-                        </span>
-                        <ArrowIcon className="h-4 w-4 text-[var(--text-secondary)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-text)]" />
+                {suggestedTools.map((tool) => {
+                  const locTool = getLocalizedTool(tool, lang);
+                  return (
+                    <button
+                      key={tool.id}
+                      type="button"
+                      onClick={() => handleOpenTool(tool)}
+                      className="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-start shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-[border-color,background-color,box-shadow] hover:border-[var(--btn-primary)]/45 hover:bg-[var(--bg-elevated)] hover:shadow-[0_8px_20px_-12px_rgba(111,13,192,0.16)] cursor-pointer"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-[var(--accent-text)]">
+                            {locTool.category}
+                          </span>
+                          <ArrowIcon className="h-4 w-4 text-[var(--text-secondary)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-text)]" />
+                        </div>
+                        <h3 className="mt-1.5 text-sm font-bold text-[var(--text-primary)]">
+                          {locTool.name}
+                        </h3>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          {locTool.shortDesc}
+                        </p>
                       </div>
-                      <h3 className="mt-1.5 text-sm font-bold text-[var(--text-primary)]">
-                        {t(tool.nameAr, tool.nameEn)}
-                      </h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                        {t(tool.shortDescAr, tool.shortDescEn)}
-                      </p>
-                    </div>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

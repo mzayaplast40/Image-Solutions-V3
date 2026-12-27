@@ -2,15 +2,17 @@
   "id": "/",
   "name": "Image Solutions - حلول الصور",
   "short_name": "حلول الصور",
-  "description": "منصة Image Solutions – حلول الصور لأدوات الصور وPDF والملفات والنصوص واستوديو Excel محلياً في متصفحك بدون إنترنت. Fast, private local Image, PDF, File, Text & Excel tools.",
+  "description": "منصة Image Solutions – حلول الصور تضم 139 أداة للصور وPDF وExcel والملفات والنصوص والألوان (137 محلية 100% بدون إنترنت) بـ 15 لغة.",
   "lang": "ar",
   "dir": "auto",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "theme_color": "#3b0764",
   "background_color": "#0A0A0A",
+  "prefer_related_applications": false,
   "categories": ["utilities", "productivity", "photo"],
   "icons": [
     {
@@ -36,18 +38,28 @@
     {
       "name": "تغيير حجم الصورة",
       "short_name": "حجم الصورة",
+      "description": "تغيير أبعاد الصور محلياً بسرعة بدون إنترنت",
       "url": "/resize-image",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "ضغط الصور",
+      "short_name": "ضغط صور",
+      "description": "تقليل حجم الصور مع الحفاظ على الجودة محلياً",
+      "url": "/compress-image",
       "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "دمج PDF",
       "short_name": "دمج PDF",
+      "description": "دمج عدة ملفات PDF في مستند واحد بأمان",
       "url": "/merge-pdf",
       "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "استوديو جداول Excel",
       "short_name": "Excel",
+      "description": "إنشاء وتنسيق وتصدير جداول Excel محلياً",
       "url": "/excel-table-studio",
       "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     }

@@ -27,6 +27,7 @@ import { INFINITE_ZOOM_FAQS_BY_LANG } from './infiniteZoomStrings.ts';
 import { WEBSITE_IMAGE_ANALYZER_FAQS_BY_LANG } from './websiteImageAnalyzerStrings.ts';
 import { ECOMMERCE_STUDIO_FAQS_BY_LANG } from './ecommerceStudioStrings.ts';
 import { REMOVE_OBJECT_FAQS_BY_LANG, UPSCALE_IMAGE_FAQS_BY_LANG } from './stageI9Strings.ts';
+import { getLocalizedTool } from './toolCatalogTranslations.ts';
 
 export interface LanguageMeta {
   code: Language;
@@ -141,7 +142,7 @@ export interface UiStrings {
 
 export const UI_STRINGS: Record<Language, UiStrings> = {
   ar: {
-    brandTitle: 'Image Solutions – حلول الصور',
+    brandTitle: 'حلول الصور',
     navHome: 'الرئيسية',
     navImage: 'حلول الصور',
     navPdf: 'حلول PDF',
@@ -967,7 +968,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Soluciones Excel',
-      stageLabel: '5 herramientas Excel activas ahora',
+      stageLabel: '6 herramientas Excel activas ahora',
       description: 'Tablas Excel profesionales, ordenación de nombres y análisis del ID nacional egipcio, detección de duplicados y comparación, división y limpieza de nombres árabes, y división/fusión de hojas Excel 100% local en el navegador.',
     },
     'color-design': { name: 'Color y Diseño', stageLabel: '16 herramientas activas ahora', description: 'Contrastes WCAG, paletas, degradados CSS, sombras, patrones SVG y códigos QR Pro con logo.' },
@@ -983,7 +984,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Solutions Excel',
-      stageLabel: '5 outils Excel actifs maintenant',
+      stageLabel: '6 outils Excel actifs maintenant',
       description: 'Tableaux Excel professionnels, tri de noms et analyse du numéro national égyptien, détection de doublons et comparaison, découpage de noms arabes, et division/fusion de feuilles Excel 100% local dans le navigateur.',
     },
     'color-design': { name: 'Couleur & Design', stageLabel: '16 outils actifs maintenant', description: 'Contraste WCAG, palettes, dégradés CSS, ombres, motifs SVG et QR Pro avec logo.' },
@@ -999,7 +1000,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Excel-Lösungen',
-      stageLabel: '5 aktive Excel-Tools bereit',
+      stageLabel: '6 aktive Excel-Tools bereit',
       description: 'Professionelle Excel-Tabellen, Namenssortierung und Analyse ägyptischer National-IDs, Duplikatprüfung und Listenvergleich, arabische Namenstrennung sowie Aufteilen und Zusammenführen von Excel-Blättern – 100% lokal im Browser.',
     },
     'color-design': { name: 'Farbe & Design', stageLabel: '16 aktive Tools bereit', description: 'WCAG-Kontrast, Paletten, CSS-Verläufe, Schatten, SVG-Muster und Pro QR-Codes.' },
@@ -1015,7 +1016,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Soluções Excel',
-      stageLabel: '5 ferramentas Excel ativas agora',
+      stageLabel: '6 ferramentas Excel ativas agora',
       description: 'Tabelas Excel profissionais, ordenação de nomes e análise do ID nacional egípcio, detecção de duplicados e comparação, divisão e limpeza de nomes árabes, e divisão/mesclagem de planilhas Excel 100% local no navegador.',
     },
     'color-design': { name: 'Cor e Design', stageLabel: '16 ferramentas ativas agora', description: 'Contraste WCAG, paletas, gradientes CSS, sombras, padrões SVG e QR Pro.' },
@@ -1031,7 +1032,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Excel समाधान',
-      stageLabel: '5 सक्रिय Excel टूल तैयार',
+      stageLabel: '6 सक्रिय Excel टूल तैयार',
       description: 'प्रोफेशनल Excel टेबल, नाम सूची क्रम व मिस्र राष्ट्रीय आईडी विश्लेषण, डुप्लीकेट पहचान व तुलना, अरबी नाम विभाजन/सफाई, और Excel शीट विभाजन व मर्ज—ब्राउज़र में 100% लोकल।',
     },
     'color-design': { name: 'रंग और डिज़ाइन', stageLabel: '16 सक्रिय टूल तैयार', description: 'WCAG कंट्रास्ट, पैलेट, CSS ग्रेडिएंट, शैडो, SVG पैटर्न और प्रो QR कोड।' },
@@ -1047,7 +1048,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Решения для Excel',
-      stageLabel: '5 активных инструментов Excel',
+      stageLabel: '6 активных инструментов Excel',
       description: 'Профессиональные таблицы Excel, сортировка имён и анализ египетского ID, поиск дубликатов и сравнение списков, разделение/очистка арабских имён и разделение/объединение листов — 100% локально в браузере.',
     },
     'color-design': { name: 'Цвет и дизайн', stageLabel: '16 активных инструментов', description: 'Контраст WCAG, палитры, CSS-градиенты, тени, SVG-узоры и Pro QR-коды.' },
@@ -1063,7 +1064,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Excel 解决方案',
-      stageLabel: '5 款 Excel 工具现已上线',
+      stageLabel: '6 款 Excel 工具现已上线',
       description: '专业 Excel 表格设计、姓名智能排序与埃及身份证解析、重复项检测与列表对比、阿拉伯语姓名拆分清洗，以及工作表拆分合并——100% 浏览器本地运行。',
     },
     'color-design': { name: '色彩与设计', stageLabel: '16 款工具现已上线', description: 'WCAG 对比度、调色板、CSS 渐变、阴影、SVG 纹理与专业二维码。' },
@@ -1079,7 +1080,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Excel ソリューション',
-      stageLabel: '5つの Excel ツールが稼働中',
+      stageLabel: '6つの Excel ツールが稼働中',
       description: '高機能 Excel 表作成、氏名ソートとエジプト国民ID解析、重複検出とリスト比較、アラビア語氏名の分割・正規化、シート分割・結合を 100% ローカルで実行。',
     },
     'color-design': { name: 'カラー＆デザイン', stageLabel: '16個のツールが稼働中', description: 'WCAG コントラスト、パレット、CSS グラデーション、影、SVG パターン、高機能QR。' },
@@ -1095,7 +1096,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Excel 솔루션',
-      stageLabel: '5개의 Excel 도구 활성',
+      stageLabel: '6개의 Excel 도구 활성',
       description: '전문 Excel 표 디자인, 이름 정렬 및 이집트 주민번호 분석, 중복 감지 및 목록 비교, 아랍어 이름 분리·정리, 시트 분할·병합을 100% 로컬로 처리합니다.',
     },
     'color-design': { name: '색상 및 디자인', stageLabel: '16개 도구 활성', description: 'WCAG 대비 검사, 팔레트, CSS 그라디언트, 그림자, SVG 패턴 및 프로 QR.' },
@@ -1111,7 +1112,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Excel Çözümleri',
-      stageLabel: '5 aktif Excel aracı hazır',
+      stageLabel: '6 aktif Excel aracı hazır',
       description: 'Profesyonel Excel tabloları, ad sıralama ve Mısır ulusal kimlik analizi, yineleme tespiti ve liste karşılaştırma, Arapça ad ayırma/temizleme ve sayfa bölme/birleştirme — 100% yerel.',
     },
     'color-design': { name: 'Renk ve Tasarım', stageLabel: '16 aktif araç hazır', description: 'WCAG kontrastı, paletler, CSS gradyanları, gölgeler, SVG desenleri ve Pro QR.' },
@@ -1127,7 +1128,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Soluzioni Excel',
-      stageLabel: '5 strumenti Excel attivi ora',
+      stageLabel: '6 strumenti Excel attivi ora',
       description: 'Tabelle Excel professionali, ordinamento nomi e analisi ID nazionale egiziano, rilevamento duplicati e confronto liste, divisione/pulizia nomi arabi e divisione/unione fogli — 100% locale nel browser.',
     },
     'color-design': { name: 'Colore e Design', stageLabel: '16 strumenti attivi ora', description: 'Contrasto WCAG, palette, gradienti CSS, ombre, pattern SVG e QR Pro.' },
@@ -1143,7 +1144,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Excel সমাধান',
-      stageLabel: '৫টি সক্রিয় Excel টুল প্রস্তুত',
+      stageLabel: '৬টি সক্রিয় Excel টুল প্রস্তুত',
       description: 'পেশাদার Excel টেবিল, নাম সাজানো ও মিশরীয় জাতীয় আইডি বিশ্লেষণ, ডুপ্লিকেট শনাক্ত ও তুলনা, আরবি নাম বিভাজন/পরিষ্কার এবং শিট বিভাজন/একত্রীকরণ — ১০০% লোকাল।',
     },
     'color-design': { name: 'রং ও ডিজাইন', stageLabel: '১৬টি সক্রিয় টুল প্রস্তুত', description: 'WCAG কনট্রাস্ট, প্যালেট, CSS গ্রেডিয়েন্ট, শ্যাডো, SVG প্যাটার্ন ও প্রো QR।' },
@@ -1159,7 +1160,7 @@ const SECTION_TRANSLATIONS: Record<
     },
     excel: {
       name: 'Solusi Excel',
-      stageLabel: '5 alat Excel aktif sekarang',
+      stageLabel: '6 alat Excel aktif sekarang',
       description: 'Tabel Excel profesional, pengurutan nama & analisis ID nasional Mesir, deteksi duplikat & perbandingan daftar, pemisahan/pembersihan nama Arab, serta pemisahan/penggabungan sheet — 100% lokal.',
     },
     'color-design': { name: 'Warna & Desain', stageLabel: '16 alat aktif sekarang', description: 'Kontras WCAG, palet, gradien CSS, bayangan, pola SVG, dan QR Pro.' },
@@ -1273,19 +1274,20 @@ export function buildLocalizedToolFaqs(
   const inFmt = tool.supportedInputFormats.join(', ');
   const outFmt = tool.supportedOutputFormats.join(', ');
   const isLocal = tool.engineLocation === 'browser';
+  const toolName = getLocalizedTool(tool, lang).name;
 
   if (lang === 'es') {
     return [
       {
-        question: `¿Cómo usar ${tool.nameEn} de forma rápida?`,
+        question: `¿Cómo usar ${toolName} de forma rápida?`,
         answer: `Abre o arrastra tu archivo al área de trabajo, ajusta las opciones disponibles y descarga el resultado en segundos sin instalar programas.`,
       },
       {
-        question: `¿Qué formatos admite ${tool.nameEn}?`,
+        question: `¿Qué formatos admite ${toolName}?`,
         answer: `Admite formatos de entrada (${inFmt}) y exportación en (${outFmt}).`,
       },
       {
-        question: `¿Es seguro procesar mis archivos con ${tool.nameEn}?`,
+        question: `¿Es seguro procesar mis archivos con ${toolName}?`,
         answer: isLocal
           ? `Sí. Todo el procesamiento ocurre 100% localmente en tu navegador y tus archivos nunca se suben a ningún servidor.`
           : `Sí. La solicitud se procesa mediante un servidor sin estado y tus datos no se almacenan de forma permanente.`,
@@ -1295,15 +1297,15 @@ export function buildLocalizedToolFaqs(
   if (lang === 'fr') {
     return [
       {
-        question: `Comment utiliser ${tool.nameEn} rapidement ?`,
+        question: `Comment utiliser ${toolName} rapidement ?`,
         answer: `Déposez votre fichier dans l’espace de travail, réglez les options souhaitées et téléchargez le résultat instantanément sans logiciel.`,
       },
       {
-        question: `Quels formats sont pris en charge par ${tool.nameEn} ?`,
+        question: `Quels formats sont pris en charge par ${toolName} ?`,
         answer: `Formats d’entrée pris en charge : ${inFmt}. Formats de sortie : ${outFmt}.`,
       },
       {
-        question: `Mes fichiers sont-ils en sécurité avec ${tool.nameEn} ?`,
+        question: `Mes fichiers sont-ils en sécurité avec ${toolName} ?`,
         answer: isLocal
           ? `Oui. Tout est traité à 100% localement dans votre navigateur sans aucun téléversement vers un serveur.`
           : `Oui. Le traitement passe par un serveur sécurisé sans état et sans stockage permanent.`,
@@ -1313,15 +1315,15 @@ export function buildLocalizedToolFaqs(
   if (lang === 'de') {
     return [
       {
-        question: `Wie verwende ich ${tool.nameEn}?`,
+        question: `Wie verwende ich ${toolName}?`,
         answer: `Datei einfach in den Arbeitsbereich ziehen, Einstellungen anpassen und das fertige Ergebnis sofort ohne Installation herunterladen.`,
       },
       {
-        question: `Welche Formate unterstützt ${tool.nameEn}?`,
+        question: `Welche Formate unterstützt ${toolName}?`,
         answer: `Unterstützte Eingabeformate: ${inFmt}. Ausgabeformate: ${outFmt}.`,
       },
       {
-        question: `Sind meine Dateien bei ${tool.nameEn} sicher?`,
+        question: `Sind meine Dateien bei ${toolName} sicher?`,
         answer: isLocal
           ? `Ja. Die gesamte Verarbeitung läuft zu 100% lokal im Browser — keine Datei verlässt Ihr Gerät.`
           : `Ja. Die Anfrage wird sicher und zustandslos verarbeitet ohne dauerhafte Speicherung.`,
@@ -1331,15 +1333,15 @@ export function buildLocalizedToolFaqs(
   if (lang === 'pt') {
     return [
       {
-        question: `Como usar ${tool.nameEn} rapidamente?`,
+        question: `Como usar ${toolName} rapidamente?`,
         answer: `Arraste ou selecione seu arquivo na área de trabalho, ajuste as opções e baixe o resultado em segundos sem instalar nada.`,
       },
       {
-        question: `Quais formatos ${tool.nameEn} suporta?`,
+        question: `Quais formatos ${toolName} suporta?`,
         answer: `Formatos de entrada suportados: ${inFmt}. Formatos de saída: ${outFmt}.`,
       },
       {
-        question: `Meus arquivos ficam seguros em ${tool.nameEn}?`,
+        question: `Meus arquivos ficam seguros em ${toolName}?`,
         answer: isLocal
           ? `Sim. Todo o processamento ocorre 100% localmente no navegador e nenhum arquivo é enviado ao servidor.`
           : `Sim. O processamento ocorre em servidor seguro sem estado e sem armazenamento permanente.`,
@@ -1349,15 +1351,15 @@ export function buildLocalizedToolFaqs(
   if (lang === 'hi') {
     return [
       {
-        question: `${tool.nameEn} का उपयोग कैसे करें?`,
+        question: `${toolName} का उपयोग कैसे करें?`,
         answer: `अपनी फ़ाइल को वर्कस्पेस में अपलोड या ड्रैग करें, विकल्प सेट करें और बिना कोई सॉफ़्टवेयर इंस्टॉल किए परिणाम तुरंत डाउनलोड करें।`,
       },
       {
-        question: `${tool.nameEn} कौन से फॉर्मेट सपोर्ट करता है?`,
+        question: `${toolName} कौन से फॉर्मेट सपोर्ट करता है?`,
         answer: `समर्थित इनपुट फॉर्मेट: ${inFmt} और आउटपुट फॉर्मेट: ${outFmt}।`,
       },
       {
-        question: `क्या ${tool.nameEn} में मेरी फ़ाइलें सुरक्षित हैं?`,
+        question: `क्या ${toolName} में मेरी फ़ाइलें सुरक्षित हैं?`,
         answer: isLocal
           ? `हाँ। पूरी प्रोसेसिंग 100% आपके ब्राउज़र में लोकल रूप से होती है और फ़ाइल किसी सर्वर पर अपलोड नहीं होती।`
           : `हाँ। डेटा सुरक्षित स्टेटलेस सर्वर से प्रोसेस होता है और स्थायी रूप से संग्रहीत नहीं किया जाता।`,
@@ -1367,15 +1369,15 @@ export function buildLocalizedToolFaqs(
   if (lang === 'ru') {
     return [
       {
-        question: `Как быстро использовать ${tool.nameEn}?`,
+        question: `Как быстро использовать ${toolName}?`,
         answer: `Перетащите или загрузите файл в рабочую область, настройте параметры и мгновенно скачайте результат без установки программ.`,
       },
       {
-        question: `Какие форматы поддерживает ${tool.nameEn}?`,
+        question: `Какие форматы поддерживает ${toolName}?`,
         answer: `Поддерживаемые входные форматы: ${inFmt}. Выходные форматы: ${outFmt}.`,
       },
       {
-        question: `Безопасны ли мои файлы в ${tool.nameEn}?`,
+        question: `Безопасны ли мои файлы в ${toolName}?`,
         answer: isLocal
           ? `Да. Обработка выполняется на 100% локально в браузере, и файлы не отправляются на сервер.`
           : `Да. Запрос обрабатывается на защищённом сервере без постоянного хранения данных.`,
@@ -1385,15 +1387,15 @@ export function buildLocalizedToolFaqs(
   if (lang === 'zh') {
     return [
       {
-        question: `如何快速使用 ${tool.nameEn}？`,
+        question: `如何快速使用 ${toolName}？`,
         answer: `上传或拖入文件，调整所需选项，无需安装任何软件即可在几秒内下载结果。`,
       },
       {
-        question: `${tool.nameEn} 支持哪些格式？`,
+        question: `${toolName} 支持哪些格式？`,
         answer: `支持输入格式：${inFmt}；输出格式：${outFmt}。`,
       },
       {
-        question: `使用 ${tool.nameEn} 处理文件安全吗？`,
+        question: `使用 ${toolName} 处理文件安全吗？`,
         answer: isLocal
           ? `安全。所有处理均在浏览器中 100% 本地完成，文件绝不上传至任何服务器。`
           : `安全。请求通过无状态服务器安全处理，不会永久保存您的数据。`,
@@ -1403,15 +1405,15 @@ export function buildLocalizedToolFaqs(
   if (lang === 'ja') {
     return [
       {
-        question: `${tool.nameEn} の使い方は？`,
+        question: `${toolName} の使い方は？`,
         answer: `ファイルをアップロードまたはドラッグし、オプションを調整するだけで、ソフト不要ですぐに結果をダウンロードできます。`,
       },
       {
-        question: `${tool.nameEn} の対応形式は？`,
+        question: `${toolName} の対応形式は？`,
         answer: `入力形式：${inFmt}、出力形式：${outFmt} に対応しています。`,
       },
       {
-        question: `${tool.nameEn} は安全に使えますか？`,
+        question: `${toolName} は安全に使えますか？`,
         answer: isLocal
           ? `はい。処理はブラウザ内で 100% ローカル実行され、ファイルがサーバーに送信されることはありません。`
           : `はい。データはステートレスなサーバーで安全に処理され、恒久保存されません。`,
@@ -1421,15 +1423,15 @@ export function buildLocalizedToolFaqs(
   if (lang === 'ko') {
     return [
       {
-        question: `${tool.nameEn}을 빠르게 사용하는 방법은?`,
+        question: `${toolName}을 빠르게 사용하는 방법은?`,
         answer: `파일을 업로드하거나 끌어다 놓고 옵션을 조정하면 별도 설치 없이 바로 결과를 다운로드할 수 있습니다.`,
       },
       {
-        question: `${tool.nameEn}은 어떤 형식을 지원하나요?`,
+        question: `${toolName}은 어떤 형식을 지원하나요?`,
         answer: `지원 입력 형식: ${inFmt}, 출력 형식: ${outFmt}.`,
       },
       {
-        question: `${tool.nameEn}에서 내 파일은 안전한가요?`,
+        question: `${toolName}에서 내 파일은 안전한가요?`,
         answer: isLocal
           ? `네. 모든 처리가 브라우저에서 100% 로컬로 진행되며 파일이 서버로 전송되지 않습니다.`
           : `네. 영구 저장 없는 안전한 무상태 서버에서 처리됩니다.`,
@@ -1439,15 +1441,15 @@ export function buildLocalizedToolFaqs(
   if (lang === 'tr') {
     return [
       {
-        question: `${tool.nameEn} nasıl hızlıca kullanılır?`,
+        question: `${toolName} nasıl hızlıca kullanılır?`,
         answer: `Dosyanızı çalışma alanına sürükleyin veya yükleyin, seçenekleri ayarlayın ve program kurmadan sonucu anında indirin.`,
       },
       {
-        question: `${tool.nameEn} hangi formatları destekler?`,
+        question: `${toolName} hangi formatları destekler?`,
         answer: `Desteklenen giriş formatları: ${inFmt}. Çıkış formatları: ${outFmt}.`,
       },
       {
-        question: `${tool.nameEn} ile dosyalarım güvende mi?`,
+        question: `${toolName} ile dosyalarım güvende mi?`,
         answer: isLocal
           ? `Evet. Tüm işlemler tarayıcınızda 100% yerel olarak yapılır ve dosyalarınız sunucuya yüklenmez.`
           : `Evet. Veriler kalıcı depolama yapmayan durumsuz sunucuda güvenle işlenir.`,
@@ -1457,15 +1459,15 @@ export function buildLocalizedToolFaqs(
   if (lang === 'it') {
     return [
       {
-        question: `Come usare ${tool.nameEn} rapidamente?`,
+        question: `Come usare ${toolName} rapidamente?`,
         answer: `Carica o trascina il file nell’area di lavoro, regola le opzioni disponibili e scarica il risultato in pochi secondi senza installare programmi.`,
       },
       {
-        question: `Quali formati supporta ${tool.nameEn}?`,
+        question: `Quali formati supporta ${toolName}?`,
         answer: `Formati in ingresso supportati: ${inFmt}. Formati in uscita: ${outFmt}.`,
       },
       {
-        question: `I miei file sono al sicuro con ${tool.nameEn}?`,
+        question: `I miei file sono al sicuro con ${toolName}?`,
         answer: isLocal
           ? `Sì. Tutta l’elaborazione avviene al 100% localmente nel browser e i file non vengono mai caricati su alcun server.`
           : `Sì. La richiesta viene elaborata su un server sicuro stateless senza archiviazione permanente.`,
@@ -1475,15 +1477,15 @@ export function buildLocalizedToolFaqs(
   if (lang === 'bn') {
     return [
       {
-        question: `কীভাবে দ্রুত ${tool.nameEn} ব্যবহার করবেন?`,
+        question: `কীভাবে দ্রুত ${toolName} ব্যবহার করবেন?`,
         answer: `আপনার ফাইল ওয়ার্কস্পেসে আপলোড বা ড্র্যাগ করুন, অপশন সেট করুন এবং কোনো সফটওয়্যার ছাড়াই সাথে সাথে ফলাফল ডাউনলোড করুন।`,
       },
       {
-        question: `${tool.nameEn} কোন ফরম্যাটগুলো সমর্থন করে?`,
+        question: `${toolName} কোন ফরম্যাটগুলো সমর্থন করে?`,
         answer: `সমর্থিত ইনপুট ফরম্যাট: ${inFmt}। আউটপুট ফরম্যাট: ${outFmt}।`,
       },
       {
-        question: `${tool.nameEn}-এ আমার ফাইল কি নিরাপদ?`,
+        question: `${toolName}-এ আমার ফাইল কি নিরাপদ?`,
         answer: isLocal
           ? `হ্যাঁ। সম্পূর্ণ প্রসেসিং ব্রাউজারেই ১০০% লোকালি হয় এবং কোনো ফাইল সার্ভারে পাঠানো হয় না।`
           : `হ্যাঁ। ডেটা স্থায়ীভাবে সংরক্ষণ না করে নিরাপদ স্টেটলেস সার্ভারে প্রসেস করা হয়।`,
@@ -1493,15 +1495,15 @@ export function buildLocalizedToolFaqs(
   // Indonesian (id)
   return [
     {
-      question: `Bagaimana cara menggunakan ${tool.nameEn} dengan cepat?`,
+      question: `Bagaimana cara menggunakan ${toolName} dengan cepat?`,
       answer: `Unggah atau seret file ke ruang kerja, sesuaikan opsi yang tersedia, dan unduh hasilnya seketika tanpa memasang aplikasi.`,
     },
     {
-      question: `Format apa saja yang didukung oleh ${tool.nameEn}?`,
+      question: `Format apa saja yang didukung oleh ${toolName}?`,
       answer: `Format input yang didukung: ${inFmt}. Format output: ${outFmt}.`,
     },
     {
-      question: `Apakah file saya aman saat menggunakan ${tool.nameEn}?`,
+      question: `Apakah file saya aman saat menggunakan ${toolName}?`,
       answer: isLocal
         ? `Ya. Seluruh pemrosesan dilakukan 100% secara lokal di browser dan file Anda tidak pernah diunggah ke server.`
         : `Ya. Data diproses melalui server stateless yang aman tanpa penyimpanan permanen.`,

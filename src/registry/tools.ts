@@ -73,8 +73,8 @@ export const SECTIONS: SectionDefinition[] = [
     descriptionEn:
       'A 100% browser-local Excel suite: design professional Excel spreadsheets, sort name lists and parse Egyptian National IDs, detect duplicates and compare lists, split & clean Arabic names, and split or merge Excel sheets and files.',
     iconName: 'FileSpreadsheet',
-    stageLabelAr: '5 أدوات Excel نشطة الآن',
-    stageLabelEn: '5 active Excel tools ready',
+    stageLabelAr: '6 أدوات Excel نشطة الآن',
+    stageLabelEn: '6 active Excel tools ready',
   },
   {
     id: 'color-design',
@@ -9955,7 +9955,7 @@ export const TOOLS: ToolDefinition[] = [
     ],
     limitationsAr: ['تُعرض البيانات الثنائية التفصيلية لملفات TTF/OTF غير المضغوطة؛ بينما تعمل معاينة WOFF/WOFF2 بالكامل عبر المتصفح.'],
     limitationsEn: ['Deep SFNT table inspection applies to uncompressed TTF/OTF; WOFF/WOFF2 render seamlessly via browser FontFace API.'],
-    relatedToolIds: ['file-metadata-inspector', 'file-hash-compare', 'data-format-converter'],
+    relatedToolIds: ['file-metadata-inspector', 'file-hash-compare-split', 'data-format-converter'],
     faqs: makeToolFaqs('فاحص ومُحلّل خطوط الويب', 'Web Font Inspector & Previewer', [
       ['ما الصيغ المدعومة؟', 'Which font formats are supported?', 'TTF وOTF وWOFF وWOFF2.', 'TTF, OTF, WOFF, and WOFF2.'],
       ['هل تُرفع الخطوط المرخصة؟', 'Are font files uploaded?', 'لا، تعمل الأداة محلياً 100% لحماية حقوق الخطوط.', 'Never—100% local in your browser to protect licensed fonts.'],
@@ -10025,7 +10025,7 @@ export const TOOLS: ToolDefinition[] = [
     ],
     limitationsAr: ['تعمل مع ملفات PDF النصية فقط؛ وللمستندات المصورة استخدم أداة OCR المدمجة.'],
     limitationsEn: ['Designed for selectable text-based PDFs; use the built-in Smart OCR tool for scanned documents.'],
-    relatedToolIds: ['pdf-table-extract', 'pdf-to-excel', 'excel-table-studio'],
+    relatedToolIds: ['pdf-table-extract', 'excel-csv-pdf-converter', 'excel-table-studio'],
     faqs: makeToolFaqs('مُقسّم ومُستخرج الجداول من PDF إلى Excel', 'PDF Table Splitter & Extractor to Excel', [
       ['هل يقسّم كل صفحة في ورقة مستقلة؟', 'Does it split pages into separate sheets?', 'نعم، عند تفعيل خيار التقسيم حسب الصفحة.', 'Yes—creates Page_1, Page_2 tabs in one workbook.'],
       ['هل يحسب الإجمالي تلقائياً؟', 'Does it calculate numeric totals?', 'نعم، يضيف صف SUM للأعمدة الرقمية تلقائياً.', 'Yes—appends a highlighted SUM totals row automatically.'],
@@ -10165,7 +10165,7 @@ export const TOOLS: ToolDefinition[] = [
     ],
     limitationsAr: ['تُقيّد مساحة المعاينة الحية حتى 900 بكسل لأطول ضلع لضمان سلاسة فورية عند الكتابة في خلايا المصفوفة وتكرار التمرير.'],
     limitationsEn: ['Live preview caps the longest side at 900px so multi-pass convolution stays instantaneous while editing cells.'],
-    relatedToolIds: ['edge-detection-line-art', 'compress-image', 'image-converter'],
+    relatedToolIds: ['edge-detection-line-art', 'compress-image', 'convert-image'],
     faqs: makeToolFaqs('مصفوفة الالتفاف وفلاتر النواة المخصصة', 'Convolution Matrix & Kernel Lab', [
       ['ما هي أحجام المصفوفات المتوفرة في الأداة؟', 'Which matrix sizes are supported?', 'تدعم الأداة مصفوفات 3×3 و5×5 و7×7 مع إدخال الأرقام السالبة والعشرية مباشرة.', '3×3, 5×5, and 7×7 grids with live positive, negative, and decimal numeric input.'],
       ['كم عدد الإعدادات الجاهزة (Presets)؟', 'How many built-in presets are included?', '16 إعداداً جاهزاً تشمل التمويه والتوضيح وكشف الحواف وSobel والنقش البارز والرمادي.', '16 presets covering Identity, Box/Gaussian/Motion blur, Sharpen/Unsharp, Edge 4/8, Sobel, Emboss, and Gray Relief.'],
@@ -10807,7 +10807,7 @@ export const TOOLS: ToolDefinition[] = [
       'Webfont rendering waits automatically for browser font loading prior to export.',
       'All designs are rendered locally in memory without cloud account storage.',
     ],
-    relatedToolIds: ['ecommerce-product-photo-studio', 'carousel-splitter', 'add-text'],
+    relatedToolIds: ['ecommerce-product-photo-studio', 'seamless-carousel-splitter', 'add-text-image'],
     faqs: makeToolFaqs(
       'صانع منشورات وبطاقات الاقتباس الاحترافية',
       'Social Quote & Post Card Maker',
@@ -11563,7 +11563,7 @@ export const TOOLS: ToolDefinition[] = [
       'Zero storage or transmission—everything is computed locally and cleared when you close the tab.',
       'SHA-256/512 previews are educational; use slow KDFs like Argon2id or bcrypt for production server storage.',
     ],
-    relatedToolIds: ['password-generator-checker', 'hash-checksum-diff', 'text-codec-suite'],
+    relatedToolIds: ['password-generator-checker', 'file-hash-compare-split', 'text-encoder-decoder'],
     faqs: makeToolFaqs(
       'مولّد كلمات المرور الآمنة وفاحص القوة والتشفير',
       'Password Generator, Strength Analyzer & Hasher',

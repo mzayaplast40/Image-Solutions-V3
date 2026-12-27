@@ -515,7 +515,7 @@ export const VIDEO_COMPRESSOR_UI: Record<Language, VideoCompressorUiStrings> = {
     resolutionLabel: 'Resolusi Target',
     resolutionOriginal: 'Asli',
     bitrateLabel: 'Bitrate Video (kbps)',
-    fpsLabel: 'Frame Rate (FPS)',
+    fpsLabel: 'Laju Bingkai (FPS)',
     muteAudio: 'Hapus audio agar ukuran lebih kecil',
     preferMp4: 'Utamakan MP4 jika didukung browser',
     estSizeLabel: 'Perkiraan ukuran:',

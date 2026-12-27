@@ -2,7 +2,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.tsx';
 import { LEGAL_NAV_LABELS } from '../../i18n/legalContent.ts';
 import { extractLangPrefix, getLocalizedSection, localizePath } from '../../i18n/languages.ts';
-import { SECTIONS } from '../../registry/tools.ts';
+import { SECTIONS, TOOLS } from '../../registry/tools.ts';
+import { ECOSYSTEM_STRINGS } from '../../i18n/ecosystemStrings.ts';
 import type { Language } from '../../types/tools.ts';
 import { PWAInstallButton } from '../pwa/PWAInstallButton.tsx';
 import { SisterPlatformsGrid } from './SisterPlatformsGrid.tsx';
@@ -174,16 +175,24 @@ export function Footer() {
 
   const prefixHref = (path: string) => localizePath(path, activeLangPrefix);
 
+  const activeTools = TOOLS.filter((tool) => tool.status === 'available');
+  const localCount = activeTools.filter((tool) => tool.engineLocation === 'browser').length;
+  const cloudCount = activeTools.filter((tool) => tool.engineLocation === 'server').length;
+  const eco = ECOSYSTEM_STRINGS[lang];
+
   return (
     <footer className="mt-20 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
       <div className="mx-auto max-w-[1280px] px-4 py-12 md:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="md:col-span-2">
-            <Link to={prefixHref('/')} className="text-lg font-bold text-[var(--text-primary)]">
+            <Link to={prefixHref('/')} className="footer-glow-link text-lg font-bold text-[var(--text-primary)]">
               {ui.brandTitle}
             </Link>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
               {f.desc}
+            </p>
+            <p className="mt-3 inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-mono-tabular text-xs font-semibold text-[var(--accent-text)]">
+              {eco.footerStatsSummary(activeTools.length, localCount, cloudCount)}
             </p>
           </div>
 
@@ -196,7 +205,7 @@ export function Footer() {
                 const secLocalized = getLocalizedSection(sec, lang);
                 return (
                   <li key={sec.id}>
-                    <Link to={prefixHref(`/sections/${sec.id}`)} className="hover:text-[var(--text-primary)] hover:underline">
+                    <Link to={prefixHref(`/sections/${sec.id}`)} className="footer-glow-link hover:underline">
                       {secLocalized.name}
                     </Link>
                   </li>
@@ -212,7 +221,7 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
               {FOOTER_QUICK_TOOL_PATHS.map((path, idx) => (
                 <li key={path}>
-                  <Link to={prefixHref(path)} className="hover:text-[var(--text-primary)] hover:underline">
+                  <Link to={prefixHref(path)} className="footer-glow-link hover:underline">
                     {f.quickTools[idx]}
                   </Link>
                 </li>
@@ -220,7 +229,7 @@ export function Footer() {
               <li className="pt-1">
                 <Link
                   to={prefixHref('/')}
-                  className="font-semibold text-[var(--accent-text)] hover:underline"
+                  className="footer-glow-link font-semibold text-[var(--accent-text)] hover:underline"
                 >
                   {f.viewAllTools}
                 </Link>
@@ -245,19 +254,19 @@ export function Footer() {
           >
             <Link
               to={prefixHref('/privacy-policy')}
-              className="font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent-text)] hover:underline"
+              className="footer-glow-link font-semibold text-[var(--text-primary)] hover:underline"
             >
               {legalLabels.privacy}
             </Link>
             <Link
               to={prefixHref('/terms-of-use')}
-              className="font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent-text)] hover:underline"
+              className="footer-glow-link font-semibold text-[var(--text-primary)] hover:underline"
             >
               {legalLabels.terms}
             </Link>
             <Link
               to={prefixHref('/about-contact')}
-              className="font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent-text)] hover:underline"
+              className="footer-glow-link font-semibold text-[var(--text-primary)] hover:underline"
             >
               {legalLabels.about}
             </Link>

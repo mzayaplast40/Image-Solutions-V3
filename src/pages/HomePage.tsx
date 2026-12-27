@@ -5,6 +5,8 @@ import { useApp } from '../context/AppContext.tsx';
 import { GlobalDropOverlay } from '../components/home/GlobalDropOverlay.tsx';
 import { HeroPrismBackdrop } from '../components/home/HeroPrismBackdrop.tsx';
 import { HomeAmbientGlow } from '../components/home/HomeAmbientGlow.tsx';
+import { QuickWorkflowsSection } from '../components/home/QuickWorkflowsSection.tsx';
+import { TrustImpactStrip } from '../components/home/TrustImpactStrip.tsx';
 import { ColorDesignSectionIcon } from '../components/icons/ColorDesignIcons.tsx';
 import { SearchBox } from '../components/search/SearchBox.tsx';
 import { ToolCard } from '../components/tools/ToolCard.tsx';
@@ -142,7 +144,7 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
       canonicalPath: forcedLang ? `/${forcedLang}` : '/',
       lang: effectiveLang,
       robots: 'index, follow',
-      structuredData: buildHomeStructuredData(effectiveLang, window.location.origin),
+      structuredData: buildHomeStructuredData(effectiveLang, window.location.origin, forcedLang),
     });
   }, [forcedLang, lang, ui]);
 
@@ -283,6 +285,9 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
       <div ref={belowHeroRef} className="home-ambient-zone relative isolate overflow-hidden">
         <HomeAmbientGlow hostRef={belowHeroRef} />
         <div className="relative z-10">
+      {/* Verified Platform Trust Strip & Local Activity Counter */}
+      <TrustImpactStrip />
+
       {/* Compact Favorites & Recently Used Shelves */}
       {(favoriteTools.length > 0 || recentTools.length > 0) && (
         <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8">
@@ -318,7 +323,7 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
                       )}
                       <Link
                         to={getToolSeoHref(tool, forcedLang)}
-                        className="hover:text-[var(--accent-text)]"
+                        className="transition-colors hover:text-[var(--nav-hover-gold)]"
                       >
                         {localizedTool.name}
                       </Link>
@@ -359,7 +364,7 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
                       <Link
                         key={tool.id}
                         to={getToolSeoHref(tool, forcedLang)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--btn-primary)] hover:text-[var(--accent-text)]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--nav-hover-gold)]/60 hover:text-[var(--nav-hover-gold)]"
                       >
                         {tool.section === 'color-design' ? (
                           <ColorDesignSectionIcon className="h-3.5 w-3.5 shrink-0" />
@@ -376,6 +381,9 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
           </div>
         </section>
       )}
+
+      {/* One-Click Ready Workflows powered by Smart Tool Chaining */}
+      <QuickWorkflowsSection forcedLang={forcedLang} />
 
       {/* Five Main Platform Sections */}
       <section className="mx-auto max-w-[1280px] px-4 pt-14 md:px-8">

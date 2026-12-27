@@ -8,6 +8,7 @@ import {
 } from '../src/config/seo-tools-config.ts';
 import {
   buildHomeStructuredData,
+  buildLlmsTxt,
   buildRobotsTxt,
   buildSectionStructuredData,
   buildSitemapXml,
@@ -143,10 +144,10 @@ describe('Tool Pages, Uniqueness, FAQs & SEO Integrity (Stage I-8)', () => {
     assert.equal(howToNode.step[0].text, wordToPdfSeo.en.steps[0]);
   });
 
-  it('verifies unified bilingual SEO registry covers all 112 active tools + 9 sub-routes cleanly', () => {
+  it('verifies unified bilingual SEO registry covers all 139 active tools + 9 sub-routes cleanly', () => {
     const activeTools = TOOLS.filter((t) => t.status === 'available');
-    assert.equal(activeTools.length, 112, `Expected 112 active tools, found ${activeTools.length}`);
-    assert.equal(SEO_TOOLS_LIST.length, 121, `Expected 121 SEO routes (112 tools + 9 sub-routes), found ${SEO_TOOLS_LIST.length}`);
+    assert.equal(activeTools.length, 139, `Expected 139 active tools, found ${activeTools.length}`);
+    assert.equal(SEO_TOOLS_LIST.length, 148, `Expected 148 SEO routes (139 tools + 9 sub-routes), found ${SEO_TOOLS_LIST.length}`);
 
     const seenSlugs = new Set<string>();
     const seenPrimaryToolIds = new Set<string>();
@@ -251,6 +252,36 @@ describe('Tool Pages, Uniqueness, FAQs & SEO Integrity (Stage I-8)', () => {
 
     const robots = buildRobotsTxt(origin);
     assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+    assert.ok(robots.includes(`${origin}/llms.txt`));
+    assert.ok(robots.includes('Allow: /llms.txt'));
     assert.ok(robots.includes('Disallow: /api/'));
+    assert.ok(robots.includes('User-agent: GPTBot'));
+    assert.ok(robots.includes('User-agent: PerplexityBot'));
+
+    const llms = buildLlmsTxt(origin);
+    assert.ok(llms.startsWith('# Image Solutions'));
+    assert.ok(llms.includes(`${origin}/sitemap.xml`));
+    assert.ok(llms.includes(`${origin}/robots.txt`));
+    for (const sec of SECTIONS) {
+      assert.ok(llms.includes(`${origin}/sections/${sec.id}`), `llms.txt missing section ${sec.id}`);
+    }
+    for (const code of SUPPORTED_LANG_CODES) {
+      assert.ok(llms.includes(`${origin}/${code}`), `llms.txt missing language /${code}`);
+    }
+    for (const active of TOOLS.filter((t) => t.status === 'available')) {
+      const seo = getSeoToolByToolId(active.id)!;
+      assert.ok(llms.includes(`${origin}/${seo.slug}`), `llms.txt missing active tool ${active.id}`);
+    }
+
+    // Verify non-ar/en JSON-LD omits English featureList leaks
+    const sampleSeo = SEO_TOOLS_CONFIG['resize-image'];
+    const sampleTool = TOOLS.find((t) => t.id === sampleSeo.toolId)!;
+    const sampleSec = SECTIONS.find((s) => s.id === sampleTool.section)!;
+    const esLd = buildToolStructuredData(sampleTool, sampleSec, 'es', origin, sampleSeo, 'es') as {
+      '@graph': Array<Record<string, unknown>>;
+    };
+    const esApp = esLd['@graph'].find((n) => n['@type'] === 'SoftwareApplication')!;
+    assert.equal(esApp['featureList'], undefined);
+    assert.equal(esApp['inLanguage'], 'es');
   });
 });

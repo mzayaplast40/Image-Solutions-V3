@@ -13,7 +13,7 @@ import {
   getHostedImage,
   saveHostedImage,
 } from './src/lib/imageToLinkServer.ts';
-import { buildRobotsTxt, buildSitemapXml } from './src/lib/seo.ts';
+import { buildLlmsTxt, buildRobotsTxt, buildSitemapXml } from './src/lib/seo.ts';
 import { parseOcrTableJson } from './src/lib/excelTableOcrEngine.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -711,7 +711,7 @@ async function startServer() {
     res.sendFile(swPath);
   });
 
-  app.get('/manifest.json', (_req, res) => {
+  app.get(['/manifest.json', '/manifest.webmanifest'], (_req, res) => {
     const mfProdPath = path.resolve(__dirname, 'dist', 'manifest.json');
     const mfPublicPath = path.resolve(__dirname, 'public', 'manifest.json');
     const mfPath = process.env.NODE_ENV === 'production' && fs.existsSync(mfProdPath) ? mfProdPath : mfPublicPath;
@@ -730,6 +730,12 @@ async function startServer() {
     const origin = getPublicOrigin(req);
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.type('application/xml; charset=utf-8').send(buildSitemapXml(origin));
+  });
+
+  app.get('/llms.txt', (req, res) => {
+    const origin = getPublicOrigin(req);
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.type('text/plain; charset=utf-8').send(buildLlmsTxt(origin));
   });
 
   app.post('/api/images/fetch-url', async (req, res) => {

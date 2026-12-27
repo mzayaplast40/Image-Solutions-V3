@@ -22,7 +22,7 @@ interface ToolSeoSectionProps {
 }
 
 export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionProps) {
-  const { lang, t, ui } = useApp();
+  const { lang, ui } = useApp();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const locale = lang === 'ar' ? seoConfig.ar : seoConfig.en;
@@ -46,6 +46,115 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
     (entry) => entry.parentSlug === rootParentSlug && entry.slug !== seoConfig.slug
   );
 
+  const resolveEntryName = (entry: SeoToolConfigEntry): string => {
+    if (lang === 'ar') return entry.ar.name;
+    if (lang === 'en') return entry.en.name;
+    const matchedTool = TOOLS.find((cand) => cand.id === entry.toolId);
+    return matchedTool ? getLocalizedTool(matchedTool, lang).name : entry.en.name;
+  };
+
+  const backToLabelByLang: Record<Exclude<Language, 'ar' | 'en'>, (name: string) => string> = {
+    es: (n) => `Volver a ${n}`,
+    fr: (n) => `Retour à ${n}`,
+    de: (n) => `Zurück zu ${n}`,
+    pt: (n) => `Voltar para ${n}`,
+    ru: (n) => `Назад к ${n}`,
+    zh: (n) => `返回 ${n}`,
+    ja: (n) => `${n} に戻る`,
+    ko: (n) => `${n}(으)로 돌아가기`,
+    hi: (n) => `${n} पर वापस जाएँ`,
+    tr: (n) => `${n} aracına dön`,
+    it: (n) => `Torna a ${n}`,
+    bn: (n) => `${n}-এ ফিরে যান`,
+    id: (n) => `Kembali ke ${n}`,
+  };
+
+  const relatedModesLabelByLang: Record<Exclude<Language, 'ar' | 'en'>, string> = {
+    es: 'Modos y accesos directos relacionados:',
+    fr: 'Modes et raccourcis associés :',
+    de: 'Zugehörige Modi & Schnellzugriffe:',
+    pt: 'Modos e atalhos relacionados:',
+    ru: 'Связанные режимы и переходы:',
+    zh: '相关模式与快捷入口：',
+    ja: '関連モード・ショートカット：',
+    ko: '관련 모드 및 바로가기:',
+    hi: 'संबंधित मोड और शॉर्टकट:',
+    tr: 'İlgili modlar ve kısayollar:',
+    it: 'Modalità e scorciatoie correlate:',
+    bn: 'সম্পর্কিত মোড ও শর্টকাট:',
+    id: 'Mode & pintasan terkait:',
+  };
+
+  const localizedStepsByLang: Record<Exclude<Language, 'ar' | 'en'>, string[]> = {
+    es: [
+      `Abre o arrastra tu archivo dentro de ${displayName}.`,
+      `Ajusta las opciones disponibles y revisa la vista previa al instante.`,
+      `Descarga o copia el resultado final en segundos sin instalar nada.`,
+    ],
+    fr: [
+      `Importez ou déposez votre fichier dans ${displayName}.`,
+      `Réglez les paramètres souhaités et vérifiez l’aperçu en temps réel.`,
+      `Téléchargez ou copiez le résultat final instantanément sans logiciel.`,
+    ],
+    de: [
+      `Laden Sie Ihre Datei in ${displayName} hoch oder ziehen Sie sie hinein.`,
+      `Passen Sie die gewünschten Optionen an und prüfen Sie die Live-Vorschau.`,
+      `Laden Sie das fertige Ergebnis sofort ohne Installation herunter.`,
+    ],
+    pt: [
+      `Selecione ou arraste seu arquivo para ${displayName}.`,
+      `Ajuste as opções disponíveis e confira a prévia em tempo real.`,
+      `Baixe ou copie o resultado final em segundos sem instalar nada.`,
+    ],
+    ru: [
+      `Загрузите или перетащите файл в рабочую область ${displayName}.`,
+      `Настройте нужные параметры и проверьте предпросмотр в реальном времени.`,
+      `Мгновенно скачайте или скопируйте готовый результат без установки программ.`,
+    ],
+    zh: [
+      `将文件上传或拖入 ${displayName} 工作区。`,
+      `根据需要调整参数并实时预览效果。`,
+      `无需安装软件，即可在几秒内下载或复制结果。`,
+    ],
+    ja: [
+      `ファイルを ${displayName} にアップロードまたはドラッグします。`,
+      `オプションを調整し、リアルタイムのプレビューを確認します。`,
+      `ソフト不要で、数秒以内に結果をダウンロード・コピーできます。`,
+    ],
+    ko: [
+      `파일을 ${displayName} 작업 영역에 업로드하거나 끌어다 놓으세요.`,
+      `원하는 옵션을 조정하고 실시간 미리보기를 확인하세요.`,
+      `별도 설치 없이 몇 초 만에 결과를 다운로드하거나 복사하세요.`,
+    ],
+    hi: [
+      `अपनी फ़ाइल को ${displayName} में अपलोड या ड्रैग करें।`,
+      `उपलब्ध विकल्प सेट करें और तुरंत लाइव प्रीव्यू देखें।`,
+      `बिना किसी सॉफ़्टवेयर के परिणाम तुरंत डाउनलोड या कॉपी करें।`,
+    ],
+    tr: [
+      `Dosyanızı ${displayName} çalışma alanına yükleyin veya sürükleyin.`,
+      `Mevcut seçenekleri ayarlayın ve önizlemeyi anında kontrol edin.`,
+      `Program kurmadan sonucu saniyeler içinde indirin veya kopyalayın.`,
+    ],
+    it: [
+      `Carica o trascina il tuo file all’interno di ${displayName}.`,
+      `Regola le opzioni disponibili e controlla subito l’anteprima.`,
+      `Scarica o copia il risultato finale in pochi secondi senza installazioni.`,
+    ],
+    bn: [
+      `আপনার ফাইল ${displayName}-এ আপলোড বা ড্র্যাগ করুন।`,
+      `প্রয়োজনীয় অপশনগুলো সাজিয়ে তাৎক্ষণিক প্রিভিউ দেখুন।`,
+      `কোনো সফটওয়্যার ছাড়াই কয়েক সেকেন্ডে ফলাফল ডাউনলোড বা কপি করুন।`,
+    ],
+    id: [
+      `Unggah atau seret file Anda ke dalam ${displayName}.`,
+      `Sesuaikan opsi yang tersedia dan periksa pratinjau secara instan.`,
+      `Unduh atau salin hasil akhir dalam hitungan detik tanpa instalasi.`,
+    ],
+  };
+
+  const displaySteps = isRichLocale ? locale.steps : localizedStepsByLang[lang];
+
   return (
     <article className="mt-12 space-y-12 border-t border-[var(--border-subtle)] pt-10">
       {/* H1 & Intro Block */}
@@ -57,7 +166,11 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
             <>
               <span aria-hidden="true">·</span>
               <Link to={buildHref(parentEntry.slug)} className="hover:underline">
-                {t(`العودة إلى ${parentEntry.ar.name}`, `Back to ${parentEntry.en.name}`)}
+                {lang === 'ar'
+                  ? `العودة إلى ${parentEntry.ar.name}`
+                  : lang === 'en'
+                    ? `Back to ${parentEntry.en.name}`
+                    : backToLabelByLang[lang](resolveEntryName(parentEntry))}
               </Link>
             </>
           )}
@@ -77,35 +190,41 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
           </p>
         )}
 
-        {/* Top 5 Keywords */}
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-5">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
-            <Tag className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-            {ui.keywordsLabel}
-          </span>
-          {locale.keywords.map((kw) => (
-            <span
-              key={kw}
-              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]"
-            >
-              {kw}
+        {/* Top 5 Keywords (only for full ar/en SEO configs to avoid mixing English into other locales) */}
+        {isRichLocale && (
+          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+              <Tag className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+              {ui.keywordsLabel}
             </span>
-          ))}
-        </div>
+            {locale.keywords.map((kw) => (
+              <span
+                key={kw}
+                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]"
+              >
+                {kw}
+              </span>
+            ))}
+          </div>
+        )}
 
         {/* Sub-route & bidirectional mode links */}
         {(parentEntry || siblingSubRoutes.length > 0) && (
           <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-4">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
               <Layers className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-              {t('أوضاع التحويل والعمل المرتبطة:', 'Direct conversion & mode shortcuts:')}
+              {lang === 'ar'
+                ? 'أوضاع التحويل والعمل المرتبطة:'
+                : lang === 'en'
+                  ? 'Direct conversion & mode shortcuts:'
+                  : relatedModesLabelByLang[lang]}
             </span>
             {parentEntry && (
               <Link
                 to={buildHref(parentEntry.slug)}
                 className="rounded-md border border-[var(--btn-primary)]/40 bg-[var(--purple-panel)]/40 px-3 py-1 text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--purple-panel)]"
               >
-                {lang === 'ar' ? parentEntry.ar.name : parentEntry.en.name}
+                {resolveEntryName(parentEntry)}
               </Link>
             )}
             {siblingSubRoutes.map((sub) => (
@@ -114,7 +233,7 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
                 to={buildHref(sub.slug)}
                 className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--btn-primary)] hover:text-[var(--accent-text)]"
               >
-                {lang === 'ar' ? sub.ar.name : sub.en.name}
+                {resolveEntryName(sub)}
               </Link>
             ))}
           </div>
@@ -132,7 +251,7 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
           {ui.stepsHeading(displayName)}
         </h2>
         <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {locale.steps.map((stepText, idx) => (
+          {displaySteps.map((stepText, idx) => (
             <div
               key={idx}
               className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"

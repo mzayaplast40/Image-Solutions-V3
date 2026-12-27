@@ -1,10 +1,12 @@
 import { WifiOff } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus.ts';
+import { PWA_STRINGS } from '../../i18n/pwaStrings.ts';
 
 export function OfflineBanner() {
   const isOnline = useOnlineStatus();
-  const { t } = useApp();
+  const { lang } = useApp();
+  const copy = PWA_STRINGS[lang];
 
   if (isOnline) {
     return null;
@@ -20,12 +22,7 @@ export function OfflineBanner() {
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
           <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
         </span>
-        <span className="leading-relaxed">
-          {t(
-            'أنت تعمل الآن في وضع عدم الاتصال — جميع الأدوات المحلية متاحة وتعمل بكفاءة',
-            'You are now working offline — all local tools are available and running smoothly'
-          )}
-        </span>
+        <span className="leading-relaxed">{copy.offlineBanner}</span>
       </div>
     </div>
   );

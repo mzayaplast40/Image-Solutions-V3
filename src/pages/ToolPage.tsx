@@ -1,9 +1,32 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CheckCircle2, Clock, Cloud, FileCheck2, HardDrive, Info, ShieldCheck, Star, Upload, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock,
+  Cloud,
+  FileCheck2,
+  FlaskConical,
+  HardDrive,
+  Info,
+  Maximize2,
+  Minimize2,
+  ShieldCheck,
+  Star,
+  Upload,
+  WifiOff,
+  X,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
+import { useOnlineStatus } from '../hooks/useOnlineStatus.ts';
+import { PWA_STRINGS } from '../i18n/pwaStrings.ts';
+import { ECOSYSTEM_STRINGS } from '../i18n/ecosystemStrings.ts';
+import { POLISH_STRINGS } from '../i18n/polishStrings.ts';
+import { EXCELLENCE_STRINGS } from '../i18n/excellenceStrings.ts';
+import { emitToast } from '../lib/toastBus.ts';
+import { detectSampleKind, generateSampleFileForTool } from '../lib/sampleFileGenerator.ts';
 import { ShareToolMenu } from '../components/workspace/ShareToolMenu.tsx';
 import { MediaWorkspaceShell } from '../components/workspace/MediaWorkspaceShell.tsx';
+import { NextStepChainingBar } from '../components/workspace/NextStepChainingBar.tsx';
 import type { WorkbenchTab } from '../components/workspace/ImageWorkbench.tsx';
 
 const AiImageGenerator = lazy(() =>
@@ -466,8 +489,37 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
     pendingDroppedFile,
     setPendingDroppedFile,
     consumePendingDroppedFile,
+    setActiveToolId,
   } = useApp();
+  const isOnline = useOnlineStatus();
+  const pwaCopy = PWA_STRINGS[lang];
+  const ecoCopy = ECOSYSTEM_STRINGS[lang];
+  const polishCopy = POLISH_STRINGS[lang];
+  const excellenceCopy = EXCELLENCE_STRINGS[lang];
   const workspaceRef = useRef<HTMLDivElement | null>(null);
+  const [focusMode, setFocusMode] = useState(false);
+  const [sampleLoading, setSampleLoading] = useState(false);
+
+  useEffect(() => {
+    if (!focusMode) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setFocusMode(false);
+        emitToast(polishCopy.toastFocusExited, 'accent');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [focusMode, polishCopy.toastFocusExited]);
+
+  useEffect(() => {
+    setFocusMode(false);
+  }, [slug]);
 
   useEffect(() => {
     if (forcedLang && forcedLang !== lang) {
@@ -549,8 +601,14 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
   useEffect(() => {
     if (tool && tool.status === 'available') {
       recordRecentTool(tool.id);
+      setActiveToolId(tool.id);
+    } else {
+      setActiveToolId(null);
     }
-  }, [tool, recordRecentTool]);
+    return () => {
+      setActiveToolId(null);
+    };
+  }, [tool, recordRecentTool, setActiveToolId]);
 
   useEffect(() => {
     if (!pendingDroppedFile || !tool) return;
@@ -572,7 +630,7 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
         return;
       }
       attempts += 1;
-      if (attempts < 12) {
+      if (attempts < 25) {
         window.setTimeout(tryAttachFile, 120);
       }
     };
@@ -1366,6 +1424,47 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
               compact
               className="shrink-0"
             />
+            {tool.status === 'available' && detectSampleKind(tool) && (
+              <button
+                type="button"
+                disabled={sampleLoading}
+                onClick={() => {
+                  if (sampleLoading) return;
+                  setSampleLoading(true);
+                  void generateSampleFileForTool(tool)
+                    .then((file) => {
+                      if (!file) return;
+                      setPendingDroppedFile(file);
+                      emitToast(excellenceCopy.sampleLoadedToast(file.name), 'success');
+                    })
+                    .catch(() => {
+                      // Ignore unexpected canvas/pdf errors gracefully
+                    })
+                    .finally(() => setSampleLoading(false));
+                }}
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-700 transition-all hover:border-[var(--nav-hover-gold)] hover:text-[var(--nav-hover-gold)] disabled:opacity-60 dark:text-emerald-300 print:hidden"
+              >
+                <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {sampleLoading
+                    ? excellenceCopy.sampleLoadingLabel
+                    : excellenceCopy.sampleBtnLabel}
+                </span>
+              </button>
+            )}
+            {tool.status === 'available' && !focusMode && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFocusMode(true);
+                  emitToast(polishCopy.toastFocusEntered, 'amber');
+                }}
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--btn-primary)]/45 bg-[var(--purple-panel)]/55 px-3 py-1.5 text-xs font-bold text-[var(--accent-text)] transition-all hover:border-[var(--nav-hover-gold)] hover:text-[var(--nav-hover-gold)] hover:shadow-[0_0_12px_rgba(245,158,11,0.3)] print:hidden"
+              >
+                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{polishCopy.focusEnterLabel}</span>
+              </button>
+            )}
           </div>
         </div>
         {/* Global Client-Side Privacy Badge */}
@@ -1375,9 +1474,23 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
             <span>{ui.privacyBadgeFull}</span>
           </div>
         ) : tool.engineLocation === 'server' ? (
-          <div className="mt-3.5 inline-flex max-w-full items-center gap-2 rounded-lg border border-sky-500/25 bg-sky-500/8 px-3.5 py-2 text-xs font-semibold text-sky-700 dark:text-sky-300">
-            <Cloud className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-            <span>{ui.cloudBadgeFull}</span>
+          <div className="mt-3.5 space-y-2.5">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-lg border border-sky-500/25 bg-sky-500/8 px-3.5 py-2 text-xs font-semibold text-sky-700 dark:text-sky-300">
+              <Cloud className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+              <span>{ui.cloudBadgeFull}</span>
+            </div>
+            {!isOnline && (
+              <div
+                role="alert"
+                className="flex max-w-3xl items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200"
+              >
+                <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <div>
+                  <p className="font-bold">{pwaCopy.cloudOfflineTitle}</p>
+                  <p className="mt-0.5 leading-relaxed opacity-90">{pwaCopy.cloudOfflineDesc}</p>
+                </div>
+              </div>
+            )}
           </div>
         ) : null}
 
@@ -1443,16 +1556,16 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
           <div className="flex min-w-0 items-center gap-2 font-semibold text-[var(--text-primary)]">
             <Upload className="h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
             <span className="truncate">
-              {t(
-                `الملف جاهز للرفع: ${pendingDroppedFile.name}`,
-                `Dropped file ready: ${pendingDroppedFile.name}`
-              )}
+              {ecoCopy.chainedBannerPrefix}{' '}
+              <span dir="ltr" className="font-mono-tabular">
+                {pendingDroppedFile.name}
+              </span>
             </span>
           </div>
           <button
             type="button"
             onClick={() => setPendingDroppedFile(null)}
-            aria-label={t('إغلاق التنبيه', 'Dismiss notice')}
+            aria-label={ecoCopy.dismissLabel}
             className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
@@ -1461,7 +1574,35 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
       )}
 
       {/* Workspace / Upload Area */}
-      <div ref={workspaceRef}>
+      <div
+        ref={workspaceRef}
+        className={
+          focusMode
+            ? 'fixed inset-0 z-[60] overflow-y-auto bg-[var(--bg-page)] px-4 pb-10 pt-3 sm:px-6 md:px-10'
+            : ''
+        }
+      >
+      {focusMode && (
+        <div className="sticky top-0 z-20 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--btn-primary)]/40 bg-[var(--bg-nav)]/95 px-4 py-2.5 shadow-[0_6px_24px_-12px_rgba(194,9,193,0.45)] backdrop-blur-md">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-[var(--nav-active-color)]">
+              {seoLocale ? seoLocale.name : localizedTool.name}
+            </p>
+            <p className="text-[11px] text-[var(--text-secondary)]">{polishCopy.focusEscHint}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setFocusMode(false);
+              emitToast(polishCopy.toastFocusExited, 'accent');
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--nav-hover-gold)]/55 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-[var(--nav-hover-gold)] transition-colors hover:bg-[var(--bg-elevated)]"
+          >
+            <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{polishCopy.focusExitLabel}</span>
+          </button>
+        </div>
+      )}
       <Suspense
         fallback={
           <div
@@ -1529,6 +1670,11 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
         )}
       </Suspense>
       </div>
+
+      {/* Smart Tool Chaining: Suggested Next Step */}
+      {tool.status === 'available' && (
+        <NextStepChainingBar sourceTool={tool} langPrefix={forcedLang} />
+      )}
 
       {/* Interactive Before & After Example (for active tools) */}
       <ToolBeforeAfterShowcase tool={tool} />
@@ -1615,7 +1761,7 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
           {relatedTools.length > 0 && (
             <section className="mt-14">
               <h2 className="text-2xl font-bold text-[var(--text-primary)]">
-                {t('أدوات ذات صلة', 'Related Tools')}
+                {ui.relatedTools}
               </h2>
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {relatedTools.map((rel) => (

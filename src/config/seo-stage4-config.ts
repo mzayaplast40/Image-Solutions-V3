@@ -5,7 +5,7 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
     slug: 'excel-to-charts-dashboard',
     category: 'excel',
     toolId: 'excel-to-charts-dashboard',
-    relatedSlugs: ['excel-table-studio', 'excel-sheet-splitter-merger', 'csv-json-converter'],
+    relatedSlugs: ['excel-table-studio', 'excel-sheet-splitter-merger', 'csv-to-json'],
     ar: {
       name: 'محول جداول Excel إلى رسوم بيانية تفاعلية',
       title: 'تحويل Excel وCSV إلى رسوم بيانية تفاعلية وتصدير PNG/SVG مجاناً | حلول الصور',
@@ -88,7 +88,7 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
     slug: 'markdown-ascii-table-builder',
     category: 'text',
     toolId: 'markdown-ascii-table-builder',
-    relatedSlugs: ['live-markdown-editor', 'csv-json-converter', 'excel-table-studio'],
+    relatedSlugs: ['live-markdown-editor', 'csv-to-json', 'excel-table-studio'],
     ar: {
       name: 'مُنشئ ومُنسّق الجداول والمخططات النصية',
       title: 'مُنشئ جداول Markdown وHTML وCSV وASCII وUnicode مع استيراد Excel | حلول الصور',
@@ -171,7 +171,7 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
     slug: 'font-inspector-previewer',
     category: 'files',
     toolId: 'font-inspector-previewer',
-    relatedSlugs: ['file-metadata-inspector', 'file-hash-compare', 'data-format-converter'],
+    relatedSlugs: ['file-metadata-inspector', 'file-hash-compare', 'yaml-xml-converter'],
     ar: {
       name: 'فاحص ومُحلّل خطوط الويب (@font-face)',
       title: 'فاحص ومُحلّل خطوط الويب TTF وOTF وWOFF وWOFF2 وتوليد @font-face CSS | حلول الصور',
@@ -254,7 +254,7 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
     slug: 'pdf-table-splitter-xlsx',
     category: 'pdf',
     toolId: 'pdf-table-splitter-xlsx',
-    relatedSlugs: ['pdf-table-extract', 'pdf-to-excel', 'excel-table-studio'],
+    relatedSlugs: ['extract-tables-pdf', 'pdf-to-excel', 'excel-table-studio'],
     ar: {
       name: 'مُقسّم ومُستخرج الجداول من PDF إلى Excel',
       title: 'مُقسّم ومُستخرج الجداول من PDF إلى Excel (.xlsx) مع صف المجاميع | حلول الصور',
@@ -1126,7 +1126,7 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
     slug: 'social-quote-maker',
     category: 'images',
     toolId: 'social-quote-maker',
-    relatedSlugs: ['ecommerce-product-photo-studio', 'carousel-splitter', 'add-text'],
+    relatedSlugs: ['ecommerce-product-photo-studio', 'seamless-carousel-splitter', 'add-text-to-image'],
     ar: {
       name: 'صانع منشورات وبطاقات الاقتباس الاحترافية',
       title: 'صانع بطاقات الاقتباس ومنشورات السوشيال ميديا PNG/WebP مجاناً | حلول الصور',
@@ -1536,7 +1536,7 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
     slug: 'code-formatter-minifier',
     category: 'files',
     toolId: 'code-formatter-minifier',
-    relatedSlugs: ['json-formatter-validator', 'data-format-converter', 'seo-sitemap-robots-generator'],
+    relatedSlugs: ['json-formatter-validator', 'yaml-xml-converter', 'seo-sitemap-robots-generator'],
     ar: {
       name: 'مُنسّق ومُضغّط ومُدقّق الأكواد (JSON / HTML / CSS / XML)',
       title: 'مُنسّق ومُضغّط الأكواد JSON وHTML وCSS وXML مع فحص الأخطاء | حلول الصور',
@@ -1618,7 +1618,7 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
     slug: 'pdf-assets-extractor',
     category: 'pdf',
     toolId: 'pdf-assets-extractor',
-    relatedSlugs: ['pdf-search-extract', 'pdf-to-images', 'pdf-table-extract'],
+    relatedSlugs: ['extract-text-pdf', 'pdf-to-images', 'extract-tables-pdf'],
     ar: {
       name: 'مُستخرج الروابط والصور عالية الجودة من PDF',
       title: 'استخراج الروابط التشعبية والصور الأصلية من PDF إلى CSV/TXT/ZIP | حلول الصور',
@@ -1694,7 +1694,7 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
     slug: 'password-generator-analyzer',
     category: 'text',
     toolId: 'password-generator-analyzer',
-    relatedSlugs: ['password-generator-checker', 'hash-checksum-diff', 'text-codec-suite'],
+    relatedSlugs: ['password-generator-checker', 'file-hash-compare', 'text-encoder-decoder'],
     ar: {
       name: 'مولّد كلمات المرور الآمنة وفاحص القوة والتشفير',
       title: 'مولّد كلمات المرور الآمنة وفاحص الإنتروبيا ووقت الكسر وSHA-256 | حلول الصور',

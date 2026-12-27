@@ -12,6 +12,8 @@ import {
 import type { Language } from '../../types/tools.ts';
 import { openQuickSearchModal } from '../search/QuickSearchModal.tsx';
 import { BrandLogoMark } from './BrandLogoMark.tsx';
+import { PWAInstallButton } from '../pwa/PWAInstallButton.tsx';
+import { EcosystemAppSwitcher } from './EcosystemAppSwitcher.tsx';
 
 export function Header() {
   const { lang, setLang, theme, toggleTheme, t, ui } = useApp();
@@ -78,15 +80,15 @@ export function Header() {
       <header className="mx-auto flex max-w-[1280px] items-center justify-between gap-3 md:gap-8 px-4 py-4 md:px-8">
         <Link
           to={prefixHref('/')}
-          className="inline-flex items-center gap-2 sm:gap-2.5 text-sm sm:text-lg font-bold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0"
+          className="header-brand-link inline-flex items-center gap-2 sm:gap-2.5 text-sm sm:text-lg font-bold tracking-tight whitespace-nowrap shrink-0"
         >
           <BrandLogoMark className="h-[50px] w-auto shrink-0 text-black dark:text-white" />
-          <span>{ui.brandTitle}</span>
+          <span className="header-brand-title">{ui.brandTitle}</span>
         </Link>
 
         <nav
           aria-label={t('التنقل الرئيسي', 'Main navigation')}
-          className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--text-secondary)]"
+          className="hidden md:flex items-center gap-6 text-sm font-medium"
         >
           {navItems.map((item) => {
             const targetHref = prefixHref(item.to);
@@ -98,8 +100,8 @@ export function Header() {
               <Link
                 key={item.to}
                 to={targetHref}
-                className={`whitespace-nowrap shrink-0 transition-colors hover:text-[var(--text-primary)] hover:underline underline-offset-4 ${
-                  active ? 'text-[var(--accent-text)] font-semibold' : ''
+                className={`header-nav-link whitespace-nowrap shrink-0 underline-offset-4 ${
+                  active ? 'header-nav-link--active' : ''
                 }`}
               >
                 {item.label}
@@ -121,16 +123,24 @@ export function Header() {
       {/* Slim Utility Bar for Theme, Language, Privacy Badge & Mobile Nav */}
       <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-page)]/80">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2.5 px-4 py-2 md:px-8">
-          <nav className="flex md:hidden items-center gap-4 overflow-x-auto text-xs font-medium text-[var(--text-secondary)]">
-            {navItems.map((item) => (
-              <Link
-                key={item.to}
-                to={prefixHref(item.to)}
-                className="whitespace-nowrap shrink-0 hover:text-[var(--text-primary)]"
-              >
-                {item.label}
-              </Link>
-            ))}
+          <nav className="flex md:hidden items-center gap-4 overflow-x-auto pb-1 text-xs font-medium">
+            {navItems.map((item) => {
+              const active =
+                item.to === '/'
+                  ? cleanCurrentPath === '/'
+                  : cleanCurrentPath.startsWith(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={prefixHref(item.to)}
+                  className={`header-nav-link whitespace-nowrap shrink-0 ${
+                    active ? 'header-nav-link--active' : ''
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           <div
@@ -142,6 +152,8 @@ export function Header() {
           </div>
 
           <div className="flex items-center gap-2 ms-auto">
+            <PWAInstallButton />
+            <EcosystemAppSwitcher />
             <button
               type="button"
               onClick={openQuickSearchModal}

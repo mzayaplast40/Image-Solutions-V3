@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Download, Share, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { usePWAInstall } from '../../hooks/usePWAInstall.ts';
+import { PWA_STRINGS } from '../../i18n/pwaStrings.ts';
 
 export function PWAInstallButton() {
-  const { t } = useApp();
+  const { lang } = useApp();
+  const copy = PWA_STRINGS[lang];
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
 
@@ -17,11 +19,11 @@ export function PWAInstallButton() {
       <button
         type="button"
         onClick={() => void install()}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--btn-primary)]/40 bg-[var(--purple-panel)]/60 px-3 py-1.5 text-xs font-semibold text-[var(--accent-text)] transition-colors hover:border-[var(--btn-primary)] hover:bg-[var(--purple-panel)] cursor-pointer"
-        aria-label={t('تثبيت التطبيق على جهازك', 'Install app on your device')}
+        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--btn-primary)]/40 bg-[var(--purple-panel)]/60 px-2.5 py-1 text-xs font-semibold text-[var(--accent-text)] transition-colors hover:border-[var(--btn-primary)] hover:bg-[var(--purple-panel)] whitespace-nowrap cursor-pointer"
+        aria-label={copy.installAria}
       >
         <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>{t('تثبيت التطبيق', 'Install App')}</span>
+        <span>{copy.installBtn}</span>
       </button>
     );
   }
@@ -32,11 +34,11 @@ export function PWAInstallButton() {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--btn-primary)]/40 bg-[var(--purple-panel)]/60 px-3 py-1.5 text-xs font-semibold text-[var(--accent-text)] transition-colors hover:border-[var(--btn-primary)] hover:bg-[var(--purple-panel)] cursor-pointer"
-          aria-label={t('تثبيت التطبيق على آيفون وآيباد', 'Install app on iPhone & iPad')}
+          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--btn-primary)]/40 bg-[var(--purple-panel)]/60 px-2.5 py-1 text-xs font-semibold text-[var(--accent-text)] transition-colors hover:border-[var(--btn-primary)] hover:bg-[var(--purple-panel)] whitespace-nowrap cursor-pointer"
+          aria-label={copy.installIosAria}
         >
           <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>{t('تثبيت التطبيق', 'Install App')}</span>
+          <span>{copy.installBtn}</span>
         </button>
 
         {showIOSGuide && (
@@ -56,12 +58,12 @@ export function PWAInstallButton() {
                   id="ios-install-title"
                   className="text-base font-bold text-[var(--text-primary)]"
                 >
-                  {t('تثبيت التطبيق على جهاز iPhone / iPad', 'Install on iPhone / iPad')}
+                  {copy.iosTitle}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
-                  aria-label={t('إغلاق', 'Close')}
+                  aria-label={copy.closeLabel}
                   className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
@@ -71,21 +73,13 @@ export function PWAInstallButton() {
                 <li className="flex items-start gap-2">
                   <span className="font-mono-tabular font-bold text-[var(--accent-text)]">1.</span>
                   <span>
-                    {t(
-                      'اضغط على زر المشاركة في شريط Safari.',
-                      'Tap the Share button in the Safari toolbar.'
-                    )}{' '}
+                    {copy.iosStep1}{' '}
                     <Share className="inline h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="font-mono-tabular font-bold text-[var(--accent-text)]">2.</span>
-                  <span>
-                    {t(
-                      'مرّر للأسفل واختر «إضافة إلى الشاشة الرئيسية».',
-                      'Scroll down and select “Add to Home Screen”.'
-                    )}
-                  </span>
+                  <span>{copy.iosStep2}</span>
                 </li>
               </ol>
               <button
@@ -93,7 +87,7 @@ export function PWAInstallButton() {
                 onClick={() => setShowIOSGuide(false)}
                 className="mt-5 w-full rounded-lg brand-gradient py-2 text-sm font-semibold text-white cursor-pointer"
               >
-                {t('فهمت', 'Got it')}
+                {copy.iosClose}
               </button>
             </div>
           </div>

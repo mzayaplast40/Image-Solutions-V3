@@ -1,10 +1,12 @@
-import { Suspense, lazy } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense, lazy, type ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext.tsx';
 import { Header } from './components/layout/Header.tsx';
 import { Footer } from './components/layout/Footer.tsx';
 import { OfflineBanner } from './components/pwa/OfflineBanner.tsx';
 import { QuickSearchModal } from './components/search/QuickSearchModal.tsx';
+import { ToastContainer } from './components/ui/ToastContainer.tsx';
+import { ScrollToTopProgress } from './components/ui/ScrollToTopProgress.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { SUPPORTED_LANG_CODES } from './i18n/languages.ts';
 
@@ -42,13 +44,22 @@ function RouteLoadingFallback() {
   );
 }
 
+function PageRouteMain({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  return (
+    <main key={location.pathname} className="page-enter flex-1">
+      {children}
+    </main>
+  );
+}
+
 export default function App() {
   return (
     <AppProvider>
       <BrowserRouter>
         <div className="flex min-h-screen flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
           <Header />
-          <main className="flex-1">
+          <PageRouteMain>
             <Suspense fallback={<RouteLoadingFallback />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
@@ -145,10 +156,12 @@ export default function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
-          </main>
+          </PageRouteMain>
           <Footer />
           <OfflineBanner />
           <QuickSearchModal />
+          <ScrollToTopProgress />
+          <ToastContainer />
         </div>
       </BrowserRouter>
     </AppProvider>

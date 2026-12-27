@@ -188,7 +188,7 @@ export const SCREEN_RECORDER_PRO_UI: Record<Language, ScreenRecorderProStrings> 
     exportHubTitle: 'Centro inteligente de exportación y uso compartido',
     exportFormatLabel: 'Formato',
     exportWebmOpt: 'WebM (Original)',
-    exportMp4Opt: 'MP4 (Compatible)',
+    exportMp4Opt: 'MP4 (Alta compatibilidad)',
     exportMp3Opt: 'MP3 (Solo audio)',
     exportWavOpt: 'WAV (Sin pérdida)',
     exportQualityLabel: 'Calidad',
