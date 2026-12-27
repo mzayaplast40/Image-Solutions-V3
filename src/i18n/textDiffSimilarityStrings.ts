@@ -212,7 +212,7 @@ export const TEXT_DIFF_SIMILARITY_UI: Record<Language, TextDiffSimilarityUi> = {
     localBadge: '100% lokal',
     privacyNote: 'Alle Vergleiche laufen vollständig lokal im Browser ohne Upload.',
     quickLabel: 'Ignorieren',
-    inlineMode: 'Inline-Diff',
+    inlineMode: 'Inline-Vergleich',
     sideBySideMode: 'Nebeneinander',
     wordLevel: 'Wörter',
     charLevel: 'Zeichen',
@@ -495,7 +495,7 @@ export const TEXT_DIFF_SIMILARITY_UI: Record<Language, TextDiffSimilarityUi> = {
     modifiedCol: '수정본',
   },
   hi: {
-    toolbarTitle: 'स्मार्ट टेक्स्ट अंतर और समानता तुलनाकार',
+    toolbarTitle: 'स्मार्ट टेक्स्ट अंतर और समानता विश्लेषक',
     localBadge: '100% लोकल',
     privacyNote: 'सभी तुलनाएँ बिना किसी अपलोड के आपके ब्राउज़र में होती हैं।',
     quickLabel: 'स्मार्ट विकल्प',

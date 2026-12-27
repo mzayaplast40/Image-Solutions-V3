@@ -190,9 +190,9 @@ const PALETTE_LABELS: Record<Language, QuickSearchLabels> = {
   hi: {
     resultsCount: (n) => `खोज परिणाम (${n})`,
     favoritesRecentPopular: 'पसंदीदा, हाल ही के और लोकप्रिय',
-    popularTools: 'लोकप्रिय टूल्स',
+    popularTools: 'लोकप्रिय टूल',
     emptyTitle: (q) => `"${q}" के लिए कोई टूल नहीं मिला`,
-    emptyHint: 'आजमाएँ: compress, resize, PDF, convert, colors',
+    emptyHint: 'आज़माएँ: कंप्रेस, रीसाइज़, PDF, कन्वर्ट, रंग',
     navHint: 'नेविगेट',
     openHint: 'खोलें',
     closeHint: 'बंद करें',

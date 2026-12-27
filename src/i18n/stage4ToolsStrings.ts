@@ -153,7 +153,7 @@ export const EXCEL_CHART_UI: Record<Language, ExcelChartUiStrings> = {
     totalLabel: 'Total',
   },
   es: {
-    heading: 'Excel a Gráficos Interactivos y Dashboard',
+    heading: 'Excel a Gráficos Interactivos y Panel',
     subheading: 'Sube Excel o CSV, elige columnas y exporta gráficos PNG/SVG de alta resolución 100% local.',
     uploadBtn: 'Subir Excel / CSV',
     loadSample: 'Datos ejemplo',
@@ -222,7 +222,7 @@ export const EXCEL_CHART_UI: Record<Language, ExcelChartUiStrings> = {
     totalLabel: 'Gesamt',
   },
   it: {
-    heading: 'Excel in Grafici Interattivi e Dashboard',
+    heading: 'Excel in Grafici Interattivi e Pannello',
     subheading: 'Carica Excel o CSV, scegli le colonne ed esporta grafici PNG/SVG ad alta risoluzione in locale.',
     uploadBtn: 'Carica Excel / CSV',
     loadSample: 'Dati esempio',
@@ -264,7 +264,7 @@ export const EXCEL_CHART_UI: Record<Language, ExcelChartUiStrings> = {
     showLegend: 'Legenda',
     downloadPng: 'Baixar PNG HD',
     downloadSvg: 'Baixar SVG',
-    localNote: '100% local no navegador sem uploads.',
+    localNote: '100% local no navegador sem envios.',
     totalLabel: 'Total',
   },
   ru: {
@@ -320,8 +320,8 @@ export const EXCEL_CHART_UI: Record<Language, ExcelChartUiStrings> = {
     loadSample: 'サンプルデータ',
     chartType: 'グラフ種類',
     types: { bar: '縦棒', 'horizontal-bar': '横棒', line: '折れ線', area: '面', donut: 'ドーナツ' },
-    labelColumn: 'ラベル列 (X軸)',
-    valueColumns: '数値列 (系列)',
+    labelColumn: 'ラベル列（X軸）',
+    valueColumns: '数値列（系列）',
     aggregation: '集計方法',
     aggs: { sum: '合計', avg: '平均', count: '件数', first: '先頭' },
     titleLabel: 'タイトル',

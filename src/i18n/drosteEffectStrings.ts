@@ -502,7 +502,7 @@ export const DROSTE_EFFECT_UI: Record<Language, DrosteEffectUiStrings> = {
   },
   hi: {
     uploadTitle: 'छवि अपलोड करें या यहाँ खींचें',
-    uploadSubtitle: 'खाली PNG फ़्रेम या JPG/WebP से अनंत ड्रॉस्ट इफ़ेक्ट — 100% लोकल',
+    uploadSubtitle: 'ख़ाली PNG फ़्रेम या JPG/WebP से अनंत ड्रॉस्ट इफ़ेक्ट — 100% लोकल',
     selectImageBtn: 'छवि चुनें',
     demoFrameBtn: 'PNG फ़्रेम आज़माएँ',
     demoPosterBtn: 'पोस्टर डेमो आज़माएँ',
@@ -535,8 +535,8 @@ export const DROSTE_EFFECT_UI: Record<Language, DrosteEffectUiStrings> = {
     comparisonTitle: 'त्वरित तुलना',
     compHeaders: ['विशेषता', 'सटीक ड्रॉस्ट PiP', 'ड्रॉस्ट स्पाइरल', 'मैनुअल'],
     compRows: [
-      ['सूक्ष्म स्पष्टता', 'मूल छवि से सीधी सैंपलिंग', 'सपाइरल विरूपण', 'धुँधली हो जाती है'],
-      ['खाली PNG फ़्रेम', 'हाँ (पीछे मोड)', 'हाँ (स्पाइरल)', 'मैनुअल मास्क'],
+      ['सूक्ष्म स्पष्टता', 'मूल छवि से सीधी सैंपलिंग', 'स्पाइरल विरूपण', 'धुँधली हो जाती है'],
+      ['ख़ाली PNG फ़्रेम', 'हाँ (पीछे मोड)', 'हाँ (स्पाइरल)', 'मैनुअल मास्क'],
       ['प्रति स्तर घुमाव', 'हाँ, सटीक डिग्री', 'हाँ, मोड़', 'धीमा'],
       ['एंटी-एलियासिंग', '1x / 2x / 3x', '1x / 2x / 4x', 'एक बार'],
       ['गोपनीयता', 'तुरंत और लोकल', 'तुरंत और लोकल', 'समय लेने वाला'],
@@ -606,7 +606,7 @@ export const DROSTE_EFFECT_UI: Record<Language, DrosteEffectUiStrings> = {
     rotationLabel: '階層ごとの回転',
     blendModeLabel: '合成モード',
     blendAbove: '画像の手前',
-    blendBehind: '画像の背面 (PNG透過)',
+    blendBehind: '画像の背面（PNG透過）',
     blendBehindTip: 'PNG の透過部分からのみ表示されます',
     antiAliasingLabel: 'アンチエイリアス',
     preserveTransparencyLabel: '透過背景を維持',

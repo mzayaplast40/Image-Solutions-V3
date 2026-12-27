@@ -99,7 +99,7 @@ export const SISTER_PLATFORMS_STRINGS: Record<Language, SisterPlatformCopy> = {
     functivoCalcDesc: '12 भाषाओं में 300+ सटीक वित्तीय, स्वास्थ्य, वैज्ञानिक और इंजीनियरिंग कैलकुलेटर।',
     functivoHubTitle: 'Functivo Knowledge Hub',
     functivoNetwork: 'Functivo नेटवर्क',
-    functivoHubDesc: 'स्मार्टफोन और उपकरणों की विस्तृत जानकारी, गाइड और तुलना।',
+    functivoHubDesc: 'स्मार्टफ़ोन और उपकरणों की विस्तृत जानकारी, गाइड और तुलना।',
   },
   tr: {
     ecosystemLabel: 'Functivo ekosisteminin parçası',

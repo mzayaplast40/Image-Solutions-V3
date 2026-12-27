@@ -215,7 +215,7 @@ export const LEGAL_NAV_LABELS: Record<Language, LegalNavLabels> = {
     terms: 'उपयोग की शर्तें',
     about: 'हमारे बारे में और संपर्क',
     lastUpdated: 'अंतिम अपडेट',
-    backToTools: 'टूल पर वापस जाएं',
+    backToTools: 'टूल पर वापस जाएँ',
     copyEmail: 'ईमेल कॉपी करें',
     copiedEmail: 'कॉपी हो गया',
     openMailApp: 'ईमेल भेजें',
@@ -227,7 +227,7 @@ export const LEGAL_NAV_LABELS: Record<Language, LegalNavLabels> = {
     formSubjectPlaceholder: 'सामान्य प्रश्न / टूल सुझाव / बिज़नेस साझेदारी',
     formMessageLabel: 'संदेश',
     formMessagePlaceholder: 'अपना संदेश या सुझाव यहाँ लिखें...',
-    formSendButton: 'ईमेल ऐप में ड्राफ्ट खोलें',
+    formSendButton: 'ईमेल ऐप में ड्राफ़्ट खोलें',
     formHint: 'यह फ़ॉर्म किसी सर्वर पर डेटा सहेजता नहीं है; यह आपके ईमेल ऐप में तैयार संदेश खोलता है।',
     contactCardTitle: 'सीधा संपर्क',
     businessCardTitle: 'व्यवसाय और साझेदारी',
@@ -539,7 +539,7 @@ export const PRIVACY_POLICY_CONTENT: Record<Language, LegalPageContent> = {
     title: 'Política de privacidad',
     lead: 'Image Solutions está diseñado con un enfoque de privacidad primero. Explicamos con claridad dónde se procesan tus archivos, cómo funcionan las herramientas en servidor y el uso de cookies.',
     calloutTitle: 'Tus archivos permanecen en tu dispositivo',
-    calloutBody: 'De las 139 herramientas activas, 137 se ejecutan 100% de forma local en tu navegador (client-side) sin subir ni almacenar tus archivos en servidores. Las 2 herramientas con asistencia de servidor están claramente señaladas.',
+    calloutBody: 'De las 139 herramientas activas, 137 se ejecutan 100% de forma local en tu navegador sin subir ni almacenar tus archivos en servidores. Las 2 herramientas con asistencia de servidor están claramente señaladas.',
     sections: [
       {
         heading: '1. Procesamiento local en el navegador',
@@ -609,9 +609,9 @@ export const PRIVACY_POLICY_CONTENT: Record<Language, LegalPageContent> = {
     metaDescription: 'Erfahren Sie, wie Image Solutions Ihre Daten schützt: 137 von 139 Tools laufen 100% lokal im Browser ohne Datei-Upload.',
     eyebrow: 'Datenschutz & Sicherheit',
     title: 'Datenschutzerklärung',
-    lead: 'Image Solutions verfolgt einen konsequenten Privacy-First-Ansatz. Hier erklären wir transparent die lokale Verarbeitung, die 2 servergestützten Tools und den Umgang mit Cookies.',
+    lead: 'Image Solutions verfolgt einen konsequenten datenschutzorientierten Ansatz. Hier erklären wir transparent die lokale Verarbeitung, die 2 servergestützten Tools und den Umgang mit Cookies.',
     calloutTitle: 'Ihre Dateien bleiben auf Ihrem Gerät',
-    calloutBody: 'Von 139 aktiven Tools laufen 137 vollständig lokal in Ihrem Browser (Client-Side) ohne Upload oder Speicherung auf Servern. Nur 2 Tools nutzen eine klar gekennzeichnete Server-Unterstützung.',
+    calloutBody: 'Von 139 aktiven Tools laufen 137 vollständig lokal in Ihrem Browser ohne Upload oder Speicherung auf Servern. Nur 2 Tools nutzen eine klar gekennzeichnete Server-Unterstützung.',
     sections: [
       {
         heading: '1. Lokale Browser-Verarbeitung',
@@ -647,7 +647,7 @@ export const PRIVACY_POLICY_CONTENT: Record<Language, LegalPageContent> = {
     title: 'Política de Privacidade',
     lead: 'A Image Solutions prioriza a privacidade desde o início. Explicamos de forma transparente onde seus arquivos são processados, o uso das 2 ferramentas de servidor e cookies.',
     calloutTitle: 'Seus arquivos permanecem no seu dispositivo',
-    calloutBody: 'Das 139 ferramentas ativas, 137 operam 100% localmente no navegador (client-side), sem enviar ou armazenar arquivos em servidores. As 2 ferramentas com servidor são claramente sinalizadas.',
+    calloutBody: 'Das 139 ferramentas ativas, 137 operam 100% localmente no navegador (no lado do cliente), sem enviar ou armazenar arquivos em servidores. As 2 ferramentas com servidor são claramente sinalizadas.',
     sections: [
       {
         heading: '1. Processamento local no navegador',
@@ -683,7 +683,7 @@ export const PRIVACY_POLICY_CONTENT: Record<Language, LegalPageContent> = {
     title: 'गोपनीयता नीति',
     lead: 'Image Solutions गोपनीयता-प्रथम सिद्धांत पर बनाया गया है। यहाँ हम स्पष्ट करते हैं कि आपकी फ़ाइलें कहाँ प्रोसेस होती हैं, क्लाउड टूल कैसे काम करते हैं और कुकीज़ का उपयोग कैसे होता है।',
     calloutTitle: 'आपकी फ़ाइलें आपके डिवाइस पर ही रहती हैं',
-    calloutBody: '139 सक्रिय टूल में से 137 टूल 100% आपके ब्राउज़र में लोकल रूप से (Client-Side) चलते हैं और कोई भी फ़ाइल सर्वर पर अपलोड या सेव नहीं होती। केवल 2 सर्वर-सहायता प्राप्त टूल अपने पेज पर स्पष्ट सूचना दिखाते हैं।',
+    calloutBody: '139 सक्रिय टूल में से 137 टूल 100% आपके ब्राउज़र में लोकल रूप से चलते हैं और कोई भी फ़ाइल सर्वर पर अपलोड या सेव नहीं होती। केवल 2 सर्वर-सहायता प्राप्त टूल अपने पेज पर स्पष्ट सूचना दिखाते हैं।',
     sections: [
       {
         heading: '1. लोकल ब्राउज़र प्रोसेसिंग',
@@ -888,6 +888,8 @@ export const PRIVACY_POLICY_CONTENT: Record<Language, LegalPageContent> = {
     eyebrow: 'Privacy e sicurezza',
     title: 'Informativa sulla privacy',
     lead: 'La tua privacy è la nostra priorità. Quasi tutti gli strumenti di Image Solutions elaborano i file direttamente nel browser senza mai caricarli su server esterni.',
+    calloutTitle: 'I tuoi file restano sul tuo dispositivo',
+    calloutBody: 'Dei 139 strumenti attivi, 137 vengono eseguiti al 100% in locale nel tuo browser senza caricare né salvare file sui server. I 2 strumenti assistiti dal server sono chiaramente segnalati.',
     sections: [
       {
         heading: '1. Elaborazione locale al 100% (137 strumenti)',
@@ -1422,7 +1424,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'गोपनीयता सर्वोपरि', body: '137 टूल 100% आपके ब्राउज़र में लोकल रूप से चलते हैं और फ़ाइलें अपलोड नहीं होतीं।' },
       { title: '6 विभागों में 139 टूल', body: 'बिना किसी सॉफ़्टवेयर इंस्टॉलेशन के तुरंत उपयोग के लिए तैयार।' },
-      { title: '15 वैश्विक भाषाएं', body: 'अरबी, अंग्रेज़ी, स्पेनिश, फ्रेंच, जर्मन, इतालवी, पुर्तगाली, रूसी, चीनी, जापानी, कोरियाई, हिंदी, बंगाली, तुर्की और इंडोनेशियाई में उपलब्ध।' },
+      { title: '15 वैश्विक भाषाएँ', body: 'अरबी, अंग्रेज़ी, स्पेनिश, फ्रेंच, जर्मन, इतालवी, पुर्तगाली, रूसी, चीनी, जापानी, कोरियाई, हिंदी, बंगाली, तुर्की और इंडोनेशियाई में उपलब्ध।' },
     ],
     visionHeading: 'हमारा उद्देश्य',
     visionBody: 'Image Solutions, Functivo डिजिटल इकोसिस्टम का हिस्सा है जिसका लक्ष्य रोज़मर्रा के डिजिटल कार्यों को सरल, तेज़ और सुरक्षित बनाना है।',

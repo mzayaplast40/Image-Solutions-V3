@@ -247,11 +247,11 @@ export const ECOSYSTEM_STRINGS: Record<Language, EcosystemStrings> = {
     switcherSubtitle: 'हमारे जुड़े हुए प्लेटफ़ॉर्म पर तुरंत जाएँ',
     currentPlatformTitle: 'इमेज और फ़ाइल समाधान',
     currentPlatformDesc: (total, local, cloud) =>
-      `${total} विशेष टूल्स (${local} लोकल ब्राउज़र + ${cloud} क्लाउड)।`,
+      `${total} विशेष टूल (${local} लोकल ब्राउज़र + ${cloud} क्लाउड)।`,
     activeNowBadge: 'अभी सक्रिय',
     openPlatformLabel: 'खोलें',
     footerStatsSummary: (total, local, cloud) =>
-      `${total} सक्रिय टूल्स · ${local} लोकल · ${cloud} क्लाउड`,
+      `${total} सक्रिय टूल · ${local} लोकल · ${cloud} क्लाउड`,
   },
   bn: {
     nextStepTitle: 'প্রস্তাবিত পরবর্তী ধাপ',

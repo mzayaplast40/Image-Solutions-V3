@@ -254,7 +254,7 @@ export const EXCELLENCE_STRINGS: Record<Language, ExcellenceStrings> = {
     cmdThemeSwitchedToast: '外观已切换',
     sampleBtnLabel: '使用示例文件体验',
     sampleLoadingLabel: '正在准备...',
-    sampleLoadedToast: (fileName) => `已载入示例文件「${fileName}」`,
+    sampleLoadedToast: (fileName) => `已加载示例文件“${fileName}”`,
   },
   ja: {
     trustToolsLabel: '稼働中の専門ツール',
@@ -307,7 +307,7 @@ export const EXCELLENCE_STRINGS: Record<Language, ExcellenceStrings> = {
     sampleLoadedToast: (fileName) => `샘플 파일 "${fileName}"을(를) 불러왔습니다`,
   },
   hi: {
-    trustToolsLabel: 'सक्रिय विशेष टूल्स',
+    trustToolsLabel: 'सक्रिय विशेष टूल',
     trustLocalLabel: 'ब्राउज़र में लोकल प्रोसेसिंग',
     trustLangsLabel: 'पूर्ण समर्थित भाषाएँ',
     trustOfflineValue: '100%',
