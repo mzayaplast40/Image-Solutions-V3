@@ -143,7 +143,7 @@ export const VIDEO_MERGER_PRO_UI: Record<Language, VideoMergerProStrings> = {
     noAudioSlideHint: 'Image fixe sans audio',
     clipVolumeLabel: 'Vol.',
     transitionTypeLabel: 'Transition entre clips',
-    transitionCut: 'Coupe (Cut)',
+    transitionCut: 'Coupe',
     transitionCrossfade: 'Fondu enchaîné',
     transitionFadeBlack: 'Fondu noir',
     transitionWipe: 'Balayage',

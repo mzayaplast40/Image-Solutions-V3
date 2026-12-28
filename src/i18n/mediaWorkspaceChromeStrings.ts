@@ -445,7 +445,7 @@ export const MEDIA_CHROME_LABELS: Record<Language, MediaWorkspaceChromeLabels> =
     colorGradient: 'Dégradé',
     colorWheel: 'Roue',
     colorConverter: 'Convertir',
-    colorMesh: 'Mesh Glass',
+    colorMesh: 'Maillage et verre',
     colorMixer: 'Mélangeur',
     colorTheme: 'Thème UI',
     colorReplacer: 'Remplacer',

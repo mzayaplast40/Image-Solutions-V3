@@ -315,7 +315,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Image Recoloring & Duotone Effects': 'Recoloration et duotone',
     'Images & PDF': 'Images et PDF',
     'Integrity, Diff & Split': 'Intégrité, diff et découpe',
-    'Mesh Gradients & Glassmorphism': 'Dégradés Mesh et Glass',
+    'Mesh Gradients & Glassmorphism': 'Dégradés en maillage et verre',
     'Office & OpenDocument Conversion': 'Conversion Office et ODF',
     'OpenDocument Suite': 'Suite OpenDocument',
     'Optimize & Convert': 'Optimiser et convertir',

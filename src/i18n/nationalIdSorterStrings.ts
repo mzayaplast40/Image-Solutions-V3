@@ -304,7 +304,7 @@ export const NATIONAL_ID_SORTER_UI: Record<Language, NationalIdSorterUi> = {
     },
     arabicNormTitle: 'Règles de tri arabe officiel',
     ignoreAlLabel: 'Ignorer le préfixe « ال »',
-    normalizeHamzaLabel: 'Unifier hamzas (أ، إ، آ → ا)',
+    normalizeHamzaLabel: 'Unifier hamzas (أ, إ, آ → ا)',
     normalizeTaMarbutaLabel: 'Unifier ة → ه',
     cleanOptionsTitle: 'Nettoyage & préparation',
     trimSpacesLabel: 'Supprimer les espaces superflus',

@@ -335,7 +335,7 @@ export const DUPLICATE_COMPARATOR_UI: Record<Language, DuplicateComparatorUi> = 
     matchExact: 'Correspondance exacte',
     matchExactHint: 'Idéal pour les identifiants, codes et téléphones.',
     normSpaces: 'Supprimer espaces superflus',
-    normHamza: 'Unifier hamzas (أ، إ، آ → ا)',
+    normHamza: 'Unifier hamzas (أ, إ, آ → ا)',
     normTaMarbuta: 'Unifier ة → ه',
     normAlefMaqsura: 'Unifier ي ↔ ى',
     normAlPrefix: 'Ignorer « ال »',

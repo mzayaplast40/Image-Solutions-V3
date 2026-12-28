@@ -510,7 +510,7 @@ export const ECOMMERCE_STUDIO_UI: Record<Language, EcommerceStudioStrings> = {
     variantLabel: 'Variante (image active)',
     altLabel: 'Texte Alt SEO',
     processAllBtn: 'Traiter tout le lot',
-    processingLabel: 'Traitement...',
+    processingLabel: 'Traitement…',
     downloadZipBtn: 'Télécharger le catalogue (ZIP)',
     downloadSingleBtn: 'Télécharger l’image',
     exportCsvBtn: 'Exporter CSV',

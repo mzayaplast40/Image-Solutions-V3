@@ -578,7 +578,7 @@ export const PRIVACY_POLICY_CONTENT: Record<Language, LegalPageContent> = {
     calloutBody: 'Sur 139 outils actifs, 137 fonctionnent à 100% localement dans votre navigateur sans téléversement ni stockage serveur. Les 2 outils utilisant un serveur sont clairement identifiés.',
     sections: [
       {
-        heading: '1. Traitement local (Client-Side)',
+        heading: '1. Traitement local',
         paragraphs: [
           'Nos outils image, PDF, Excel, texte, fichiers et couleur s’exécutent directement dans la mémoire de votre navigateur sans envoyer vos documents vers un serveur.',
         ],

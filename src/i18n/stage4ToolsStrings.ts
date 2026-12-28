@@ -176,7 +176,7 @@ export const EXCEL_CHART_UI: Record<Language, ExcelChartUiStrings> = {
     totalLabel: 'Total',
   },
   fr: {
-    heading: 'Excel vers Graphiques Interactifs & Dashboard',
+    heading: 'Excel vers Graphiques Interactifs & Tableau de bord',
     subheading: 'Importez Excel ou CSV, choisissez vos colonnes et exportez des graphiques PNG/SVG HD en local.',
     uploadBtn: 'Importer Excel / CSV',
     loadSample: 'Données exemple',

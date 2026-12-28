@@ -235,7 +235,7 @@ export const DEVICE_MOCKUP_UI: Record<Language, DeviceMockupUiStrings> = {
     bgLabels: { 'aurora-violet': 'Aurora', 'ocean-cyan': 'Océano', 'sunset-peach': 'Atardecer', 'midnight-slate': 'Noche', 'emerald-mint': 'Esmeralda', 'rose-gold': 'Oro rosa', 'clean-light': 'Claro', transparent: 'Transparente' },
   },
   fr: {
-    heading: 'Studio Mockup 3D d’Appareils',
+    heading: 'Studio Maquette 3D d’Appareils',
     subheading: 'Intégrez vos captures dans des cadres iPhone, MacBook, iPad et navigateur avec inclinaison 3D, ombres et export PNG HD 100% local.',
     uploadBtn: 'Choisir une capture',
     loadSample: 'Charger un exemple',
