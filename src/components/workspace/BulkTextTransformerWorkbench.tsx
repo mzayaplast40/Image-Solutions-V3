@@ -32,6 +32,7 @@ import {
   QuickShortcutsStrip,
   StickyActionToolbar,
 } from './ExcelWorkspaceChrome.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 function downloadFile(content: string, filename: string, mime: string) {
   const blob = new Blob([content], { type: mime });
@@ -48,7 +49,7 @@ function downloadFile(content: string, filename: string, mime: string) {
 export function BulkTextTransformerWorkbench() {
   const { lang } = useApp();
   const ui = BULK_TEXT_TRANSFORMER_UI[lang];
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
 
   const [tab, setTab] = useState<'transform' | 'extract'>('transform');
   const [rawInput, setRawInput] = useState(() => getSampleBulkList(isRtl, 'transform'));

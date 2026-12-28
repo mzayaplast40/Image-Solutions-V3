@@ -47,7 +47,7 @@ export interface ConvolutionUiStrings {
   compareRows: Array<[string, string, string]>;
 }
 
-export const CONVOLUTION_UI: Record<Language, ConvolutionUiStrings> = {
+const _CONVOLUTION_UI_BASE: Record<Exclude<Language, 'ur'>, ConvolutionUiStrings> = {
   ar: {
     heading: 'مصفوفة الالتفاف وفلاتر النواة المخصصة',
     subheading: 'عدّل مصفوفة النواة (3×3 / 5×5 / 7×7) بأرقام عشرية وسالبة لحظياً، وجرّب 16 فلتر التواء جاهزاً مع تحكم كامل في القاسم والإزاحة ومعالجة الحواف — محلياً 100%.',
@@ -186,6 +186,71 @@ export const CONVOLUTION_UI: Record<Language, ConvolutionUiStrings> = {
   tr: { heading: 'Evrişim Matrisi ve Çekirdek Laboratuvarı', subheading: '16 hazır ayar, bölen, ofset ve kenar yönetimi ile 3×3 / 5×5 / 7×7 çekirdek matrislerini %100 yerel düzenleyin.', uploadBtn: 'Görsel seç', loadSample: 'Örnek', dropHint: 'PNG, JPG veya WebP bırakın.', sizeLabel: 'Matris boyutu', presetsLabel: '16 Hazır Ayar', presets: { identity: 'Birim (Sıfırla)', 'box-blur-3': 'Kutu Bulanıklık 3×3', 'box-blur-5': 'Kutu Bulanıklık 5×5', 'gaussian-3': 'Gauss 3×3', 'gaussian-5': 'Gauss 5×5', 'gaussian-7': 'Gauss 7×7', 'motion-blur-h': 'Yatay Hareket', sharpen: 'Keskinleştir', 'sharpen-strong': 'Güçlü Keskin', 'unsharp-5': 'Keskinlik Maskesi 5×5', 'edge-4': 'Kenar (4 komşu)', 'edge-8': 'Kenar (8 komşu)', 'sobel-h': 'Sobel Yatay', 'sobel-v': 'Sobel Dikey', emboss: 'Kabartma (Emboss)', 'gray-relief': 'Gri Rölyef' }, matrixTitle: 'Etkileşimli Çekirdek Ağırlıkları', kernelSumLabel: 'Toplam', divisorLabel: 'Bölen', normalizeBtn: 'Normalize Et', offsetLabel: 'Ofset', absoluteValue: 'Mutlak Değer', edgeHandlingLabel: 'Kenar İşleme', edges: { extend: 'Uzat', mirror: 'Ayna', wrap: 'Sar (Wrap)', transparent: 'Şeffaf' }, iterationsLabel: 'Tekrar', strengthLabel: 'Güç', grayscaleToggle: 'Gri Tonlama', invertToggle: 'Renk Ters Çevir', transparencyToggle: 'Alfa Filtrele', viewSplit: 'Önce / Sonra', viewAfter: 'Sonuç', viewBefore: 'Orijinal', downloadPng: 'HD PNG İndir', dimensionsStat: 'Boyut', timeStat: 'Süre', resetBtn: 'Sıfırla', processingLabel: 'Uygulanıyor...', localNote: '%100 yerel tarayıcı işlemi.', compareTitle: 'Filtre Kılavuzu', compareCols: ['Aile', 'Toplam / Ofset', 'Etki'], compareRows: [['Bulanıklık', 'Pozitif normalize', 'Gürültü azaltır'], ['Keskinleştir', 'Toplam = 1', 'Detay vurgular'], ['Kenar / Sobel', 'Toplam = 0 + Abs', 'Sınırları ayırır'], ['Kabartma', '+ Offset 128', '3B derinlik']] },
   id: { heading: 'Matriks Konvolusi & Lab Kernel', subheading: 'Edit kernel 3×3, 5×5, atau 7×7 dengan desimal & angka negatif, 16 preset, divisor, offset, dan mode tepi 100% lokal.', uploadBtn: 'Pilih gambar', loadSample: 'Contoh', dropHint: 'Seret PNG, JPG, atau WebP ke sini.', sizeLabel: 'Ukuran matriks', presetsLabel: '16 Preset Siap Pakai', presets: { identity: 'Identitas', 'box-blur-3': 'Box Blur 3×3', 'box-blur-5': 'Box Blur 5×5', 'gaussian-3': 'Gaussian 3×3', 'gaussian-5': 'Gaussian 5×5', 'gaussian-7': 'Gaussian 7×7', 'motion-blur-h': 'Motion Blur H', sharpen: 'Pertajam', 'sharpen-strong': 'Pertajam Kuat', 'unsharp-5': 'Masker Penajam 5×5', 'edge-4': 'Tepi 4 tetangga', 'edge-8': 'Tepi 8 tetangga', 'sobel-h': 'Sobel Horizontal', 'sobel-v': 'Sobel Vertikal', emboss: 'Emboss', 'gray-relief': 'Relief Abu' }, matrixTitle: 'Bobot Kernel Interaktif', kernelSumLabel: 'Jumlah', divisorLabel: 'Pembagi', normalizeBtn: 'Normalisasi', offsetLabel: 'Offset', absoluteValue: 'Nilai Absolut', edgeHandlingLabel: 'Penanganan Tepi', edges: { extend: 'Perluas', mirror: 'Cermin', wrap: 'Bungkus (Wrap)', transparent: 'Transparan' }, iterationsLabel: 'Iterasi', strengthLabel: 'Kekuatan', grayscaleToggle: 'Grayscale', invertToggle: 'Balik Warna', transparencyToggle: 'Filter Alfa', viewSplit: 'Sebelum / Sesudah', viewAfter: 'Hasil', viewBefore: 'Asli', downloadPng: 'Unduh PNG HD', dimensionsStat: 'Dimensi', timeStat: 'Waktu', resetBtn: 'Reset', processingLabel: 'Menerapkan...', localNote: '100% lokal di browser.', compareTitle: 'Panduan filter', compareCols: ['Kategori', 'Jumlah / Offset', 'Efek'], compareRows: [['Blur', 'Positif ternormalisasi', 'Kurangi noise'], ['Sharpen', 'Jumlah = 1', 'Pertegas detail'], ['Tepi', 'Jumlah = 0 + Abs', 'Isolasi garis'], ['Emboss', '+ Offset 128', 'Efek timbul 3D']] },
 };
+export const CONVOLUTION_UI: Record<Language, ConvolutionUiStrings> = {
+  ..._CONVOLUTION_UI_BASE,
+  ur: {
+    heading: 'کنوولوشن میٹرکس اور کرنل لیب',
+    subheading: 'اعشاریہ اور منفی قدروں کے ساتھ انٹرایکٹو 3×3، 5×5، یا 7×7 کرنلز میں ترمیم کریں، 16 بلٹ ان پری سیٹس آزمائیں، اور ڈِوائزر، آف سیٹ، ایج ریپنگ اور تکرار کو منظم کریں — 100٪ لوکل۔',
+    uploadBtn: 'تصویر منتخب کریں',
+    loadSample: 'نمونہ لوڈ کریں',
+    dropHint: 'یہاں PNG، JPG، WebP یا شفاف لوگو ڈراپ کریں — سب کچھ آپ کے براؤزر میں مقامی طور پر چلتا ہے۔',
+    sizeLabel: 'میٹرکس سائز',
+    presetsLabel: '16 بلٹ ان کرنل پری سیٹس',
+    presets: {
+      identity: 'شناخت (ری سیٹ)',
+      'box-blur-3': 'باکس بلر 3×3',
+      'box-blur-5': 'باکس بلر 5×5',
+      'gaussian-3': 'گاشین بلر 3×3',
+      'gaussian-5': 'گاشین بلر 5×5',
+      'gaussian-7': 'گاشین بلر 7×7',
+      'motion-blur-h': 'موشن بلر (افقی)',
+      sharpen: 'تیز کریں',
+      'sharpen-strong': 'شدید تیزی',
+      'unsharp-5': 'ان شارپ ماسک 5×5',
+      'edge-4': 'کناروں کی شناخت (4-ہمسایہ)',
+      'edge-8': 'کناروں کی شناخت (8-ہمسایہ)',
+      'sobel-h': 'سوبیل افقی',
+      'sobel-v': 'سوبیل عمودی',
+      emboss: 'ایمباس',
+      'gray-relief': 'گرے ریلیف',
+    },
+    matrixTitle: 'انٹرایکٹو کرنل اوزان (اعشاریہ اور منفی)',
+    kernelSumLabel: 'اوزان کا مجموعہ',
+    divisorLabel: 'تقسیم کنندہ (Divisor)',
+    normalizeBtn: 'نارملائز کریں',
+    offsetLabel: 'آف سیٹ',
+    absoluteValue: 'مطلق قدر (± کنارے دکھائیں)',
+    edgeHandlingLabel: 'کناروں کی ہینڈلنگ',
+    edges: {
+      extend: 'پھیلائیں',
+      mirror: 'آئینہ',
+      wrap: 'گرد لپیٹیں',
+      transparent: 'شفاف',
+    },
+    iterationsLabel: 'تکرار',
+    strengthLabel: 'شدت کا امتزاج',
+    grayscaleToggle: 'گرے اسکیل',
+    invertToggle: 'رنگ الٹیں',
+    transparencyToggle: 'شفافیت فلٹر کریں',
+    viewSplit: 'پہلے / بعد موازنہ',
+    viewAfter: 'فلٹر شدہ',
+    viewBefore: 'اصل',
+    downloadPng: 'ایچ ڈی PNG ڈاؤن لوڈ کریں',
+    dimensionsStat: 'طول و عرض',
+    timeStat: 'وقت',
+    resetBtn: 'ری سیٹ',
+    processingLabel: 'لاگو ہو رہا ہے...',
+    localNote: 'تمام میٹرکس کنوولوشن پاسز بغیر کسی اپ لوڈ کے 100٪ آپ کے براؤزر میں چلتے ہیں۔',
+    compareTitle: 'کرنل فلٹر خاندانوں کا فوری رہنما',
+    compareCols: ['قسم', 'مجموعہ / آف سیٹ رویہ', 'بصری اثر'],
+    compareRows: [
+      ['بلر / نرمی', 'مثبت اور نارملائزڈ (مجموعہ = ڈِوائزر)', 'روشنی برقرار رکھتے ہوئے شور اور باریکیوں کو نرم کرتا ہے'],
+      ['تیزی / ان شارپ', 'بلند مثبت مرکز، منفی حلقہ (مجموعہ = 1)', 'باریک بناوٹ کو تیز اور مقامی کنٹراسٹ بڑھاتا ہے'],
+      ['کنارے / سوبیل', 'صفر مجموعہ (+ مطلق قدر)', 'تیز روشنی یا رنگ کی تبدیلیوں کو الگ کرتا ہے'],
+      ['ایمباس / ریلیف', 'متقابل قطری (+ آف سیٹ 128)', 'تھری ڈی ابھری یا کندہ گہرائی پیدا کرتا ہے'],
+    ],
+  },
+};
 
 function mkFaqs(items: Array<[string, string]>): ConvolutionFaqItem[] {
   return items.map(([question, answer]) => ({ question, answer }));
@@ -256,5 +321,10 @@ export const CONVOLUTION_FAQS_BY_LANG: Partial<Record<Language, ConvolutionFaqIt
     ['Ukuran matriks apa saja?', '3×3, 5×5, dan 7×7 dengan dukungan desimal & negatif.'],
     ['Fungsi Normalisasi?', 'Menyesuaikan pembagi ke jumlah bobot agar kecerahan tetap terjaga.'],
     ['100% lokal?', 'Ya, tanpa unggah file.'],
+  ]),
+  ur: mkFaqs([
+    ['کون سے میٹرکس سائز دستیاب ہیں؟', 'اعشاریہ اور منفی قدروں کے ساتھ 3×3، 5×5 اور 7×7۔'],
+    ['نارملائز کا کیا کام ہے؟', 'تقسیم کنندہ کو اوزان کے مجموعے کے برابر کر دیتا ہے تاکہ روشنی برقرار رہے۔'],
+    ['کیا یہ 100٪ لوکل ہے؟', 'جی ہاں، بغیر کسی فائل اپ لوڈ کے۔'],
   ]),
 };

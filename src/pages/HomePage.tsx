@@ -12,7 +12,7 @@ import { SearchBox } from '../components/search/SearchBox.tsx';
 import { ToolCard } from '../components/tools/ToolCard.tsx';
 import { getToolSeoHref } from '../config/seo-tools-config.ts';
 import { AdSlot } from '../components/ads/AdSlot.tsx';
-import { getLocalizedSection } from '../i18n/languages.ts';
+import { getLocalizedSection, isRtlLanguage } from '../i18n/languages.ts';
 import {
   getLocalizedCategory,
   getLocalizedTool,
@@ -210,7 +210,7 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
     return path === '/' ? `/${forcedLang}` : `/${forcedLang}${path}`;
   };
 
-  const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const ArrowIcon = isRtlLanguage(lang) ? ArrowLeft : ArrowRight;
 
   return (
     <div>

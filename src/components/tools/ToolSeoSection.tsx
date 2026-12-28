@@ -9,7 +9,7 @@ import {
 } from '../../config/seo-tools-config.ts';
 import { AdSlot } from '../ads/AdSlot.tsx';
 import { isAdExcludedTool } from '../../config/adsConfig.ts';
-import { buildLocalizedToolFaqs } from '../../i18n/languages.ts';
+import { buildLocalizedToolFaqs, isRtlLanguage } from '../../i18n/languages.ts';
 import { getLocalizedTool } from '../../i18n/toolCatalogTranslations.ts';
 import { TOOLS } from '../../registry/tools.ts';
 import type { Language, ToolDefinition } from '../../types/tools.ts';
@@ -17,7 +17,7 @@ import type { Language, ToolDefinition } from '../../types/tools.ts';
 interface ToolSeoSectionProps {
   seoConfig: SeoToolConfigEntry;
   tool: ToolDefinition;
-  /** Preserve localized language prefix (e.g. /ar, /en, /es, /fr, /de, /it, /pt, /ru, /zh, /ja, /ko, /hi, /bn, /tr, /id) */
+  /** Preserve localized language prefix (e.g. /ar, /en, /es, /fr, /de, /pt, /it, /ru, /zh, /ja, /ko, /hi, /bn, /tr, /id, /ur) */
   langPrefix?: Language;
 }
 
@@ -32,7 +32,7 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
   const displayH1 = isRichLocale ? locale.h1 : locTool.name;
   const displayIntro = isRichLocale ? locale.intro : locTool.shortDesc;
   const faqs = isRichLocale ? locale.faqs : buildLocalizedToolFaqs(tool, lang);
-  const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const ArrowIcon = isRtlLanguage(lang) ? ArrowLeft : ArrowRight;
 
   const buildHref = (slug: string) => (langPrefix ? `/${langPrefix}/${slug}` : `/${slug}`);
 
@@ -67,6 +67,7 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
     it: (n) => `Torna a ${n}`,
     bn: (n) => `${n}-এ ফিরে যান`,
     id: (n) => `Kembali ke ${n}`,
+    ur: (n) => `${n} پر واپس جائیں`,
   };
 
   const relatedModesLabelByLang: Record<Exclude<Language, 'ar' | 'en'>, string> = {
@@ -83,6 +84,7 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
     it: 'Modalità e scorciatoie correlate:',
     bn: 'সম্পর্কিত মোড ও শর্টকাট:',
     id: 'Mode & pintasan terkait:',
+    ur: 'متعلقہ موڈز اور شارٹ کٹس:',
   };
 
   const localizedStepsByLang: Record<Exclude<Language, 'ar' | 'en'>, string[]> = {
@@ -150,6 +152,11 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
       `Unggah atau seret file Anda ke dalam ${displayName}.`,
       `Sesuaikan opsi yang tersedia dan periksa pratinjau secara instan.`,
       `Unduh atau salin hasil akhir dalam hitungan detik tanpa instalasi.`,
+    ],
+    ur: [
+      `اپنی فائل کو ${displayName} میں منتخب کریں یا ڈریگ کریں۔`,
+      `دستیاب اختیارات ترتیب دیں اور فوری پیش نظارہ دیکھیں۔`,
+      `بغیر کسی انسٹالیشن کے چند سیکنڈ میں حتمی نتیجہ ڈاؤن لوڈ یا کاپی کریں۔`,
     ],
   };
 

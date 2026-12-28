@@ -31,7 +31,7 @@ export interface DrosteUiStrings {
   dragHandleLabel: string;
 }
 
-export const DROSTE_UI_STRINGS: Record<Language, DrosteUiStrings> = {
+const _DROSTE_UI_STRINGS_BASE: Record<Exclude<Language, 'ur'>, DrosteUiStrings> = {
   ar: {
     panelTitle: 'الحلزون المائي (Droste Spiral)',
     panelSubtitle: 'تأثير إيشر اللانهائي المتداخل — محلي 100%',
@@ -541,5 +541,42 @@ export const DROSTE_UI_STRINGS: Record<Language, DrosteUiStrings> = {
     centerBtn: '중앙 정렬',
     localBadge: '100% 로컬',
     dragHandleLabel: '중심',
+  },
+};
+export const DROSTE_UI_STRINGS: Record<Language, DrosteUiStrings> = {
+  ..._DROSTE_UI_STRINGS_BASE,
+  ur: {
+    panelTitle: 'ڈروسٹ اسپائرل اسٹوڈیو',
+    panelSubtitle: 'لامحدود ایچر تکرار — 100٪ لوکل',
+    enableToggle: 'اسپائرل فعال کریں',
+    disableToggle: 'بند کریں',
+    nestedGroup: 'اندرونی کاپی ترتیبات',
+    innerScaleLabel: 'اندرونی اسکیل',
+    centerXLabel: 'افقی مرکز X',
+    centerYLabel: 'عمودی مرکز Y',
+    dragCenterHint: 'بھنور کے ہینڈل کو براہِ راست تصویر پر گھسیٹیں',
+    twistLabel: 'ہر سطح پر مروڑ',
+    spiralGroup: 'اسپائرل شکل ترتیبات',
+    strandsLabel: 'شاخیں / بازو',
+    strandsNote: '0 حلقے · مثبت/منفی سمت طے کرتا ہے',
+    zoomLabel: 'لامحدود زوم',
+    globalRotationLabel: 'مجموعی گردش',
+    blendGroup: 'بلینڈ موڈ',
+    blendAbove: 'تصویر کے اوپر',
+    blendBehind: 'تصویر کے پیچھے (PNG الفا)',
+    blendBehindHint: 'شفاف PNG حصوں میں اسپائرل دکھاتا ہے',
+    qualityGroup: 'معیار اور پری سیٹس',
+    antiAliasingLabel: 'اینٹی ایلائزنگ',
+    presetsGroup: 'ایک کلک پری سیٹس',
+    presets: {
+      'classic-escher': 'کلاسک ایچر',
+      'water-vortex': 'پانی کا بھنور',
+      'deep-tunnel': 'گہری سرنگ',
+      'double-helix': 'دوہرا اسپائرل',
+    },
+    resetBtn: 'ری سیٹ',
+    centerBtn: 'مرکز میں لائیں',
+    localBadge: '100٪ لوکل',
+    dragHandleLabel: 'بھنور کا مرکز',
   },
 };

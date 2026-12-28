@@ -56,7 +56,7 @@ export interface ArabicNameSplitterUi {
   sheetNameMerge: string;
 }
 
-export const ARABIC_NAME_SPLITTER_UI: Record<Language, ArabicNameSplitterUi> = {
+const _ARABIC_NAME_SPLITTER_UI_BASE: Record<Exclude<Language, 'ur'>, ArabicNameSplitterUi> = {
   ar: {
     studioTag: 'معالجة محلية 100% داخل المتصفح',
     privacyNote: 'جميع الأسماء والنصوص تُعالج داخل جهازك فقط ولا تُرفع إلى أي خادم أبداً.',
@@ -853,6 +853,62 @@ export const ARABIC_NAME_SPLITTER_UI: Record<Language, ArabicNameSplitterUi> = {
     sheetNameMerge: 'Clean_Names',
   },
 };
+export const ARABIC_NAME_SPLITTER_UI: Record<Language, ArabicNameSplitterUi> = {
+  ..._ARABIC_NAME_SPLITTER_UI_BASE,
+  ur: {
+    studioTag: '100٪ لوکل براؤزر پروسیسنگ',
+    privacyNote: 'تمام نام اور متن مکمل طور پر آپ کے آلے پر رہتے ہیں — کبھی اپ لوڈ نہیں ہوتے۔',
+    modeSplit: 'مکمل نام کو کالموں میں تقسیم کریں',
+    modeSplitHint: 'پہلا · والد · دادا · خاندان / باقی (مرکب ناموں سے باخبر)۔',
+    modeMerge: 'نام ضم اور صاف کریں',
+    modeMergeHint: 'الگ الگ ناموں کے کالموں کو ایک منظم کالم میں جوڑیں یا موجودہ فہرست صاف کریں۔',
+    loadSample: 'نمونہ ڈیٹا لوڈ کریں',
+    clearData: 'سب صاف کریں',
+    tabUpload: 'ایکسل / CSV اپ لوڈ کریں',
+    tabPaste: 'براہِ راست پیسٹ',
+    dropHint: 'یہاں .xlsx یا .csv فائل ڈراپ کریں یا براؤز کریں',
+    chooseFile: 'فائل منتخب کریں',
+    sheetLabel: 'ورک شیٹ',
+    nameColLabel: 'مکمل نام کا کالم',
+    mergeColsLabel: 'ضم کرنے کے لیے کالم منتخب کریں (ترتیب سے):',
+    mergeColsHint: 'صفائی کے لیے ایک کالم، یا ایک صاف اسپیس کے ساتھ جوڑنے کے لیے متعدد کالم منتخب کریں۔',
+    hasHeaderLabel: 'پہلی قطار میں ہیڈرز ہیں',
+    pastePlaceholder: 'ایکسل/ورڈ سے نام یا جدول پیسٹ کریں (فی سطر ایک یا ٹیب سے الگ)...\nمثال:\nد/ عبد الرحمن نور الدين محمد العتيبي\nأ. فاطمة الزهراء أبو بكر علي',
+    parsePasteBtn: 'فہرست پڑھیں اور لوڈ کریں',
+    optionsTitle: 'عربی متن صفائی اور یکسانیت کے اصول',
+    smartCompoundsLabel: 'مرکب عربی نام محفوظ رکھیں (عبد الله، أبو بكر، نور الدين، سيف الإسلام، آل...)',
+    trimSpacesLabel: 'شروع/آخر کی اور اضافی خالی جگہیں صاف کریں',
+    removeTashkeelLabel: 'اعراب (تشکیل) اور تطویل ہٹائیں',
+    stripSymbolsLabel: 'غیر ضروری علامات اور اضافی اوقاف ہٹائیں',
+    stripHonorificsLabel: 'القابات ہٹائیں (أ/، د/، م/، السيد/، الأستاذ/، Dr. ...)',
+    normalizeHamzaLabel: 'ہمزہ یکساں کریں (أ، إ، آ → ا)',
+    normalizeTaMarbutaLabel: 'تاء مربوطہ یکساں کریں (ة → ه)',
+    normalizeYaaLabel: 'الف مقصورہ اور یاء یکساں کریں (ى → ي)',
+    statsTotal: 'کل نام',
+    statsCompoundsDetected: 'محفوظ مرکب نام',
+    statsHonorificsRemoved: 'ہٹائے گئے القابات',
+    statsCleaned: 'یکساں شدہ قطاریں',
+    colIndex: '#',
+    colOriginal: 'اصل نام',
+    colNormalized: 'صاف اور یکساں شدہ',
+    colFirst: 'پہلا نام',
+    colFather: 'والد کا نام',
+    colGrandfather: 'دادا کا نام',
+    colFamily: 'خاندان / باقی',
+    colMerged: 'ضم شدہ صاف نام',
+    searchPlaceholder: 'نام فوری تلاش کریں...',
+    exportExcel: 'ایکسل ایکسپورٹ کریں (.xlsx)',
+    exportCsv: 'CSV ایکسپورٹ کریں',
+    copyTable: 'مکمل جدول کاپی کریں',
+    copiedMsg: 'کاپی ہو گیا!',
+    exportingMsg: 'ایکسپورٹ ہو رہا ہے...',
+    emptyState: 'فوری آزمانے کے لیے ایکسل/CSV فائل اپ لوڈ کریں، ناموں کی فہرست پیسٹ کریں یا "نمونہ ڈیٹا لوڈ کریں" پر کلک کریں۔',
+    noRowsMatch: 'آپ کی موجودہ تلاش سے کوئی نام نہیں ملا۔',
+    importError: 'فائل پڑھی نہیں جا سکی۔ تصدیق کریں کہ یہ درست .xlsx یا .csv فائل ہے۔',
+    sheetNameSplit: 'تقسیم_شدہ_نام',
+    sheetNameMerge: 'ضم_شدہ_صاف_نام',
+  },
+};
 
 export const ARABIC_NAME_SPLITTER_FAQS_BY_LANG: Partial<
   Record<Language, Array<{ question: string; answer: string }>>
@@ -1076,6 +1132,23 @@ export const ARABIC_NAME_SPLITTER_FAQS_BY_LANG: Partial<
       question: 'Apakah file Excel saya tetap privat?',
       answer:
         'Sepenuhnya. Semua proses dan ekspor .xlsx/.csv berjalan 100% lokal di browser Anda.',
+    },
+  ],
+  ur: [
+    {
+      question: 'تقسیم کے دوران یہ ٹول مرکب عربی ناموں کو کیسے محفوظ رکھتا ہے؟',
+      answer:
+        'یہ عبد الله، عبد الرحمن، أبو بكر، نور الدين، صلاح الدين، سيف الإسلام اور آل جیسے مرکب ناموں کو خودکار پہچان کر ایک ہی کالم میں محفوظ رکھتا ہے۔',
+    },
+    {
+      question: 'کیا میں القابات ہٹا کر ہمزہ یکساں کر سکتا ہوں؟',
+      answer:
+        'جی ہاں۔ ایک کلک سے القابات (أ/، د/، م/، السيد/، Dr.)، اضافی خالی جگہیں، اعراب اور علامات ہٹائیں اور ہمزہ، ة/ه اور ى/ي کو یکساں بنائیں۔',
+    },
+    {
+      question: 'کیا میری Excel فائلیں نجی رہتی ہیں؟',
+      answer:
+        'مکمل طور پر۔ تمام پروسیسنگ اور .xlsx/.csv برآمد 100٪ آپ کے براؤزر میں مقامی طور پر ہوتی ہے۔',
     },
   ],
 };

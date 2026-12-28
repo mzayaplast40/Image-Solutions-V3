@@ -25,6 +25,7 @@ import {
 } from '../../lib/tableBuilderEngine.ts';
 import { consumeWorkflowHandoff, textToDataFile } from '../../lib/workflowHandoff.ts';
 import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 const FORMATS: Array<{ id: TableOutputFormat; label: string; ext: string; mime: string }> = [
   { id: 'markdown', label: 'Markdown', ext: 'md', mime: 'text/markdown' },
@@ -38,7 +39,7 @@ const FORMATS: Array<{ id: TableOutputFormat; label: string; ext: string; mime: 
 export function TableBuilderWorkbench() {
   const { lang } = useApp();
   const ui = TABLE_BUILDER_UI[lang] ?? TABLE_BUILDER_UI.en;
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [table, setTable] = useState<TableGridData>(SAMPLE_TABLE_DATA);

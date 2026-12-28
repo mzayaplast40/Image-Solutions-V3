@@ -19,6 +19,7 @@ import {
   type LumaAnalysis,
   type PhotoRestoreOptions,
 } from '../../lib/photoColorizerEngine.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 const DEFAULT_OPTS: PhotoRestoreOptions = {
   presetId: 'natural-warm',
@@ -86,7 +87,7 @@ function createSampleFadedBwCanvas(): string {
 
 export function PhotoColorizerWorkbench() {
   const { lang, t } = useApp();
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const fullSourceRef = useRef<HTMLImageElement | null>(null);
 

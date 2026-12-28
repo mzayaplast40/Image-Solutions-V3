@@ -41,7 +41,7 @@ export interface VideoTrimmerProStrings {
   outputDurationLabel: string;
 }
 
-export const VIDEO_TRIMMER_PRO_UI: Record<Language, VideoTrimmerProStrings> = {
+const _VIDEO_TRIMMER_PRO_UI_BASE: Record<Exclude<Language, 'ur'>, VideoTrimmerProStrings> = {
   ar: {
     prevFrame: 'إطار سابق',
     nextFrame: 'إطار تالي',
@@ -641,5 +641,48 @@ export const VIDEO_TRIMMER_PRO_UI: Record<Language, VideoTrimmerProStrings> = {
     handoffMerge: 'Penggabung Video Cepat',
     filmstripLoading: 'Membuat thumbnail timeline...',
     outputDurationLabel: 'Durasi akhir',
+  },
+};
+export const VIDEO_TRIMMER_PRO_UI: Record<Language, VideoTrimmerProStrings> = {
+  ..._VIDEO_TRIMMER_PRO_UI_BASE,
+  ur: {
+    prevFrame: 'پچھلا فریم',
+    nextFrame: 'اگلا فریم',
+    speedLabel: 'رفتار',
+    audioFadeLabel: 'آڈیو فیڈ ان / آؤٹ',
+    fadeOff: 'بند',
+    transformHeading: 'گھمائیں اور پلٹیں',
+    rotateLeft: '-90°',
+    rotateRight: '+90°',
+    flipH: 'افقی پلٹیں',
+    flipV: 'عمودی پلٹیں',
+    resetTransform: 'ری سیٹ',
+    safeZoneToggle: 'محفوظ زون',
+    safeZoneOn: 'محفوظ زون چھپائیں',
+    safeZoneOff: 'محفوظ زون دکھائیں',
+    safeZoneTopLabel: 'اوپری ہیڈر UI',
+    safeZoneRightLabel: 'اعمال',
+    safeZoneBottomLabel: 'کیپشن اور آڈیو بار',
+    safeZoneTitleLabel: 'عنوان کا محفوظ علاقہ',
+    safeZoneNote: 'صرف پیش نظارہ گائیڈ — ویڈیو میں کبھی ایکسپورٹ نہیں ہوتی',
+    panZoomHint: 'فریم گھمانے کے لیے گھسیٹیں یا زوم کے لیے اسکرول کریں',
+    zoomLabel: 'زوم',
+    resetPanZoom: 'فریم ری سیٹ کریں',
+    fitGradient: 'گریڈینٹ',
+    gradientPresetLabel: 'گریڈینٹ پری سیٹس',
+    gradientColorA: 'ابتدائی رنگ',
+    gradientColorB: 'اختتامی رنگ',
+    resolutionLabel: 'ریزولوشن',
+    fpsLabel: 'فریم ریٹ (FPS)',
+    presetYoutube: 'یوٹیوب',
+    presetTiktok: 'ٹک ٹاک / ریلز / شارٹس',
+    presetIgFeed: 'انسٹاگرام پوسٹ',
+    presetSquare: 'مربع',
+    presetXLinkedin: 'X / لنکڈ اِن',
+    handoffLabel: 'دوسرے ٹول کے ساتھ جاری رکھیں',
+    handoffCompress: 'ہلکا ویڈیو کمپریسر',
+    handoffMerge: 'تیز ویڈیو مرجر',
+    filmstripLoading: 'ٹائم لائن تھمب نیلز بن رہے ہیں...',
+    outputDurationLabel: 'حتمی دورانیہ',
   },
 };

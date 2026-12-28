@@ -59,7 +59,7 @@ export interface EdgeDetectionUiStrings {
   processingLabel: string;
 }
 
-export const EDGE_DETECTION_UI: Record<Language, EdgeDetectionUiStrings> = {
+const _EDGE_DETECTION_UI_BASE: Record<Exclude<Language, 'ur'>, EdgeDetectionUiStrings> = {
   ar: {
     heading: 'اكتشاف الحواف وتحويل الصور إلى رسم خطي',
     subheading: 'حوّل أي صورة إلى رسم خطي دقيق أو متجهات SVG للقص بالليزر وصفحات التلوين عبر Canny وXDoG وLoG وGradient — محلياً 100%.',
@@ -190,6 +190,67 @@ export const EDGE_DETECTION_UI: Record<Language, EdgeDetectionUiStrings> = {
   tr: { heading: 'Kenar Algılama ve Çizgi Sanat Stüdyosu', subheading: 'Canny, XDoG, LoG ve Gradient ile fotoğrafları net çizgi sanata ve lazer uyumlu vektör SVG’ye %100 yerel dönüştürün.', uploadBtn: 'Görsel seç', loadSample: 'Örnek yükle', dropHint: 'PNG, JPG veya WebP görsel bırakın.', methodLabel: 'Algılama yöntemi', methods: { canny: 'Canny', xdog: 'XDoG Çizim', log: 'LoG Kapalı', gradient: 'Gradient' }, operatorLabel: 'Operatör', blurSigma: 'Bulanıklık Sigma', autoThreshold: 'Akıllı oto eşik', lowThreshold: 'Alt eşik', highThreshold: 'Üst eşik', lineStrength: 'Çizgi gücü', shadingPct: 'Gölgelendirme %', sharpness: 'Keskinlik', logThreshold: 'LoG eşiği', gradientThreshold: 'Gradyan eşiği', removeShortEdges: 'Kısa kenarları temizle', minEdgeLength: 'Min. uzunluk (px)', detectColorEdges: 'Renk kenarları (RGB)', thickness: 'Kalınlık (px)', colorStyleLabel: 'Renk stili', styles: { 'black-on-white': 'Beyazda Siyah', 'white-on-black': 'Siyahta Beyaz', 'original-color': 'Orijinal renk', rainbow: 'Gökkuşağı', transparent: 'Şeffaf (Lazer)', custom: 'Özel' }, edgeColorLabel: 'Çizgi rengi', bgColorLabel: 'Arka plan', viewSplit: 'Önce / Sonra', viewAfter: 'Sonuç', viewBefore: 'Orijinal', downloadPng: 'HD PNG İndir', downloadSvg: 'Lazer SVG İndir', exportingSvg: 'Vektörleniyor...', dimensionsStat: 'Boyut', edgeRatioStat: 'Kenar %', timeStat: 'Süre', localNote: '%100 yerel tarayıcı işlemi.', compareTitle: 'Algoritma karşılaştırması', compareCols: ['Yöntem', 'Çizgi yapısı', 'En iyi kullanım'], compareRows: [['Canny', 'İnce ve kesintisiz', 'Lazer kesim & SVG'], ['XDoG', 'Karakalem/mürekkep gölge', 'Boyama sayfaları'], ['LoG', 'Kapalı konturlar', 'Dış hat çıkarımı'], ['Gradient', 'Yumuşak geçişli', 'Teknik analiz']], processingLabel: 'İşleniyor...' },
   id: { heading: 'Studio Deteksi Tepi & Line Art', subheading: 'Ubah foto menjadi garis seni presisi dan SVG vektor siap laser dengan Canny, XDoG, LoG & Gradient 100% lokal.', uploadBtn: 'Pilih gambar', loadSample: 'Muat contoh', dropHint: 'Seret file PNG, JPG, atau WebP ke sini.', methodLabel: 'Metode deteksi', methods: { canny: 'Canny', xdog: 'XDoG Line Art', log: 'LoG Tertutup', gradient: 'Gradient' }, operatorLabel: 'Operator', blurSigma: 'Blur Sigma', autoThreshold: 'Ambang otomatis', lowThreshold: 'Ambang bawah', highThreshold: 'Ambang atas', lineStrength: 'Kekuatan garis', shadingPct: 'Arsir komik %', sharpness: 'Ketajaman', logThreshold: 'Ambang LoG', gradientThreshold: 'Ambang gradien', removeShortEdges: 'Hapus tepi pendek', minEdgeLength: 'Panjang min. (px)', detectColorEdges: 'Deteksi tepi warna', thickness: 'Ketebalan (px)', colorStyleLabel: 'Gaya warna', styles: { 'black-on-white': 'Hitam di Putih', 'white-on-black': 'Putih di Hitam', 'original-color': 'Warna asli', rainbow: 'Pelangi', transparent: 'Transparan (Laser)', custom: 'Kustom' }, edgeColorLabel: 'Warna garis', bgColorLabel: 'Latar belakang', viewSplit: 'Sebelum / Sesudah', viewAfter: 'Hasil', viewBefore: 'Asli', downloadPng: 'Unduh PNG HD', downloadSvg: 'Ekspor SVG Laser', exportingSvg: 'Melacak vektor...', dimensionsStat: 'Dimensi', edgeRatioStat: 'Rasio tepi', timeStat: 'Waktu', localNote: '100% lokal di browser tanpa unggah.', compareTitle: 'Perbandingan algoritma', compareCols: ['Algoritma', 'Karakter garis', 'Cocok untuk'], compareRows: [['Canny', 'Tipis & tersambung', 'Laser cutting & SVG'], ['XDoG', 'Sketsa tinta berbayang', 'Halaman mewarnai'], ['LoG', 'Garis luar tertutup', 'Ekstraksi siluet'], ['Gradient', 'Gradasi halus', 'Analisis teknis']], processingLabel: 'Memproses...' },
 };
+export const EDGE_DETECTION_UI: Record<Language, EdgeDetectionUiStrings> = {
+  ..._EDGE_DETECTION_UI_BASE,
+  ur: {
+    heading: 'کناروں کی شناخت اور لائن آرٹ اسٹوڈیو',
+    subheading: 'Canny، XDoG، LoG اور گریڈینٹ میگنی ٹیوڈ کی مدد سے کسی بھی تصویر کو واضح لائن آرٹ یا لیزر کے لیے تیار ویکٹر SVG میں تبدیل کریں — 100٪ لوکل۔',
+    uploadBtn: 'تصویر منتخب کریں',
+    loadSample: 'نمونہ لوڈ کریں',
+    dropHint: 'یہاں PNG، JPG، یا WebP تصویر ڈراپ کریں — تمام عمل 100٪ آپ کے براؤزر میں ہوتا ہے۔',
+    methodLabel: 'شناخت کا طریقہ',
+    methods: {
+      canny: 'کینی (Canny)',
+      xdog: 'XDoG لائن آرٹ',
+      log: 'LoG خاکے',
+      gradient: 'گریڈینٹ',
+    },
+    operatorLabel: 'گریڈینٹ آپریٹر',
+    blurSigma: 'شور کم کرنے والا بلر سگما',
+    autoThreshold: 'اسمارٹ خودکار حدیں',
+    lowThreshold: 'نچلی حد',
+    highThreshold: 'اعلیٰ حد',
+    lineStrength: 'لکیر کی شدت',
+    shadingPct: 'کامک شیڈنگ ٪',
+    sharpness: 'تیزی',
+    logThreshold: 'LoG زیرو کراسنگ حد',
+    gradientThreshold: 'میگنی ٹیوڈ حد',
+    removeShortEdges: 'چھوٹے کنارے ہٹائیں (دھبے صاف کریں)',
+    minEdgeLength: 'کم از کم کنارے کی لمبائی (px)',
+    detectColorEdges: 'رنگین کنارے شناخت کریں (RGB)',
+    thickness: 'لکیر کی موٹائی (px)',
+    colorStyleLabel: 'رنگ اور کینوس اسٹائل',
+    styles: {
+      'black-on-white': 'سفید پر سیاہ (کلرنگ)',
+      'white-on-black': 'سیاہ پر سفید',
+      'original-color': 'اصل تصویر کے رنگ',
+      rainbow: 'قوس قزح رخ',
+      transparent: 'شفاف (لیزر / پرنٹ)',
+      custom: 'حسبِ منشا رنگ',
+    },
+    edgeColorLabel: 'کنارے کا رنگ',
+    bgColorLabel: 'پس منظر',
+    viewSplit: 'پہلے / بعد موازنہ',
+    viewAfter: 'لائن آرٹ',
+    viewBefore: 'اصل',
+    downloadPng: 'ایچ ڈی PNG ڈاؤن لوڈ کریں',
+    downloadSvg: 'ویکٹر SVG ایکسپورٹ کریں (لیزر)',
+    exportingSvg: 'ویکٹر راستے بنائے جا رہے ہیں...',
+    dimensionsStat: 'طول و عرض',
+    edgeRatioStat: 'کناروں کی کوریج',
+    timeStat: 'وقت',
+    localNote: 'تمام کناروں کی حساب کتاب اور SVG ویکٹر ٹریسنگ بغیر کسی اپ لوڈ کے 100٪ آپ کے براؤزر میں ہوتی ہے۔',
+    compareTitle: 'الگورتھم موازنہ گائیڈ',
+    compareCols: ['الگورتھم', 'لکیر کی نوعیت', 'بہترین استعمال'],
+    compareRows: [
+      ['Canny', 'باریک، صاف اور جڑی ہوئی', 'لیزر کٹنگ، پلاٹرز اور SVG ٹریسنگ'],
+      ['XDoG', 'شیڈنگ کے ساتھ ہاتھ سے بنایا ہوا قلم/پنسل خاکہ', 'کلرنگ صفحات اور کامک عکاسی'],
+      ['LoG', 'اشکال کے گرد بند حلقے', 'مکمل خاکے اور کنٹور کا اخراج'],
+      ['Gradient', 'ہموار ٹونل کنارے (Sobel/Scharr...)', 'تکنیکی تجزیہ اور نرم کنٹراسٹ'],
+    ],
+    processingLabel: 'پروسیس ہو رہا ہے...',
+  },
+};
 
 function mkFaqs(items: Array<[string, string]>): EdgeFaqItem[] {
   return items.map(([question, answer]) => ({ question, answer }));
@@ -260,5 +321,10 @@ export const EDGE_DETECTION_FAQS_BY_LANG: Partial<Record<Language, EdgeFaqItem[]
     ['Algoritma apa saja yang tersedia?', 'Canny, XDoG, LoG, dan Gradient (Sobel, Scharr, Prewitt, Roberts).'],
     ['Apakah SVG cocok untuk laser cutting?', 'Ya, mengekspor jalur vektor path rapi dengan opsi latar transparan.'],
     ['Apakah gambar diunggah?', 'Tidak, 100% lokal di browser.'],
+  ]),
+  ur: mkFaqs([
+    ['کون سے الگورتھم دستیاب ہیں؟', 'Canny، XDoG، LoG اور گریڈیئنٹ (Sobel، Scharr، Prewitt، Roberts)۔'],
+    ['کیا SVG لیزر کٹنگ کے لیے موزوں ہے؟', 'جی ہاں، شفاف پس منظر کے اختیار کے ساتھ صاف ویکٹر پاتھ برآمد کرتا ہے۔'],
+    ['کیا تصاویر اپ لوڈ ہوتی ہیں؟', 'نہیں، تمام پروسیسنگ 100٪ براؤزر میں مقامی طور پر ہوتی ہے۔'],
   ]),
 };

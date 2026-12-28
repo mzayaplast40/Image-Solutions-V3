@@ -63,7 +63,7 @@ export interface SheetSplitterMergerUi {
   idSafeHint: string;
 }
 
-export const SHEET_SPLITTER_MERGER_UI: Record<Language, SheetSplitterMergerUi> = {
+const _SHEET_SPLITTER_MERGER_UI_BASE: Record<Exclude<Language, 'ur'>, SheetSplitterMergerUi> = {
   ar: {
     studioTag: 'معالجة محلية 100% داخل متصفحك',
     privacyNote: 'تتم جميع عمليات تقسيم ودمج وتصدير ملفات Excel وZIP داخل جهازك دون رفع أي بيانات لأي سيرفر.',
@@ -965,6 +965,69 @@ export const SHEET_SPLITTER_MERGER_UI: Record<Language, SheetSplitterMergerUi> =
     idSafeHint: 'ID dan kode panjang dijaga sebagai teks (@) agar tidak berubah menjadi notasi ilmiah.',
   },
 };
+export const SHEET_SPLITTER_MERGER_UI: Record<Language, SheetSplitterMergerUi> = {
+  ..._SHEET_SPLITTER_MERGER_UI_BASE,
+  ur: {
+    studioTag: '100٪ لوکل براؤزر پروسیسنگ',
+    privacyNote: 'تمام ایکسل تقسیم، انضمام اور ZIP پیکنگ بغیر کسی اپ لوڈ کے آپ کے براؤزر میں ہوتی ہے۔',
+    loadSample: 'نمونہ ڈیٹا لوڈ کریں',
+    clearData: 'ڈیٹا صاف کریں',
+    modeSplit: 'بڑی شیٹ کو کالم سے تقسیم کریں',
+    modeSplitHint: 'کسی بھی ایکسل/CSV کو خودکار الگ شیٹس یا ZIP میں الگ فائلوں میں تقسیم کریں',
+    modeMerge: 'متعدد فائلیں یا شیٹس ضم کریں',
+    modeMergeHint: 'اسمارٹ ہیڈر الائنمنٹ کے ساتھ کئی ورک بکس یا ٹیبز کو ایک متحد جدول میں جوڑیں',
+    dropSplitHint: 'کالم کے مطابق تقسیم کرنے کے لیے یہاں ایکسل (.xlsx) یا CSV فائل ڈراپ کریں',
+    dropMergeHint: 'متعدد ایکسل/CSV فائلیں یا ملٹی شیٹ ورک بک ایک ساتھ ڈراپ کریں',
+    chooseFile: 'ایکسل / CSV فائل منتخب کریں',
+    chooseFiles: 'متعدد فائلیں منتخب کریں',
+    importError: 'فائل پڑھی نہیں جا سکی۔ براہِ کرم درست .xlsx، .csv یا .tsv فائل فراہم کریں۔',
+    sheetLabel: 'شیٹ منتخب کریں',
+    splitColLabel: 'کالم کے مطابق تقسیم',
+    hasHeaderLabel: 'پہلی قطار میں ہیڈرز ہیں',
+    normalizeKeysLabel: 'ملتی جلتی اقدار یکساں کریں (اضافی اسپیس، کیس اور عربی ہمزہ نظر انداز کریں)',
+    emptyGroupLabel: 'خالی / نامعلوم',
+    includeSourceColLabel: 'خودکار "ماخذ / فائل نام" کالم شامل کریں',
+    sourceColHeader: 'ماخذ / فائل نام',
+    sourceStyleLabel: 'ماخذ لیبل فارمیٹ',
+    sourceStyleFile: 'صرف فائل نام',
+    sourceStyleBoth: 'فائل + شیٹ',
+    sourceStyleSheet: 'صرف شیٹ نام',
+    unifyHeadersLabel: 'ملتے جلتے کالم ہیڈرز یکساں کریں (اسپیس، کیس، عربی شکلیں)',
+    sourcesTitle: 'ضم کے لیے منتخب فائلیں اور شیٹس',
+    selectAllSources: 'سب منتخب / غیر منتخب',
+    removeSourceTitle: 'ماخذ ہٹائیں',
+    addMoreFiles: 'مزید فائلیں شامل کریں',
+    statsTotalRows: 'کل قطاریں',
+    statsGroups: 'تقسیم گروپ',
+    statsSources: 'ضم شدہ ماخذ',
+    statsColumns: 'کل کالمز',
+    statsUnifiedCols: 'یکساں شدہ کالمز',
+    groupsSidebarTitle: 'تخلیق کردہ تقسیم گروپ',
+    allRowsLabel: 'تمام قطاریں',
+    rowsUnit: 'قطاریں',
+    searchPlaceholder: 'پیش نظارے میں فوری تلاش...',
+    exportMultiSheetXlsx: 'واحد ایکسل ایکسپورٹ کریں (ملٹی شیٹ)',
+    exportZipXlsx: 'الگ فائلیں ایکسپورٹ کریں (ZIP)',
+    exportActiveXlsx: 'فعال گروپ ڈاؤن لوڈ کریں (.xlsx)',
+    exportMergedXlsx: 'ضم شدہ جدول ایکسپورٹ کریں (.xlsx)',
+    exportCsv: 'CSV ایکسپورٹ کریں',
+    copyTable: 'جدول کاپی کریں',
+    copiedMsg: 'کاپی ہو گیا',
+    exportingMsg: 'ایکسپورٹ ہو رہا ہے...',
+    summarySheetName: 'خلاصہ',
+    mergedSheetName: 'ضم_شدہ_ڈیٹا',
+    summaryColGroup: 'گروپ / قدر',
+    summaryColCount: 'قطاروں کی تعداد',
+    summaryColPercent: 'حصہ (٪)',
+    colIndex: '#',
+    emptyStateSplit: 'خودکار کالم تقسیم دیکھنے کے لیے ایکسل/CSV فائل اپ لوڈ کریں یا نمونہ ڈیٹا لوڈ کریں۔',
+    emptyStateMerge: 'متعدد ایکسل/CSV فائلیں یا ملٹی شیٹ ورک بک اپ لوڈ کریں، یا نمونہ ڈیٹا لوڈ کریں۔',
+    noRowsMatch: 'آپ کی تلاش سے کوئی قطار نہیں ملی۔',
+    previewBadgeSplit: (name, count) => `پیش نظارہ: ${name} (${count} قطاریں)`,
+    previewBadgeMerge: (count) => `ضم شدہ جدول (${count} قطاریں)`,
+    idSafeHint: 'قومی شناختی نمبر اور عددی کوڈز سائنسی نوٹیشن کے بغیر متن (@) کے طور پر محفوظ رہتے ہیں۔',
+  },
+};
 
 export const SHEET_SPLITTER_MERGER_FAQS_BY_LANG: Partial<
   Record<Language, Array<{ question: string; answer: string }>>
@@ -1188,6 +1251,23 @@ export const SHEET_SPLITTER_MERGER_FAQS_BY_LANG: Partial<
       question: 'Apakah file Excel saya dikirim ke server?',
       answer:
         'Tidak, seluruh pemrosesan dan ekspor Excel/ZIP berjalan 100% lokal di browser Anda.',
+    },
+  ],
+  ur: [
+    {
+      question: 'بڑی Excel فائل کو کالم کے حساب سے کیسے تقسیم کریں؟',
+      answer:
+        '.xlsx یا .csv فائل اپ لوڈ کریں، تقسیم کا کالم منتخب کریں اور تمام گروپس کو ملٹی شیٹ Excel یا ZIP میں برآمد کریں۔',
+    },
+    {
+      question: 'اگر ضم ہونے والی فائلوں میں کالموں کی ترتیب مختلف ہو تو؟',
+      answer:
+        'ذہین ہیڈر یکسانیت اضافی جگہوں یا کیس کے فرق کے باوجود ایک جیسے کالموں کو خودکار سیدھ میں لاتی ہے۔',
+    },
+    {
+      question: 'کیا میری Excel فائلیں سرور پر بھیجی جاتی ہیں؟',
+      answer:
+        'نہیں، تمام پروسیسنگ اور Excel/ZIP برآمد 100٪ آپ کے براؤزر میں مقامی طور پر ہوتی ہے۔',
     },
   ],
 };

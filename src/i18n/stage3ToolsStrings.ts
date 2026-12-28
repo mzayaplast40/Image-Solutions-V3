@@ -131,7 +131,7 @@ export interface PixelMosaicUiStrings {
   localNote: string;
 }
 
-export const DEVICE_MOCKUP_UI: Record<Language, DeviceMockupUiStrings> = {
+const _DEVICE_MOCKUP_UI_BASE: Record<Exclude<Language, 'ur'>, DeviceMockupUiStrings> = {
   ar: {
     heading: 'صانع الموك اب الاحترافي للأجهزة',
     subheading: 'ضع لقطات الشاشة داخل إطارات iPhone وMacBook وiPad والمتصفح بزاوية 3D وخلفيات متدرجة — محلياً 100%.',
@@ -571,8 +571,48 @@ export const DEVICE_MOCKUP_UI: Record<Language, DeviceMockupUiStrings> = {
     bgLabels: { 'aurora-violet': 'Aurora', 'ocean-cyan': 'Samudra', 'sunset-peach': 'Senja', 'midnight-slate': 'Malam', 'emerald-mint': 'Zamrud', 'rose-gold': 'Rose Gold', 'clean-light': 'Terang', transparent: 'Transparan' },
   },
 };
+export const DEVICE_MOCKUP_UI: Record<Language, DeviceMockupUiStrings> = {
+  ..._DEVICE_MOCKUP_UI_BASE,
+  ur: {
+    heading: 'تھری ڈی ڈیوائس ماک اپ اسٹوڈیو',
+    subheading: 'اسکرین شاٹس کو حقیقت پسندانہ iPhone، MacBook، iPad اور براؤزر فریمز میں تھری ڈی جھکاؤ، سایوں اور HD PNG ایکسپورٹ کے ساتھ سجائیں — 100٪ لوکل۔',
+    uploadBtn: 'اسکرین شاٹ منتخب کریں',
+    loadSample: 'نمونہ لوڈ کریں',
+    deviceLabel: 'ڈیوائس فریم',
+    iphone: 'iPhone',
+    macbook: 'MacBook',
+    ipad: 'iPad',
+    browser: 'براؤزر',
+    frameColor: 'فریم رنگ',
+    spaceBlack: 'اسپیس بلیک',
+    titaniumSilver: 'ٹائٹینیم سلور',
+    midnightBlue: 'مڈ نائٹ بلو',
+    browserUrl: 'ایڈریس بار URL',
+    background: 'پس منظر گریڈینٹ',
+    tiltX: 'جھکاؤ X',
+    tiltY: 'جھکاؤ Y',
+    rotateZ: 'گردش Z',
+    scale: 'ڈیوائس اسکیل',
+    shadow: 'سائے کی شدت',
+    glare: 'شیشے کی چمک',
+    reset: 'ری سیٹ',
+    downloadPng: 'ایچ ڈی PNG ڈاؤن لوڈ کریں',
+    exporting: 'ایکسپورٹ ہو رہا ہے...',
+    localNote: 'بغیر کسی اپ لوڈ کے آپ کے براؤزر میں مکمل ریزولوشن پر مقامی رینڈر۔',
+    bgLabels: {
+      'aurora-violet': 'ارورا بنفشی',
+      'ocean-cyan': 'سمندری سیان',
+      'sunset-peach': 'گرم غروب آفتاب',
+      'midnight-slate': 'مڈ نائٹ سلیٹ',
+      'emerald-mint': 'زمردی پودینہ',
+      'rose-gold': 'روز گولڈ',
+      'clean-light': 'صاف ہلکا',
+      transparent: 'شفاف',
+    },
+  },
+};
 
-export const SMART_OCR_UI: Record<Language, SmartOcrUiStrings> = {
+const _SMART_OCR_UI_BASE: Record<Exclude<Language, 'ur'>, SmartOcrUiStrings> = {
   ar: {
     heading: 'استخراج النصوص من الصور بدقة عالية (OCR + DOCX)',
     subheading: 'استخرج النصوص العربية والإنجليزية محلياً عبر Tesseract المدمج مع تحسين مسبق للصورة وتصدير TXT أو Word (.docx).',
@@ -1039,8 +1079,42 @@ export const SMART_OCR_UI: Record<Language, SmartOcrUiStrings> = {
     emptyTextWarn: 'Teks tidak terdeteksi. Coba mode hitam-putih atau 2×.',
   },
 };
+export const SMART_OCR_UI: Record<Language, SmartOcrUiStrings> = {
+  ..._SMART_OCR_UI_BASE,
+  ur: {
+    heading: 'اسمارٹ تصویر OCR ایکسٹریکٹر (TXT اور DOCX)',
+    subheading: 'Tesseract.js کے ساتھ مقامی طور پر عربی اور انگریزی متن نکالیں، تصویر بہتر بنائیں، ترمیم کریں اور حقیقی .docx ایکسپورٹ کریں۔',
+    uploadBtn: 'تصویر / اسکرین شاٹ منتخب کریں',
+    loadSample: 'عربی/انگریزی نمونہ لوڈ کریں',
+    languageLabel: 'OCR زبان',
+    langBoth: 'عربی + انگریزی',
+    langAr: 'صرف عربی',
+    langEn: 'صرف انگریزی',
+    preprocessing: 'OCR سے پہلے تصویر کی بہتری',
+    contrastBoost: 'کنٹراسٹ اضافہ',
+    grayscaleBinarize: 'زیادہ کنٹراسٹ سیاہ و سفید',
+    upscale2x: 'چھوٹے متن کے لیے 2× اپ اسکیل',
+    extractBtn: 'متن ابھی نکالیں',
+    extracting: 'مقامی طور پر اسکین ہو رہا ہے...',
+    clearBtn: 'صاف کریں',
+    resultLabel: 'نکالا گیا متن (قابلِ ترمیم)',
+    resultPlaceholder: 'تصویر اپ لوڈ کریں یا نمونہ لوڈ کریں پھر "متن ابھی نکالیں" پر کلک کر کے یہاں دیکھیں اور ترمیم کریں...',
+    copyBtn: 'متن کاپی کریں',
+    copied: 'کاپی ہو گیا!',
+    downloadTxt: 'TXT ڈاؤن لوڈ کریں',
+    downloadDocx: 'Word ڈاؤن لوڈ کریں (.docx)',
+    statsConfidence: 'اعتماد',
+    statsWords: 'الفاظ',
+    statsChars: 'حروف',
+    statsLines: 'سطریں',
+    localNote: 'بنڈل Tesseract عربی اور انگریزی ماڈلز کے ساتھ 100٪ آپ کے براؤزر میں مقامی طور پر چلتا ہے۔',
+    noImageHint: 'تجویز: آپ Ctrl+V سے براہِ راست اسکرین شاٹس بھی پیسٹ کر سکتے ہیں۔',
+    errorPrefix: 'اخراج ناکام رہا: ',
+    emptyTextWarn: 'کوئی واضح متن نہیں ملا۔ زیادہ کنٹراسٹ سیاہ و سفید یا 2× اپ اسکیل آن کر کے دیکھیں۔',
+  },
+};
 
-export const RECEIPT_SCANNER_UI: Record<Language, ReceiptScannerUiStrings> = {
+const _RECEIPT_SCANNER_UI_BASE: Record<Exclude<Language, 'ur'>, ReceiptScannerUiStrings> = {
   ar: {
     heading: 'حاسبة وماسح الفواتير والإيصالات إلى PDF',
     subheading: 'حسّن صور المستندات الملتقطة بالهاتف كالماسح الضوئي (CamScanner)، احسب إجمالي المصروفات والضريبة، وصدّرها في ملف PDF واحد.',
@@ -1549,8 +1623,50 @@ export const RECEIPT_SCANNER_UI: Record<Language, ReceiptScannerUiStrings> = {
     localNote: 'Semua struk diproses 100% lokal di browser Anda.',
   },
 };
+export const RECEIPT_SCANNER_UI: Record<Language, ReceiptScannerUiStrings> = {
+  ..._RECEIPT_SCANNER_UI_BASE,
+  ur: {
+    heading: 'رسید اور دستاویز اسکینر سے PDF',
+    subheading: 'موبائل تصاویر کو CamScanner طرز کے فلٹرز سے بہتر بنائیں، اخراجات + ٹیکس گنیں اور ایک واضح PDF میں یکجا کریں۔',
+    addPhotos: 'رسید کی تصاویر شامل کریں',
+    captureCamera: 'کیمرہ اسکین',
+    loadSample: 'نمونہ رسید لوڈ کریں',
+    pagesTitle: 'دستاویز کے صفحات',
+    emptyState: 'شروع کرنے کے لیے رسید یا دستاویز کی تصاویر شامل کریں، یا "نمونہ رسید لوڈ کریں" پر کلک کریں۔',
+    filterLabel: 'اسکین فلٹر',
+    filters: {
+      original: 'اصل',
+      'magic-color': 'میجک کلر',
+      grayscale: 'گرے اسکیل',
+      'bw-document': 'سیاہ و سفید دستاویز',
+      'receipt-crisp': 'واضح رسید',
+    },
+    brightness: 'چمک',
+    contrast: 'کنٹراسٹ',
+    rotate: '90° گھمائیں',
+    moveUp: 'اوپر لے جائیں',
+    moveDown: 'نیچے لے جائیں',
+    removePage: 'ہٹائیں',
+    applyAll: 'سب پر لاگو کریں',
+    expenseCalcTitle: 'رسید اخراجات کیلکولیٹر',
+    noteLabel: 'نوٹ / فروشندہ (خلاصے کے لیے)',
+    notePlaceholder: 'مثلاً دفتری سامان',
+    amountLabel: 'صفحے کی رقم',
+    taxLabel: 'ٹیکس ٪',
+    currencyLabel: 'کرنسی',
+    subtotal: 'ذیلی مجموعہ',
+    taxAmount: 'ٹیکس',
+    grandTotal: 'کل مجموعہ',
+    includeSummary: 'PDF میں اخراجات خلاصہ سرورق شامل کریں',
+    reportTitle: 'رپورٹ کا عنوان',
+    exportPdf: 'واحد PDF ایکسپورٹ کریں',
+    exporting: 'PDF بن رہی ہے...',
+    pageCount: 'صفحات',
+    localNote: 'تمام رسیدیں اور مالیاتی اعداد 100٪ آپ کے براؤزر میں مقامی طور پر پروسیس ہوتے ہیں۔',
+  },
+};
 
-export const PIXEL_MOSAIC_UI: Record<Language, PixelMosaicUiStrings> = {
+const _PIXEL_MOSAIC_UI_BASE: Record<Exclude<Language, 'ur'>, PixelMosaicUiStrings> = {
   ar: {
     heading: 'محول الصور إلى فن البكسل والفسيفساء',
     subheading: 'حوّل أي صورة إلى Pixel Art أو لوحة فسيفساء فنية مع 5 أشكال للبلاط و8 لوحات ألوان وDithering وتصدير PNG/SVG متجهي.',
@@ -1834,6 +1950,33 @@ export const PIXEL_MOSAIC_UI: Record<Language, PixelMosaicUiStrings> = {
     localNote: 'Diproses 100% lokal di browser dengan keluaran SVG tajam.',
   },
 };
+export const PIXEL_MOSAIC_UI: Record<Language, PixelMosaicUiStrings> = {
+  ..._PIXEL_MOSAIC_UI_BASE,
+  ur: {
+    heading: 'پکسل آرٹ اور موزیک اسٹوڈیو',
+    subheading: '5 ٹائل اشکال، 8 رنگ پیلیٹس، ڈِتھرنگ اور PNG/SVG ایکسپورٹ کے ساتھ کسی بھی تصویر کو واضح پکسل آرٹ یا سیرامک موزیک میں تبدیل کریں۔',
+    uploadBtn: 'تصویر منتخب کریں',
+    loadSample: 'نمونہ آرٹ لوڈ کریں',
+    pixelSize: 'پکسل / ٹائل سائز',
+    tileStyle: 'ٹائل اسٹائل',
+    styles: {
+      square: 'کلاسک مربع',
+      'rounded-tile': 'گول ٹائل',
+      'ceramic-grout': 'سیرامک گراؤٹ',
+      'circle-beads': 'موتی دائرے',
+      diamond: 'ہیرا',
+    },
+    paletteLabel: 'رنگ پیلیٹ',
+    groutColor: 'گراؤٹ / پس منظر',
+    dithering: 'Floyd-Steinberg ڈِتھرنگ',
+    dimensions: 'گرڈ سائز',
+    colorBreakdown: 'رنگوں کا استعمال (کاپی کے لیے کلک کریں)',
+    copiedHex: 'کاپی ہو گیا!',
+    downloadPng: 'ایچ ڈی PNG ڈاؤن لوڈ کریں',
+    downloadSvg: 'ویکٹر SVG ڈاؤن لوڈ کریں',
+    localNote: 'لامحدود ریزولوشن SVG آؤٹ پٹ کے ساتھ 100٪ آپ کے براؤزر میں پروسیس ہوتا ہے۔',
+  },
+};
 
 // ── 15-Language SEO FAQs for all 4 Stage 3 Tools ──────────────────────────────
 
@@ -1903,6 +2046,11 @@ export const DEVICE_MOCKUP_FAQS_BY_LANG: Partial<Record<Language, Stage3FaqItem[
     { question: 'Bisakah mengekspor PNG transparan?', answer: 'Ya, pilih latar belakang Transparan lalu unduh PNG.' },
     { question: 'Apakah gambar diunggah ke server?', answer: 'Tidak, semua dirender 100% lokal di browser.' },
   ],
+  ur: [
+    { question: 'کون سے ڈیوائس فریم دستیاب ہیں؟', answer: 'iPhone، MacBook، iPad اور جدید براؤزر ونڈو 3 رنگوں کے اختیارات کے ساتھ۔' },
+    { question: 'کیا شفاف PNG برآمد ہو سکتا ہے؟', answer: 'جی ہاں، شفاف پس منظر منتخب کریں اور PNG ڈاؤن لوڈ کریں۔' },
+    { question: 'کیا تصاویر سرور پر اپ لوڈ ہوتی ہیں؟', answer: 'نہیں، سب کچھ 100٪ آپ کے براؤزر میں مقامی طور پر رینڈر ہوتا ہے۔' },
+  ],
 };
 
 export const SMART_OCR_FAQS_BY_LANG: Partial<Record<Language, Stage3FaqItem[]>> = {
@@ -1970,6 +2118,11 @@ export const SMART_OCR_FAQS_BY_LANG: Partial<Record<Language, Stage3FaqItem[]>> 
     { question: 'Apakah OCR berjalan lokal?', answer: 'Ya, model Tesseract Arab dan Inggris sudah tertanam secara lokal.' },
     { question: 'Format ekspor apa saja yang didukung?', answer: 'Salin teks, TXT, serta Word (.docx) dengan dukungan RTL.' },
     { question: 'Bagaimana meningkatkan akurasi teks kecil?', answer: 'Aktifkan hitam-putih kontras tinggi dan perbesar 2×.' },
+  ],
+  ur: [
+    { question: 'کیا OCR مقامی طور پر چلتا ہے؟', answer: 'جی ہاں، عربی اور انگریزی کے Tesseract ماڈلز براؤزر میں مقامی طور پر موجود ہیں۔' },
+    { question: 'کون سے ایکسپورٹ فارمیٹس دستیاب ہیں؟', answer: 'متن کاپی، TXT، اور RTL معاونت کے ساتھ Word (.docx)۔' },
+    { question: 'چھوٹے متن کی درستگی کیسے بڑھائیں؟', answer: 'زیادہ کنٹراسٹ سیاہ و سفید اور 2× اپ اسکیل آن کریں۔' },
   ],
 };
 
@@ -2039,6 +2192,11 @@ export const RECEIPT_SCANNER_FAQS_BY_LANG: Partial<Record<Language, Stage3FaqIte
     { question: 'Apakah tersedia kalkulator pajak?', answer: 'Ya, lengkap dengan opsi halaman ringkasan di awal PDF.' },
     { question: 'Apakah struk saya tetap aman?', answer: 'Ya, semua diproses 100% lokal di browser.' },
   ],
+  ur: [
+    { question: 'کیا متعدد رسیدیں ایک PDF میں جوڑی جا سکتی ہیں؟', answer: 'جی ہاں، تصاویر شامل کریں، ترتیب دیں اور ایک A4 PDF میں برآمد کریں۔' },
+    { question: 'کیا ٹیکس کیلکولیٹر شامل ہے؟', answer: 'جی ہاں، PDF کے آغاز میں خلاصہ سرورق شامل کرنے کے اختیار کے ساتھ۔' },
+    { question: 'کیا میری رسیدیں محفوظ رہتی ہیں؟', answer: 'جی ہاں، تمام عمل 100٪ آپ کے براؤزر میں مقامی طور پر ہوتا ہے۔' },
+  ],
 };
 
 export const PIXEL_MOSAIC_FAQS_BY_LANG: Partial<Record<Language, Stage3FaqItem[]>> = {
@@ -2106,5 +2264,10 @@ export const PIXEL_MOSAIC_FAQS_BY_LANG: Partial<Record<Language, Stage3FaqItem[]
     { question: 'Bisakah ekspor SVG vektor?', answer: 'Ya, tersedia ekspor SVG tajam maupun PNG resolusi tinggi.' },
     { question: 'Gaya ubin apa saja yang tersedia?', answer: 'Kotak, membulat, keramik, manik bulat, dan belah ketupat.' },
     { question: 'Apa fungsi Floyd-Steinberg dithering?', answer: 'Menghaluskan gradasi warna pada palet terbatas bergaya retro.' },
+  ],
+  ur: [
+    { question: 'کیا ویکٹر SVG برآمد ہوتا ہے؟', answer: 'جی ہاں، واضح SVG اور ہائی ریزولوشن PNG دونوں دستیاب ہیں۔' },
+    { question: 'کون سے ٹائل اسٹائلز دستیاب ہیں؟', answer: 'مربع، گول، سیرامک گراؤٹ، موتی دائرے اور ہیرا۔' },
+    { question: 'Floyd-Steinberg ڈتھرنگ کا کیا کام ہے؟', answer: 'محدود ریٹرو پیلیٹ میں رنگوں کی منتقلی کو ہموار بناتا ہے۔' },
   ],
 };

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { getToolSeoHref } from '../../config/seo-tools-config.ts';
-import { extractLangPrefix } from '../../i18n/languages.ts';
+import { extractLangPrefix, isRtlLanguage } from '../../i18n/languages.ts';
 import { getLocalizedTool } from '../../i18n/toolCatalogTranslations.ts';
 import { searchTools, suggestNearbyTools } from '../../lib/search.ts';
 import type { SectionId, ToolDefinition } from '../../types/tools.ts';
@@ -116,7 +116,7 @@ export function SearchBox({
     }
   };
 
-  const ArrowIcon = lang === 'ar' ? ArrowUpLeft : ArrowUpRight;
+  const ArrowIcon = isRtlLanguage(lang) ? ArrowUpLeft : ArrowUpRight;
 
   return (
     <div ref={containerRef} className="relative w-full">

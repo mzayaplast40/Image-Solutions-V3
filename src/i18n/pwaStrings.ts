@@ -210,4 +210,17 @@ export const PWA_STRINGS: Record<Language, PwaStrings> = {
     iosClose: 'Mengerti',
     closeLabel: 'Tutup',
   },
+  ur: {
+    offlineBanner: 'آپ آف لائن کام کر رہے ہیں — تمام 137 مقامی ٹولز مکمل طور پر دستیاب اور فعال ہیں',
+    cloudOfflineTitle: 'اس کلاؤڈ ٹول کے لیے انٹرنیٹ کنکشن درکار ہے',
+    cloudOfflineDesc: 'آپ اس وقت آف لائن ہیں۔ انٹرنیٹ بحال ہوتے ہی یہ ٹول دوبارہ کام کرے گا، جبکہ تمام 137 مقامی ٹولز دستیاب رہتے ہیں۔',
+    installBtn: 'ایپ انسٹال کریں',
+    installAria: 'اپنے آلے پر ایپ انسٹال کریں',
+    installIosAria: 'iPhone اور iPad پر ایپ انسٹال کریں',
+    iosTitle: 'iPhone / iPad پر انسٹال کریں',
+    iosStep1: 'Safari ٹول بار میں شیئر بٹن پر ٹیپ کریں۔',
+    iosStep2: 'نیچے اسکرول کریں اور «ہوم اسکرین میں شامل کریں» منتخب کریں۔',
+    iosClose: 'سمجھ گیا',
+    closeLabel: 'بند کریں',
+  },
 };

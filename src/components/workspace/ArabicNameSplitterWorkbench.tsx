@@ -46,6 +46,7 @@ import {
   QuickShortcutsStrip,
   StickyActionToolbar,
 } from './ExcelWorkspaceChrome.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -60,7 +61,7 @@ function downloadBlob(blob: Blob, filename: string) {
 
 export function ArabicNameSplitterWorkbench() {
   const { lang } = useApp();
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const ui = ARABIC_NAME_SPLITTER_UI[lang] ?? ARABIC_NAME_SPLITTER_UI.en;
   const chrome = EXCEL_CHROME_LABELS[lang] ?? EXCEL_CHROME_LABELS.en;
   const copyUi = SMART_TABLE_COPY_UI[lang] ?? SMART_TABLE_COPY_UI.en;

@@ -30,6 +30,7 @@ import { useHistory } from '../../hooks/useHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
 import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
 import { textToDataFile } from '../../lib/workflowHandoff.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 function JsonTreeNode({
   name,
@@ -505,7 +506,7 @@ export function JsonToolWorkbench() {
                 depth={0}
                 expandSignal={expandSignal}
                 collapseSignal={collapseSignal}
-                isRtl={lang === 'ar'}
+                isRtl={isRtlLanguage(lang)}
               />
             </div>
           ) : (

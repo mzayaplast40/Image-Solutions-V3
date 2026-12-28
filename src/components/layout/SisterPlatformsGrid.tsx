@@ -133,6 +133,14 @@ export const SISTER_PLATFORMS_STRINGS: Record<Language, SisterPlatformCopy> = {
     functivoNetwork: 'Jaringan Functivo',
     functivoHubDesc: 'Spesifikasi lengkap, panduan, dan perbandingan smartphone serta perangkat.',
   },
+  ur: {
+    ecosystemLabel: 'Functivo ڈیجیٹل ایکو سسٹم کا حصہ',
+    functivoCalcTitle: 'Functivo Calculators',
+    functivoCalcDesc: '12 زبانوں میں 300+ درست مالیاتی، صحت، سائنسی اور انجینئرنگ کیلکولیٹرز۔',
+    functivoHubTitle: 'Functivo Knowledge Hub',
+    functivoNetwork: 'Functivo نیٹ ورک',
+    functivoHubDesc: 'اسمارٹ فونز اور آلات کی مکمل خصوصیات، رہنما اور تقابلی معلومات۔',
+  },
 };
 
 interface SisterPlatformsGridProps {

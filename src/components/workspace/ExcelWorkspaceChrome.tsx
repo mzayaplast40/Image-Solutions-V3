@@ -33,7 +33,7 @@ export interface ExcelWorkspaceChromeLabels {
   sheetExportZip: string;
 }
 
-export const EXCEL_CHROME_LABELS: Record<Language, ExcelWorkspaceChromeLabels> = {
+const _EXCEL_CHROME_LABELS_BASE: Record<Exclude<Language, 'ur'>, ExcelWorkspaceChromeLabels> = {
   ar: {
     localBadge: 'محلي 100%',
     quickLabel: 'اختصارات سريعة',
@@ -423,6 +423,35 @@ export const EXCEL_CHROME_LABELS: Record<Language, ExcelWorkspaceChromeLabels> =
     sheetUnifyHeaders: 'Satukan header',
     sheetSourceCol: 'Kolom sumber',
     sheetExportZip: 'Ekspor ZIP',
+  },
+};
+export const EXCEL_CHROME_LABELS: Record<Language, ExcelWorkspaceChromeLabels> = {
+  ..._EXCEL_CHROME_LABELS_BASE,
+  ur: {
+    localBadge: '100٪ لوکل',
+    quickLabel: 'فوری اعمال',
+    uploadFile: 'اپ لوڈ',
+    jumpToResults: 'جدول',
+    sorterSmartAZ: 'اسمارٹ A–Z',
+    sorterExtractId: 'قومی شناختی معلومات',
+    sorterIgnoreAl: '"ال" نظر انداز کریں',
+    sorterNormHamza: 'ہمزہ یکساں کریں',
+    sorterIssuesOnly: 'صرف مسائل',
+    dupCompareMode: 'موازنہ A بمقابلہ B',
+    dupAuditMode: 'شیٹ آڈٹ',
+    dupSmartArabic: 'اسمارٹ عربی میچ',
+    dupExactIds: 'عین مطابق میچ',
+    dupShowDups: 'صرف نقلی اندراجات',
+    splitMode: 'نام تقسیم کریں',
+    mergeMode: 'ضم اور صاف کریں',
+    protectCompounds: 'مرکب نام محفوظ رکھیں',
+    stripHonorifics: 'القابات ہٹائیں',
+    unifyArabicLetters: 'أ / ة / ي یکساں کریں',
+    sheetSplitMode: 'کالم کے مطابق تقسیم',
+    sheetMergeMode: 'فائلیں ضم کریں',
+    sheetUnifyHeaders: 'ہیڈرز یکساں کریں',
+    sheetSourceCol: 'ماخذ کالم',
+    sheetExportZip: 'ZIP ایکسپورٹ کریں',
   },
 };
 

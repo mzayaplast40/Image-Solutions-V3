@@ -53,6 +53,7 @@ import {
   QuickShortcutsStrip,
   StickyActionToolbar,
 } from './ExcelWorkspaceChrome.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -329,7 +330,7 @@ function ListInputPanel({
 
 export function DuplicateComparatorWorkbench() {
   const { lang } = useApp();
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const ui = DUPLICATE_COMPARATOR_UI[lang] ?? DUPLICATE_COMPARATOR_UI.en;
   const chrome = EXCEL_CHROME_LABELS[lang] ?? EXCEL_CHROME_LABELS.en;
 

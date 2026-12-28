@@ -28,6 +28,7 @@ import {
 } from '../../lib/urlJwtInspectorEngine.ts';
 import { useHistory } from '../../hooks/useHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 type ActiveTab = 'url' | 'jwt';
 
@@ -40,7 +41,7 @@ interface UrlJwtHistoryState {
 
 export function UrlJwtInspectorWorkbench() {
   const { lang, t } = useApp();
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const [tab, setTab] = useState<ActiveTab>('url');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 

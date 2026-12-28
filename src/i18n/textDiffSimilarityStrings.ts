@@ -42,7 +42,7 @@ export interface TextDiffSimilarityUi {
   modifiedCol: string;
 }
 
-export const TEXT_DIFF_SIMILARITY_UI: Record<Language, TextDiffSimilarityUi> = {
+const _TEXT_DIFF_SIMILARITY_UI_BASE: Record<Exclude<Language, 'ur'>, TextDiffSimilarityUi> = {
   ar: {
     toolbarTitle: 'كاشف ومُقارن النصوص والفروقات الذكي',
     localBadge: 'محلي 100%',
@@ -657,5 +657,49 @@ export const TEXT_DIFF_SIMILARITY_UI: Record<Language, TextDiffSimilarityUi> = {
     diffReportHeader: 'Perbedaan per Baris',
     originalCol: 'Asli',
     modifiedCol: 'Modifikasi',
+  },
+};
+export const TEXT_DIFF_SIMILARITY_UI: Record<Language, TextDiffSimilarityUi> = {
+  ..._TEXT_DIFF_SIMILARITY_UI_BASE,
+  ur: {
+    toolbarTitle: 'اسمارٹ متن فرق اور مماثلت موازنہ کار',
+    localBadge: '100٪ لوکل',
+    privacyNote: 'تمام موازنے بغیر کسی اپ لوڈ کے آپ کے براؤزر میں مقامی طور پر ہوتے ہیں۔',
+    quickLabel: 'اسمارٹ نظر اندازی',
+    inlineMode: 'ان لائن فرق',
+    sideBySideMode: 'پہلو بہ پہلو',
+    wordLevel: 'الفاظ',
+    charLevel: 'حروف',
+    ignoreWhitespace: 'اضافی خالی جگہیں نظر انداز کریں',
+    ignoreCase: 'چھوٹے بڑے حروف نظر انداز کریں',
+    ignoreDiacritics: 'اعراب نظر انداز کریں',
+    normalizeArabic: 'أ/إ/آ → ا اور ة → ه یکساں کریں',
+    diffOnly: 'صرف تبدیلیاں',
+    showAll: 'تمام سطریں',
+    sampleBtn: 'نمونہ',
+    swapBtn: 'تبادلہ',
+    clearBtn: 'صاف کریں',
+    copyReport: 'رپورٹ کاپی کریں',
+    copied: 'کاپی ہو گیا',
+    exportTxt: 'TXT ایکسپورٹ کریں',
+    exportHtml: 'HTML ایکسپورٹ کریں',
+    leftTitle: 'اصل متن (A)',
+    rightTitle: 'ترمیم شدہ متن (B)',
+    leftPlaceholder: 'یہاں اصل متن پیسٹ یا ٹائپ کریں...',
+    rightPlaceholder: 'یہاں ترمیم شدہ متن پیسٹ یا ٹائپ کریں...',
+    linesLabel: 'سطریں',
+    wordsLabel: 'الفاظ',
+    similarityLabel: 'مماثلت',
+    addedWordsLabel: 'شامل الفاظ',
+    removedWordsLabel: 'ہٹائے گئے الفاظ',
+    changedLinesLabel: 'تبدیل شدہ سطریں',
+    addedLinesLabel: 'شامل سطریں',
+    removedLinesLabel: 'ہٹائی گئی سطریں',
+    diffOutputTitle: 'موازنے کا نتیجہ',
+    emptyPrompt: 'فوری موازنے کے لیے دو متن درج کریں یا نمونہ پر کلک کریں۔',
+    identicalBadge: 'موجودہ اصولوں کے تحت دونوں متن یکساں ہیں',
+    diffReportHeader: 'سطر بہ سطر فرق',
+    originalCol: 'اصل',
+    modifiedCol: 'ترمیم شدہ',
   },
 };

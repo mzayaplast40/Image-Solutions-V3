@@ -105,7 +105,7 @@ export interface PdfTableSplitterUiStrings {
   noTablesWarn: string;
 }
 
-export const EXCEL_CHART_UI: Record<Language, ExcelChartUiStrings> = {
+const _EXCEL_CHART_UI_BASE: Record<Exclude<Language, 'ur'>, ExcelChartUiStrings> = {
   ar: {
     heading: 'محول جداول Excel إلى رسوم بيانية تفاعلية',
     subheading: 'ارفع ملف Excel أو CSV، اختر الأعمدة، وصدّر رسوماً بيانية عالية الدقة (PNG / SVG) للعرض والتقارير — محلياً 100%.',
@@ -452,8 +452,34 @@ export const EXCEL_CHART_UI: Record<Language, ExcelChartUiStrings> = {
     totalLabel: 'Total',
   },
 };
+export const EXCEL_CHART_UI: Record<Language, ExcelChartUiStrings> = {
+  ..._EXCEL_CHART_UI_BASE,
+  ur: {
+    heading: 'ایکسل سے انٹرایکٹو چارٹس اور ڈیش بورڈ',
+    subheading: 'ایکسل یا CSV اپ لوڈ کریں، کالم منتخب کریں، تھیمز اور جمع کے طریقے حسبِ منشا بنائیں اور واضح PNG/SVG چارٹس ایکسپورٹ کریں — 100٪ لوکل۔',
+    uploadBtn: 'ایکسل / CSV اپ لوڈ کریں',
+    loadSample: 'نمونہ ڈیٹا',
+    chartType: 'چارٹ کی قسم',
+    types: { bar: 'بار', 'horizontal-bar': 'افقی', line: 'لائن', area: 'ایریا', donut: 'ڈونٹ' },
+    labelColumn: 'لیبل کالم (X-محور)',
+    valueColumns: 'عددی کالمز (سیریز)',
+    aggregation: 'مجموعہ',
+    aggs: { sum: 'جمع', avg: 'اوسط', count: 'گنتی', first: 'پہلا' },
+    titleLabel: 'چارٹ کا عنوان',
+    subtitleLabel: 'ذیلی عنوان',
+    themeLabel: 'رنگ تھیم',
+    darkBg: 'تاریک کینوس',
+    showGrid: 'گرڈ لائنیں',
+    showValues: 'اقدار دکھائیں',
+    showLegend: 'لیجنڈ دکھائیں',
+    downloadPng: 'ایچ ڈی PNG ڈاؤن لوڈ کریں',
+    downloadSvg: 'ویکٹر SVG ڈاؤن لوڈ کریں',
+    localNote: 'اسپریڈ شیٹس 100٪ آپ کے براؤزر میں مقامی طور پر پڑھی اور چارٹس بنائے جاتے ہیں۔',
+    totalLabel: 'کل',
+  },
+};
 
-export const TABLE_BUILDER_UI: Record<Language, TableBuilderUiStrings> = {
+const _TABLE_BUILDER_UI_BASE: Record<Exclude<Language, 'ur'>, TableBuilderUiStrings> = {
   ar: {
     heading: 'مُنشئ ومُنسّق الجداول والمخططات النصية',
     subheading: 'محرر بصري للجداول مع تحويل فوري بين Markdown وHTML وCSV وJSON وASCII وUnicode واستيراد مباشر من Excel.',
@@ -506,8 +532,30 @@ export const TABLE_BUILDER_UI: Record<Language, TableBuilderUiStrings> = {
   tr: { heading: 'Markdown ve ASCII Tablo Oluşturucu', subheading: 'Excel içe aktarma ile Markdown, HTML, CSV, JSON, ASCII ve Unicode tablolar arasında anlık dönüştürücü.', importExcel: 'Excel içe aktar', pasteBtn: 'Tablo yapıştır', pastePlaceholder: 'CSV, TSV veya Markdown yapıştırın...', applyPaste: 'Dönüştür', addRow: '+ Satır', addCol: '+ Sütun', removeRow: 'Satır sil', removeCol: 'Sütun sil', resetSample: 'Örnek', alignLabel: 'Hizalama', outputFormat: 'Çıktı formatı', copyBtn: 'Kopyala', copied: 'Kopyalandı!', downloadBtn: 'İndir', localNote: '%100 yerel tarayıcı işlemi.' },
   id: { heading: 'Pembuat Tabel Markdown & ASCII', subheading: 'Editor visual dengan impor Excel untuk konversi instan ke Markdown, HTML, CSV, JSON, ASCII, dan Unicode.', importExcel: 'Impor Excel', pasteBtn: 'Tempel tabel', pastePlaceholder: 'Tempel CSV, TSV, atau Markdown di sini...', applyPaste: 'Konversi', addRow: '+ Baris', addCol: '+ Kolom', removeRow: 'Hapus baris', removeCol: 'Hapus kolom', resetSample: 'Contoh', alignLabel: 'Rata', outputFormat: 'Format keluaran', copyBtn: 'Salin', copied: 'Disalin!', downloadBtn: 'Unduh', localNote: '100% lokal di browser.' },
 };
+export const TABLE_BUILDER_UI: Record<Language, TableBuilderUiStrings> = {
+  ..._TABLE_BUILDER_UI_BASE,
+  ur: {
+    heading: 'مارک ڈاؤن اور ASCII ٹیبل بلڈر',
+    subheading: 'بصری گرڈ ایڈیٹر جو Markdown، HTML، CSV، JSON، ASCII اور Unicode باکس جدولوں میں براہِ راست تبدیل کرتا ہے — ایکسل امپورٹ کے ساتھ۔',
+    importExcel: 'ایکسل / CSV امپورٹ کریں',
+    pasteBtn: 'جدول پیسٹ کریں',
+    pastePlaceholder: 'یہاں CSV، TSV یا Markdown جدول پیسٹ کریں...',
+    applyPaste: 'گرڈ میں تبدیل کریں',
+    addRow: '+ قطار',
+    addCol: '+ کالم',
+    removeRow: 'قطار حذف کریں',
+    removeCol: 'کالم حذف کریں',
+    resetSample: 'نمونہ ری سیٹ کریں',
+    alignLabel: 'الائنمنٹ',
+    outputFormat: 'لائیو آؤٹ پٹ فارمیٹ',
+    copyBtn: 'آؤٹ پٹ کاپی کریں',
+    copied: 'کاپی ہو گیا!',
+    downloadBtn: 'ڈاؤن لوڈ',
+    localNote: 'فوری فارمیٹنگ کے ساتھ 100٪ براؤزر لوکل پروسیسنگ۔',
+  },
+};
 
-export const FONT_INSPECTOR_UI: Record<Language, FontInspectorUiStrings> = {
+const _FONT_INSPECTOR_UI_BASE: Record<Exclude<Language, 'ur'>, FontInspectorUiStrings> = {
   ar: {
     heading: 'فاحص ومُحلّل خطوط الويب (@font-face)',
     subheading: 'ارفع ملفات الخطوط (TTF, OTF, WOFF, WOFF2) لمعاينتها بنصوص عربية وإنجليزية، فحص الأوزان والجداول، وتوليد كود CSS جاهز.',
@@ -572,8 +620,36 @@ export const FONT_INSPECTOR_UI: Record<Language, FontInspectorUiStrings> = {
   tr: { heading: 'Web Font İnceleyici ve Önizleyici', subheading: 'TTF, OTF, WOFF ve WOFF2 dosyalarını yerel inceleyin, hazır @font-face CSS kodu oluşturun.', uploadBtn: 'Font seç', dropHint: '.ttf, .otf, .woff veya .woff2 dosyası bırakın.', previewTextLabel: 'Önizleme metni', presets: { arabic: 'Arapça', english: 'İngilizce', mixed: 'Karışık', numbers: 'Rakamlar', pangram: 'Pangram' }, fontSize: 'Boyut', lineHeight: 'Satır yüksekliği', letterSpacing: 'Harf aralığı', fontWeight: 'Kalınlık', italicToggle: 'İtalik', rtlToggle: 'RTL', metadataTitle: 'Font bilgileri', glyphSampleTitle: 'Karakter örneği', cssTitle: '@font-face CSS', baseUrlLabel: 'Kök yol', inlineBase64: 'Base64 göm', copyCss: 'CSS kopyala', copied: 'Kopyalandı!', downloadCss: 'CSS indir', localNote: '%100 yerel tarayıcı analizi.', loadedStatus: 'Font yüklendi:', errorPrefix: 'Hata: ' },
   id: { heading: 'Inspektor & Pratinjau Font Web', subheading: 'Periksa file TTF, OTF, WOFF, dan WOFF2 secara lokal dan hasilkan kode @font-face CSS siap pakai.', uploadBtn: 'Pilih font', dropHint: 'Seret file .ttf, .otf, .woff, atau .woff2 ke sini.', previewTextLabel: 'Teks pratinjau', presets: { arabic: 'Arab', english: 'Inggris', mixed: 'Campur', numbers: 'Angka', pangram: 'Pangram' }, fontSize: 'Ukuran', lineHeight: 'Tinggi baris', letterSpacing: 'Spasi huruf', fontWeight: 'Bobot', italicToggle: 'Miring', rtlToggle: 'RTL', metadataTitle: 'Metadata Font', glyphSampleTitle: 'Sampel karakter', cssTitle: 'Kode @font-face CSS', baseUrlLabel: 'Path dasar', inlineBase64: 'Sematkan Base64', copyCss: 'Salin CSS', copied: 'Disalin!', downloadCss: 'Unduh CSS', localNote: '100% lokal di browser.', loadedStatus: 'Font dimuat:', errorPrefix: 'Kesalahan: ' },
 };
+export const FONT_INSPECTOR_UI: Record<Language, FontInspectorUiStrings> = {
+  ..._FONT_INSPECTOR_UI_BASE,
+  ur: {
+    heading: 'ویب فونٹ انسپکٹر اور پیش نظارہ کار (@font-face)',
+    subheading: 'TTF، OTF، WOFF اور WOFF2 فائلوں کا مقامی طور پر معائنہ کریں، اردو/عربی/انگریزی لائیو پیش نظارہ، SFNT میٹا ڈیٹا اور تیار CSS کوڈ حاصل کریں۔',
+    uploadBtn: 'فونٹ فائل منتخب کریں',
+    dropHint: 'یہاں فونٹ فائل (.ttf, .otf, .woff, .woff2) ڈراپ کریں یا ڈیوائس سے منتخب کریں۔',
+    previewTextLabel: 'لائیو پیش نظارہ متن',
+    presets: { arabic: 'عربی', english: 'انگریزی', mixed: 'ملا جلا', numbers: 'اعداد', pangram: 'مکمل جملہ' },
+    fontSize: 'فونٹ سائز',
+    lineHeight: 'لائن کی اونچائی',
+    letterSpacing: 'حروف کا فاصلہ',
+    fontWeight: 'وزن',
+    italicToggle: 'ترچھا',
+    rtlToggle: 'RTL سمت',
+    metadataTitle: 'فونٹ میٹا ڈیٹا اور پیمائشیں',
+    glyphSampleTitle: 'حروف اور گلف نمونہ',
+    cssTitle: 'تیار @font-face CSS کوڈ',
+    baseUrlLabel: 'ہوسٹنگ بنیادی پاتھ',
+    inlineBase64: 'Base64 ڈیٹا URI کے بطور شامل کریں',
+    copyCss: 'CSS کاپی کریں',
+    copied: 'کاپی ہو گیا!',
+    downloadCss: 'CSS ڈاؤن لوڈ کریں',
+    localNote: 'فونٹ فائلیں 100٪ آپ کے براؤزر میں مقامی طور پر تجزیہ اور دکھائی جاتی ہیں۔',
+    loadedStatus: 'فونٹ کامیابی سے لوڈ ہو گیا:',
+    errorPrefix: 'فونٹ لوڈ کرنے میں ناکامی: ',
+  },
+};
 
-export const PDF_TABLE_SPLITTER_UI: Record<Language, PdfTableSplitterUiStrings> = {
+const _PDF_TABLE_SPLITTER_UI_BASE: Record<Exclude<Language, 'ur'>, PdfTableSplitterUiStrings> = {
   ar: {
     heading: 'مُقسّم ومُستخرج الجداول من PDF إلى Excel',
     subheading: 'استخرج الجداول والبيانات الرقمية من ملفات PDF النصية، قسّم كل صفحة إلى ورقة Excel مستقلة مع صف المجاميع التلقائي.',
@@ -634,6 +710,32 @@ export const PDF_TABLE_SPLITTER_UI: Record<Language, PdfTableSplitterUiStrings> 
   tr: { heading: 'PDF Tablo Ayırıcı ve Excel Çıkarıcı', subheading: 'Metin tabanlı PDF’lerden tabloları çıkarıp sayfa bazlı Excel sekmelerine otomatik SUM satırıyla aktarın.', uploadBtn: 'PDF seç', loadSample: '2 sayfalık örnek PDF', emptyHint: 'Tablo içeren PDF yükleyin veya örneği açın.', gapSensitivity: 'Sütun hassasiyeti', firstRowHeader: 'İlk satır başlık', splitByPage: 'Her sayfa ayrı sayfa', includeTotals: 'Otomatik SUM satırı', reparseBtn: 'Yeniden ayrıştır', pageTab: 'Sayfa', rowsLabel: 'Satır', colsLabel: 'Sütun', numericColsLabel: 'Sayısal', addRow: '+ Satır', exportXlsx: 'XLSX İndir', exportCsv: 'CSV İndir', parsing: 'Ayrıştırılıyor...', totalsRowLabel: 'TOPLAM', localNote: '%100 yerel tarayıcı işlemi.', noTablesWarn: 'Tablo metni bulunamadı.' },
   id: { heading: 'Pemisah & Ekstraktor Tabel PDF ke Excel', subheading: 'Ekstrak tabel dari PDF teks ke lembar Excel terpisah lengkap dengan baris total SUM otomatis.', uploadBtn: 'Pilih PDF', loadSample: 'Contoh PDF 2 hal.', emptyHint: 'Unggah PDF berbasis teks atau buka contoh.', gapSensitivity: 'Sensitivitas kolom', firstRowHeader: 'Baris pertama header', splitByPage: 'Pisah per halaman sheet', includeTotals: 'Tambah baris TOTAL (SUM)', reparseBtn: 'Ulangi analisis', pageTab: 'Halaman', rowsLabel: 'Baris', colsLabel: 'Kolom', numericColsLabel: 'Numerik', addRow: '+ Baris', exportXlsx: 'Ekspor XLSX', exportCsv: 'Ekspor CSV', parsing: 'Menganalisis...', totalsRowLabel: 'TOTAL', localNote: '100% lokal di browser.', noTablesWarn: 'Tidak ada teks tabel terdeteksi.' },
 };
+export const PDF_TABLE_SPLITTER_UI: Record<Language, PdfTableSplitterUiStrings> = {
+  ..._PDF_TABLE_SPLITTER_UI_BASE,
+  ur: {
+    heading: 'PDF ٹیبل اسپلٹر اور ایکسل ایکسٹریکٹر',
+    subheading: 'ٹیکسٹ پر مبنی PDF سے منظم جدول اور عددی کالم نکالیں، صفحات کو الگ الگ ایکسل شیٹس میں تقسیم کریں اور خودکار مجموعہ حاصل کریں۔',
+    uploadBtn: 'PDF فائل منتخب کریں',
+    loadSample: '2 صفحات کی نمونہ PDF لوڈ کریں',
+    emptyHint: 'جدول پر مشتمل ٹیکسٹ PDF اپ لوڈ کریں یا ہمارا بلٹ ان 2 صفحات کا مالیاتی نمونہ کھولیں۔',
+    gapSensitivity: 'کالم تقسیم کی حساسیت',
+    firstRowHeader: 'پہلی قطار بطور ہیڈرز',
+    splitByPage: 'ہر PDF صفحے کو الگ شیٹ میں تقسیم کریں',
+    includeTotals: 'خودکار عددی مجموعہ قطار شامل کریں',
+    reparseBtn: 'جدول دوبارہ پڑھیں',
+    pageTab: 'صفحہ',
+    rowsLabel: 'قطاریں',
+    colsLabel: 'کالمز',
+    numericColsLabel: 'عددی کالمز',
+    addRow: '+ قطار شامل کریں',
+    exportXlsx: 'ایکسل ایکسپورٹ کریں (.xlsx)',
+    exportCsv: 'CSV ایکسپورٹ کریں',
+    parsing: 'PDF جدول پڑھے جا رہے ہیں...',
+    totalsRowLabel: 'کل مجموعہ',
+    localNote: 'PDF تجزیہ اور ملٹی شیٹ XLSX ایکسپورٹ 100٪ آپ کے براؤزر میں ہوتا ہے۔',
+    noTablesWarn: 'منتخب کرنے کے قابل جدول متن نہیں ملا (اسکین شدہ PDF کے لیے ہمارا OCR ٹول آزمائیں)۔',
+  },
+};
 
 // ── 13 Non-AR/EN SEO FAQ Maps for all 4 Stage 4 Tools ─────────────────────────
 function mkFaqs(arr: Array<[string, string]>): Stage4FaqItem[] {
@@ -654,6 +756,7 @@ export const EXCEL_CHART_FAQS_BY_LANG: Partial<Record<Language, Stage4FaqItem[]>
   bn: mkFaqs([['কোন চার্টগুলো রয়েছে?', 'বার, আনুভূমিক বার, লাইন, এরিয়া ও ডোনাট চার্ট।'], ['SVG এক্সপোর্ট করা যায়?', 'হ্যাঁ, HD PNG ও ভেক্টর SVG উভয়ই।'], ['ফাইল কি সার্ভারে যায়?', 'না, ১০০% ব্রাউজারে চলে।']]),
   tr: mkFaqs([['Hangi grafikler var?', 'Sütun, yatay, çizgi, alan ve halka grafikler.'], ['SVG çıktısı alabilir miyim?', 'Evet, HD PNG ve vektör SVG desteklenir.'], ['Dosyalar yüklenir mi?', 'Hayır, %100 yerel çalışır.']]),
   id: mkFaqs([['Jenis grafik apa saja?', 'Batang, horizontal, garis, area, dan donat.'], ['Bisa ekspor SVG vektor?', 'Ya, mendukung HD PNG dan SVG.'], ['Apakah data diunggah?', 'Tidak, semua diproses lokal di browser.']]),
+  ur: mkFaqs([['کون سے چارٹ دستیاب ہیں؟', 'بار، افقی بار، لائن، ایریا اور ڈونٹ چارٹس۔'], ['کیا ویکٹر SVG برآمد ہوتا ہے؟', 'جی ہاں، HD PNG اور SVG دونوں دستیاب ہیں۔'], ['کیا ڈیٹا اپ لوڈ ہوتا ہے؟', 'نہیں، سب کچھ آپ کے براؤزر میں مقامی طور پر چلتا ہے۔']]),
 };
 
 export const TABLE_BUILDER_FAQS_BY_LANG: Partial<Record<Language, Stage4FaqItem[]>> = {
@@ -670,6 +773,7 @@ export const TABLE_BUILDER_FAQS_BY_LANG: Partial<Record<Language, Stage4FaqItem[
   bn: mkFaqs([['কোন ফরম্যাটে রূপান্তর হয়?', 'Markdown, HTML, CSV, JSON, ASCII ও Unicode।'], ['Excel ইমপোর্ট আছে?', 'হ্যাঁ, .xlsx ও .csv সমর্থিত।'], ['এটি কি লোকাল?', 'হ্যাঁ, ১০০% ব্রাউজারে চলে।']]),
   tr: mkFaqs([['Hangi formatlara dönüştürür?', 'Markdown, HTML, CSV, JSON, ASCII ve Unicode.'], ['Excel içe aktarılır mı?', 'Evet, .xlsx ve .csv desteklenir.'], ['Yerel mi çalışır?', 'Evet, %100 tarayıcıda.']]),
   id: mkFaqs([['Format apa saja?', 'Markdown, HTML, CSV, JSON, ASCII, dan Unicode.'], ['Bisa impor Excel?', 'Ya, mendukung .xlsx dan .csv.'], ['Apakah lokal?', 'Ya, 100% di browser.']]),
+  ur: mkFaqs([['کون سے فارمیٹس دستیاب ہیں؟', 'Markdown، HTML، CSV، JSON، ASCII اور Unicode۔'], ['کیا Excel درآمد ہو سکتا ہے؟', 'جی ہاں، .xlsx اور .csv کی مکمل سہولت ہے۔'], ['کیا یہ 100٪ لوکل ہے؟', 'جی ہاں، تمام عمل براؤزر میں ہوتا ہے۔']]),
 };
 
 export const FONT_INSPECTOR_FAQS_BY_LANG: Partial<Record<Language, Stage4FaqItem[]>> = {
@@ -686,6 +790,7 @@ export const FONT_INSPECTOR_FAQS_BY_LANG: Partial<Record<Language, Stage4FaqItem
   bn: mkFaqs([['কোন ফরম্যাট চলে?', 'TTF, OTF, WOFF ও WOFF2।'], ['@font-face কোড পাওয়া যায়?', 'হ্যাঁ, URL বা Base64 সহ।'], ['ফাইল আপলোড হয়?', 'না, ১০০% লোকাল।']]),
   tr: mkFaqs([['Hangi font formatları?', 'TTF, OTF, WOFF ve WOFF2.'], ['@font-face CSS üretir mi?', 'Evet, yol veya Base64 ile.'], ['Yerel mi çalışır?', 'Evet, %100 tarayıcıda.']]),
   id: mkFaqs([['Format font apa saja?', 'TTF, OTF, WOFF, dan WOFF2.'], ['Membuat @font-face CSS?', 'Ya, dengan URL atau Base64.'], ['Apakah aman?', 'Ya, 100% lokal di browser.']]),
+  ur: mkFaqs([['کون سے فونٹ فارمیٹس چلتے ہیں؟', 'TTF، OTF، WOFF اور WOFF2۔'], ['کیا @font-face CSS تیار ہوتا ہے؟', 'جی ہاں، URL یا Base64 کے ساتھ۔'], ['کیا یہ محفوظ ہے؟', 'جی ہاں، 100٪ براؤزر میں مقامی طور پر کام کرتا ہے۔']]),
 };
 
 export const PDF_TABLE_SPLITTER_FAQS_BY_LANG: Partial<Record<Language, Stage4FaqItem[]>> = {
@@ -702,4 +807,5 @@ export const PDF_TABLE_SPLITTER_FAQS_BY_LANG: Partial<Record<Language, Stage4Faq
   bn: mkFaqs([['প্রতি পৃষ্ঠা আলাদা শিট?', 'হ্যাঁ, প্রতিটি PDF পৃষ্ঠা আলাদা Excel শিটে যায়।'], ['স্বয়ংক্রিয় SUM সারি?', 'হ্যাঁ, সংখ্যার কলামে মোট যোগ হয়।'], ['সম্পূর্ণ লোকাল?', 'হ্যাঁ, ১০০% ব্রাউজারে।']]),
   tr: mkFaqs([['Her sayfa ayrı Excel sekmesi mi?', 'Evet, sayfa bazlı ayırma desteklenir.'], ['Otomatik SUM satırı?', 'Evet, sayısal sütunlar için eklenir.'], ['Yerel işlem mi?', 'Evet, %100 tarayıcıda.']]),
   id: mkFaqs([['Pisah sheet per halaman PDF?', 'Ya, setiap halaman bisa menjadi sheet Excel terpisah.'], ['Hitung total otomatis?', 'Ya, baris SUM ditambahkan untuk kolom angka.'], ['100% lokal?', 'Ya, tanpa unggah file.']]),
+  ur: mkFaqs([['کیا ہر PDF صفحہ الگ شیٹ بن سکتا ہے؟', 'جی ہاں، ہر صفحہ الگ Excel شیٹ کے طور پر محفوظ ہوتا ہے۔'], ['کیا خودکار مجموعہ ملتا ہے؟', 'جی ہاں، عددی کالموں کے لیے خودکار SUM قطار شامل کی جاتی ہے۔'], ['کیا یہ 100٪ لوکل ہے؟', 'جی ہاں، بغیر کسی فائل اپ لوڈ کے۔']]),
 };

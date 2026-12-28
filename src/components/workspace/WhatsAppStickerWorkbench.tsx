@@ -25,6 +25,7 @@ import {
   type StickerShape,
   type StickerTextPosition,
 } from '../../lib/whatsappStickerEngine.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 const DEFAULT_OPTIONS: StickerOptions = {
   shape: 'rounded',
@@ -67,7 +68,7 @@ function createSampleStickerDataUrl(): string {
 
 export function WhatsAppStickerWorkbench() {
   const { lang, t } = useApp();
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 

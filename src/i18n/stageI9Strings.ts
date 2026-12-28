@@ -73,7 +73,7 @@ export interface ImageUpscalerUiStrings {
   privacyNote: string;
 }
 
-export const OBJECT_REMOVER_UI: Record<Language, ObjectRemoverUiStrings> = {
+const _OBJECT_REMOVER_UI_BASE: Record<Exclude<Language, 'ur'>, ObjectRemoverUiStrings> = {
   ar: {
     badgeLocal: 'معالجة محلية فورية 100% + خيار AI',
     heading: 'إزالة العناصر والأشخاص بذكاء',
@@ -660,8 +660,50 @@ export const OBJECT_REMOVER_UI: Record<Language, ObjectRemoverUiStrings> = {
     privacyNote: 'Piksel di luar masker tetap utuh 100% di perangkat Anda.',
   },
 };
+export const OBJECT_REMOVER_UI: Record<Language, ObjectRemoverUiStrings> = {
+  ..._OBJECT_REMOVER_UI_BASE,
+  ur: {
+    badgeLocal: '100٪ لوکل فوری انجن + اختیاری AI',
+    heading: 'جادوئی چیز اور شخص ہٹانے والا ٹول',
+    subtitle: 'پس منظر کو صاف طور پر دوبارہ بنانے کے لیے برش، مستطیل یا فری ہینڈ لاسو سے غیر ضروری لوگوں، تاروں یا چیزوں پر نشان لگائیں۔',
+    uploadPrompt: 'تصویر ڈراپ کریں یا براؤز کرنے کے لیے کلک کریں',
+    uploadSub: 'JPG · PNG · WebP — بغیر اپ لوڈ فوری براؤزر صفائی',
+    sampleBtn: 'ساحلی نمونہ تصویر آزمائیں',
+    sampleHint: 'ہدف پہلے سے منتخب شدہ نمونہ تصویر لوڈ ہے — فوری آزمانے کے لیے "چیز ہٹائیں" پر کلک کریں۔',
+    changeImage: 'تصویر بدلیں',
+    toolBrush: 'برش',
+    toolRect: 'مستطیل',
+    toolLasso: 'لاسو',
+    toolErase: 'ماسک مٹائیں',
+    brushSize: 'برش سائز',
+    expandMask: 'کنارا پھیلائیں',
+    featherEdge: 'بلینڈ نرمی',
+    qualityLabel: 'تعمیرِ نو کا معیار',
+    modeFast: 'تیز (آسمان / دیواریں)',
+    modeBalanced: 'متوازن (نرم بناوٹ)',
+    modeTexture: 'ٹیکسچر پیچ (گھاس/ریت)',
+    aiPromptPlaceholder: 'اختیاری AI ہدایت (مثلاً سرخ بورڈ ہٹائیں اور سمندر و ریت جاری رکھیں)',
+    runLocalBtn: 'چیز ہٹائیں (فوری لوکل)',
+    runAiBtn: 'AI اسمارٹ فل',
+    processing: 'پس منظر دوبارہ بنایا جا رہا ہے...',
+    undoBtn: 'واپس',
+    redoBtn: 'دوبارہ کریں',
+    clearMaskBtn: 'ماسک صاف کریں',
+    resetAllBtn: 'اصل بحال کریں',
+    compareToggle: 'پہلے / بعد سلائیڈر',
+    beforeLabel: 'پہلے',
+    afterLabel: 'بعد',
+    exportFormat: 'ایکسپورٹ فارمیٹ',
+    exportQuality: 'معیار',
+    downloadBtn: 'صاف تصویر ڈاؤن لوڈ کریں',
+    noMaskError: 'براہِ کرم پہلے برش، مستطیل یا لاسو سے وہ چیز منتخب کریں جسے ہٹانا ہے۔',
+    aiFallbackHint: 'آپ مفت لوکل انجن سے فوری طور پر مٹا سکتے ہیں — کسی API کلید کی ضرورت نہیں۔',
+    statsRemoved: (pct, ms) => `${ms} ms میں ${pct}% علاقہ صاف کیا گیا`,
+    privacyNote: 'ماسک کے باہر ہر پکسل ہو بہو محفوظ رہتا ہے؛ مقامی پروسیسنگ آپ کے آلے سے باہر نہیں جاتی۔',
+  },
+};
 
-export const IMAGE_UPSCALER_UI: Record<Language, ImageUpscalerUiStrings> = {
+const _IMAGE_UPSCALER_UI_BASE: Record<Exclude<Language, 'ur'>, ImageUpscalerUiStrings> = {
   ar: {
     badgeLocal: 'تكبير محلي ذكي 100% + خيار AI',
     heading: 'تكبير وتحسين جودة الصورة (2x / 4x)',
@@ -1143,6 +1185,41 @@ export const IMAGE_UPSCALER_UI: Record<Language, ImageUpscalerUiStrings> = {
     privacyNote: 'Semua proses dijalankan lokal di perangkat Anda.',
   },
 };
+export const IMAGE_UPSCALER_UI: Record<Language, ImageUpscalerUiStrings> = {
+  ..._IMAGE_UPSCALER_UI_BASE,
+  ur: {
+    badgeLocal: '100٪ لوکل اسمارٹ اپ اسکیل + اختیاری AI',
+    heading: 'AI تصویر اپ اسکیلر اور بہتر کار (2x / 4x)',
+    subtitle: 'کناروں کی حفاظت کے ساتھ 2x یا 4x ریزولوشن بڑھائیں، اینٹی جیگی نرمی، شور میں کمی اور پہلے/بعد سلائیڈر کے ساتھ۔',
+    uploadPrompt: 'تصویر ڈراپ کریں یا براؤز کرنے کے لیے کلک کریں',
+    uploadSub: 'JPG · PNG · WebP — براؤزر میں Catmull-Rom اسکیلنگ',
+    sampleBtn: 'کم ریزولوشن نمونہ آزمائیں',
+    changeImage: 'تصویر بدلیں',
+    scaleLabel: 'اپ اسکیل تناسب',
+    presetLabel: 'بہتری پری سیٹ',
+    presetPhoto: 'تصویر اور پورٹریٹ',
+    presetCrisp: 'صاف کنارے اور متن',
+    presetRestore: 'پرانی تصویر / شور کم کریں',
+    presetAnime: 'عکاسی / آرٹ',
+    sharpnessLabel: 'تفصیل کی تیزی',
+    edgeSmoothLabel: 'کناروں کی نرمی',
+    denoiseLabel: 'شور میں کمی',
+    clarityLabel: 'باریک وضاحت',
+    runLocalBtn: 'اپ اسکیل اور بہتر کریں (100٪ لوکل)',
+    runAiBtn: 'AI سپر ریزولوشن',
+    processing: 'اپ اسکیل اور کنارے تیز کیے جا رہے ہیں...',
+    zoomLabel: 'پیش نظارہ زوم',
+    beforeLabel: 'اصل',
+    afterLabel: 'اپ اسکیل شدہ',
+    exportFormat: 'ایکسپورٹ فارمیٹ',
+    exportQuality: 'معیار',
+    downloadBtn: 'ایچ ڈی تصویر ڈاؤن لوڈ کریں',
+    dimCapWarning: (w, h) => `براؤزر میموری محفوظ رکھنے کے لیے آؤٹ پٹ خودکار طور پر ${w}×${h} تک محدود رکھا گیا۔`,
+    outputSummary: (w, h, scale, ms) => `آؤٹ پٹ: ${w}×${h} (${scale}x) — ${ms} ms`,
+    aiFallbackHint: 'مفت لوکل انجن بغیر کسی API کلید کے فوری 2x اور 4x اپ اسکیل کرتا ہے۔',
+    privacyNote: 'تمام اپ اسکیلنگ، شور کی کمی اور تیزی آپ کے براؤزر میں مقامی طور پر ہوتی ہے۔',
+  },
+};
 
 export const REMOVE_OBJECT_FAQS_BY_LANG: Partial<Record<Language, { question: string; answer: string }[]>> = {
   ar: [
@@ -1171,6 +1248,20 @@ export const REMOVE_OBJECT_FAQS_BY_LANG: Partial<Record<Language, { question: st
     {
       question: 'Which mode should I pick for skies vs grass?',
       answer: 'Use Fast for smooth skies/walls, Balanced for mixed soft gradients, and Texture Patch for grass, sand, or fabric.',
+    },
+  ],
+  ur: [
+    {
+      question: 'کیا چیزیں ہٹانے والا ٹول تصاویر اپ لوڈ کیے بغیر مقامی طور پر کام کرتا ہے؟',
+      answer: 'جی ہاں، مقامی انجن 100٪ آپ کے براؤزر میں کام کرتا ہے اور باقی پکسلز کو بالکل محفوظ رکھتا ہے، جبکہ کنفیگر ہونے پر اختیاری AI بہتری بھی دستیاب ہے۔',
+    },
+    {
+      question: 'انتخاب کے کون سے ٹولز شامل ہیں؟',
+      answer: 'آپ کو برش، مستطیل، فری ہینڈ لاسو، ماسک ایریزر، واپس/دوبارہ اور کنارے پھیلانے و نرم کرنے کے اختیارات ملتے ہیں۔',
+    },
+    {
+      question: 'آسمان یا گھاس کے لیے کون سا موڈ بہتر ہے؟',
+      answer: 'ہموار آسمان یا دیواروں کے لیے «تیز»، نرم گریڈیئنٹس کے لیے «متوازن»، اور گھاس، ریت یا کپڑے کے لیے «ٹیکسچر پیچ» منتخب کریں۔',
     },
   ],
 };
@@ -1202,6 +1293,20 @@ export const UPSCALE_IMAGE_FAQS_BY_LANG: Partial<Record<Language, { question: st
     {
       question: 'Which formats can I download?',
       answer: 'Export directly to PNG, JPG, or WebP with adjustable compression quality.',
+    },
+  ],
+  ur: [
+    {
+      question: 'کیا اپ اسکیلر مقامی طور پر 2x اور 4x تک بڑا کرتا ہے؟',
+      answer: 'جی ہاں، یہ آپ کے براؤزر میں Catmull-Rom اسکیلنگ، شور کی کمی اور کناروں کی حفاظت کے ساتھ فوری بڑا کرتا ہے۔',
+    },
+    {
+      question: 'کیا میں پہلے اور بعد کے کناروں کا موازنہ کر سکتا ہوں؟',
+      answer: 'جی ہاں، انٹرایکٹو سلائیڈر اور زوم (1x/2x/4x) کی مدد سے باریکیوں کا موازنہ کریں۔',
+    },
+    {
+      question: 'کون سے فارمیٹس میں ڈاؤن لوڈ ہو سکتا ہے؟',
+      answer: 'معیار کے کنٹرول کے ساتھ براہِ راست PNG، JPG یا WebP میں برآمد کریں۔',
     },
   ],
 };

@@ -19,6 +19,7 @@ import { useApp } from '../../context/AppContext.tsx';
 import { getToolSeoHref } from '../../config/seo-tools-config.ts';
 import { TOOLS } from '../../registry/tools.ts';
 import { getLocalizedTool } from '../../i18n/toolCatalogTranslations.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 import type { Language, ToolDefinition } from '../../types/tools.ts';
 
 type FileKind =
@@ -319,7 +320,7 @@ export function GlobalDropOverlay({ forcedLang }: GlobalDropOverlayProps) {
     navigate(getToolSeoHref(tool, forcedLang));
   };
 
-  const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const ArrowIcon = isRtlLanguage(lang) ? ArrowLeft : ArrowRight;
   const KindIcon = routeInfo?.icon ?? FileUp;
   const ext = droppedFile ? getExtension(droppedFile.name).toUpperCase() : '';
 

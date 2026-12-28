@@ -28,6 +28,10 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+html[lang="ur"] {
+  --font-sans: "Noto Sans Arabic", "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
 .dark {
   --bg-page: #0A0A0A;
   --bg-nav: #121212;

@@ -435,9 +435,34 @@ export const LEGAL_NAV_LABELS: Record<Language, LegalNavLabels> = {
     directEmailLabel: 'Email Resmi',
     sisterNoteLabel: 'Bagian dari ekosistem digital Functivo.',
   },
+  ur: {
+    privacy: 'رازداری کی پالیسی',
+    terms: 'استعمال کی شرائط',
+    about: 'تعارف اور رابطہ',
+    lastUpdated: 'آخری اپ ڈیٹ',
+    backToTools: 'ٹولز پر واپس جائیں',
+    copyEmail: 'ای میل کاپی کریں',
+    copiedEmail: 'کاپی ہو گیا',
+    openMailApp: 'ای میل بھیجیں',
+    formNameLabel: 'پورا نام',
+    formNamePlaceholder: 'مثلاً: احمد علی',
+    formEmailLabel: 'ای میل ایڈریس',
+    formEmailPlaceholder: 'name@example.com',
+    formSubjectLabel: 'موضوع',
+    formSubjectPlaceholder: 'عام استفسار / نئے ٹول کی تجویز / کاروباری شراکت',
+    formMessageLabel: 'پیغام',
+    formMessagePlaceholder: 'اپنا پیغام یا تجویز یہاں لکھیں…',
+    formSendButton: 'ای میل ایپ میں ڈرافٹ کھولیں',
+    formHint: 'یہ فارم سرور پر کوئی ڈیٹا محفوظ نہیں کرتا؛ کلک کرنے سے آپ کی ای میل ایپ میں تیار پیغام کھل جاتا ہے۔',
+    contactCardTitle: 'براہِ راست رابطہ',
+    businessCardTitle: 'کاروبار اور شراکت داری',
+    businessCardBody: 'ہم کاروباری تعاون، تکنیکی شراکت، نئے ٹولز کی تجاویز اور تکنیکی رپورٹس کا خیرمقدم کرتے ہیں۔',
+    directEmailLabel: 'آفیشل ای میل',
+    sisterNoteLabel: 'Functivo ڈیجیٹل ایکو سسٹم کا حصہ۔',
+  },
 };
 
-export const PRIVACY_POLICY_CONTENT: Record<Language, LegalPageContent> = {
+const PRIVACY_POLICY_BASE: Record<Exclude<Language, 'ur'>, LegalPageContent> = {
   ar: {
     metaTitle: 'سياسة الخصوصية | Image Solutions – حلول الصور',
     metaDescription: 'تعرف على سياسة الخصوصية في Image Solutions – حلول الصور: معالجة محلية 100% داخل متصفحك لأغلب الأدوات (137 من أصل 139 أداة)، وتوضيح شفاف للأدوات السحابية وملفات الارتباط.',
@@ -994,7 +1019,58 @@ export const PRIVACY_POLICY_CONTENT: Record<Language, LegalPageContent> = {
   },
 };
 
-export const TERMS_CONTENT: Record<Language, LegalPageContent> = {
+export const PRIVACY_POLICY_CONTENT: Record<Language, LegalPageContent> = {
+  ...PRIVACY_POLICY_BASE,
+  ur: {
+    metaTitle: 'رازداری کی پالیسی | Image Solutions',
+    metaDescription: 'جانیں کہ Image Solutions آپ کی رازداری کی حفاظت کیسے کرتا ہے: 139 میں سے 137 فعال ٹولز بغیر اپ لوڈ 100٪ آپ کے براؤزر میں مقامی طور پر چلتے ہیں، اور 2 سرور سے منسلک ٹولز کی مکمل شفافیت۔',
+    eyebrow: 'رازداری اور تحفظ',
+    title: 'رازداری کی پالیسی',
+    lead: 'Image Solutions رازداری کو اولین ترجیح دینے والے ڈھانچے پر بنایا گیا ہے۔ ہم مکمل شفافیت فراہم کرتے ہیں کہ آپ کی فائلیں کہاں پروسیس ہوتی ہیں، ہمارے چند سرور پر مبنی ٹولز کیسے کام کرتے ہیں، اور کوکیز اور لوکل اسٹوریج کو کیسے ہینڈل کیا جاتا ہے۔',
+    calloutTitle: 'آپ کی فائلیں آپ کے آلے پر ہی رہتی ہیں',
+    calloutBody: 'پلیٹ فارم کے 139 فعال ٹولز میں سے 137 ٹولز کسی بھی سرور پر آپ کی فائلیں اپ لوڈ یا محفوظ کیے بغیر 100٪ مقامی طور پر آپ کے براؤزر میں چلتے ہیں۔ باقی 2 سرور سے منسلک ٹولز ان کے صفحات پر واضح طور پر نشان زد ہیں اور ذیل میں بیان کیے گئے ہیں۔',
+    sections: [
+      {
+        heading: '1. مقامی براؤزر پروسیسنگ',
+        paragraphs: [
+          'جب آپ ہمارے امیج ایڈیٹرز، کمپریسرز، ری سائزرز، کنورٹرز، PDF، ایکسل، متن اور کلر ڈیزائن ٹولز استعمال کرتے ہیں تو تمام فائل پروسیسنگ معیاری ویب APIs کے ذریعے براہِ راست آپ کے براؤزر میموری میں ہوتی ہے۔',
+          'آپ کی فائلیں کبھی آپ کے آلے سے باہر نہیں جاتیں، ہم ان کی نقول نہیں دیکھ سکتے یا محفوظ نہیں کرتے، اور ٹیب بند یا ریفریش کرتے ہی ڈیٹا خودکار طور پر صاف ہو جاتا ہے۔',
+        ],
+      },
+      {
+        heading: '2. سرور کی مدد سے چلنے والے ٹولز (صرف 2 ٹولز)',
+        paragraphs: [
+          'تکنیکی وجوہات کی بنا پر، ہمارے 139 ٹولز میں سے صرف 2 بیک اینڈ سرور پر انحصار کرتے ہیں، اور ہر ایک استعمال سے پہلے اپنے صفحے پر واضح کلاؤڈ پروسیسنگ نوٹس دکھاتا ہے:',
+        ],
+        bullets: [
+          'AI امیج جنریٹر: آپ کا ٹیکسٹ پرامپٹ بغیر مستقل اسٹوریج کے صرف مطلوبہ تصویر بنانے اور واپس بھیجنے کے لیے اسٹیٹ لیس سرور روٹ کے ذریعے بھیجا جاتا ہے۔',
+          'تصویر سے لنک: اپ لوڈ کی گئی تصاویر صرف عارضی طور پر محفوظ کی جاتی ہیں تاکہ ایک قابلِ شیئر براہِ راست لنک دیا جا سکے جو خودکار طور پر زائد المعیاد ہو جاتا ہے۔',
+        ],
+      },
+      {
+        heading: '3. کوکیز اور براؤزر لوکل اسٹوریج',
+        paragraphs: [
+          'ہم منتخب زبان، لائٹ/ڈارک تھیم، پسندیدہ ٹولز اور حال ہی میں استعمال کیے گئے ٹولز جیسی ترجیحات یاد رکھنے کے لیے صرف آپ کے آلے پر localStorage استعمال کرتے ہیں۔',
+          'اگر مستقبل میں Google AdSense فعال کیا جائے تو Google اور فریقِ ثالث وینڈرز گزشتہ وزٹس کی بنیاد پر اشتہارات دکھانے کے لیے کوکیز استعمال کر سکتے ہیں۔ آپ Google Ads Settings یا اپنے براؤزر کنٹرولز کے ذریعے انہیں منظم یا بند کر سکیں گے۔ فی الحال اشتہارات بطور ڈیفالٹ بند ہیں اور کوئی ایڈ اسکرپٹ لوڈ نہیں ہوتا۔',
+        ],
+      },
+      {
+        heading: '4. بیرونی لنکس اور ہم آہنگ پلیٹ فارمز',
+        paragraphs: [
+          'ہمارے فُٹر میں ہم آہنگ پلیٹ فارمز (جیسے Functivo ایکو سسٹم) یا بیرونی سائٹس کے لنکس ہو سکتے ہیں۔ ہم بیرونی ویب سائٹس کی رازداری کے طریقوں کے ذمہ دار نہیں ہیں اور ان کی پالیسیوں کا جائزہ لینے کا مشورہ دیتے ہیں۔',
+        ],
+      },
+      {
+        heading: '5. رابطہ اور رازداری سے متعلق سوالات',
+        paragraphs: [
+          `آپ کسی بھی وقت اپنے براؤزر کی ترتیبات کے ذریعے مقامی طور پر محفوظ ترجیحات صاف کر سکتے ہیں۔ رازداری سے متعلق استفسارات کے لیے ہم سے ${CONTACT_EMAIL} پر رابطہ کریں۔`,
+        ],
+      },
+    ],
+  },
+};
+
+const TERMS_CONTENT_BASE: Record<Exclude<Language, 'ur'>, LegalPageContent> = {
   ar: {
     metaTitle: 'شروط الاستخدام وإخلاء المسؤولية | Image Solutions – حلول الصور',
     metaDescription: 'اطلع على شروط الاستخدام وإخلاء المسؤولية لمنصة Image Solutions – حلول الصور وحقوق الملكية الفكرية والاستخدام العادل.',
@@ -1300,6 +1376,47 @@ export const TERMS_CONTENT: Record<Language, LegalPageContent> = {
   },
 };
 
+export const TERMS_CONTENT: Record<Language, LegalPageContent> = {
+  ...TERMS_CONTENT_BASE,
+  ur: {
+    metaTitle: 'استعمال کی شرائط اور دستبرداری | Image Solutions',
+    metaDescription: 'Image Solutions کے استعمال کی شرائط، دانشورانہ ملکیت کے اصول اور سروس دستبرداری پڑھیں۔',
+    eyebrow: 'قانونی شرائط',
+    title: 'استعمال کی شرائط اور دستبرداری',
+    lead: 'Image Solutions تک رسائی یا اس کے استعمال سے آپ ان سادہ شرائط سے اتفاق کرتے ہیں جو پلیٹ فارم کو سب کے لیے تیز، منصفانہ اور محفوظ رکھنے کے لیے بنائی گئی ہیں۔',
+    sections: [
+      {
+        heading: '1. سروس کا دائرہ اور قابلِ قبول استعمال',
+        paragraphs: [
+          'Image Solutions تصاویر، PDFs، فائلز، متن، اسپریڈ شیٹس اور کلر ڈیزائن کے لیے براؤزر پر مبنی یوٹیلٹیز فراہم کرتا ہے۔',
+          'آپ صرف قانونی مقاصد کے لیے پلیٹ فارم استعمال کرنے اور سرور پر مبنی اینڈ پوائنٹس کا غلط استعمال، غیر مجاز رسائی یا نقصان دہ مواد تیار نہ کرنے پر متفق ہیں۔',
+        ],
+      },
+      {
+        heading: '2. دانشورانہ ملکیت اور آپ کی فائلیں',
+        paragraphs: [
+          'آپ ان تمام فائلوں کی 100٪ ملکیت اور کاپی رائٹ برقرار رکھتے ہیں جو آپ ہمارے ٹولز سے پروسیس کرتے ہیں۔ ہم آپ کی ان پٹ فائلوں یا تیار شدہ ایکسپورٹس پر کوئی حق دعویٰ نہیں کرتے۔',
+          'پلیٹ فارم کا برانڈ، انٹرفیس ڈیزائن اور سورس کوڈ Image Solutions کی دانشورانہ ملکیت رہتے ہیں۔',
+        ],
+      },
+      {
+        heading: '3. دستبرداری اور AI آؤٹ پٹس',
+        paragraphs: [
+          'سروس بغیر کسی قسم کی ضمانت کے "جیسی ہے ویسی" فراہم کی جاتی ہے۔ اہم اصل فائلوں میں ترمیم، کمپریشن یا تبدیلی سے پہلے ہمیشہ ان کا بیک اپ محفوظ رکھیں۔',
+          'AI امیج جنریشن استعمال کرتے وقت، آؤٹ پٹس کا جائزہ لینے اور متعلقہ قوانین و فریقِ ثالث کے حقوق کی پابندی کو یقینی بنانے کی مکمل ذمہ داری آپ پر عائد ہوتی ہے۔',
+        ],
+      },
+      {
+        heading: '4. ذمہ داری کی حد اور اپ ڈیٹس',
+        paragraphs: [
+          'Image Solutions ٹول کے استعمال کے نتیجے میں بالواسطہ یا نتیجتی نقصانات، عارضی بندش یا ڈیٹا کے ضیاع کا ذمہ دار نہیں ہوگا۔',
+          `پلیٹ فارم کی ترقی کے ساتھ ہم ان شرائط کو اپ ڈیٹ کر سکتے ہیں۔ مسلسل استعمال تازہ ترین شرائط کی قبولیت سمجھا جائے گا۔ سوالات: ${CONTACT_EMAIL}۔`,
+        ],
+      },
+    ],
+  },
+};
+
 export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
   ar: {
     metaTitle: 'عن المنصة وتواصل معنا | Image Solutions – حلول الصور',
@@ -1317,8 +1434,8 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
         body: 'من تحرير وضغط الصور إلى PDF، تحويل البيانات، معالجة النصوص، استوديو Excel، ومختبر الألوان والتصميم.',
       },
       {
-        title: 'وصول عالمي بـ 15 لغة',
-        body: 'واجهة كاملة بدعم RTL/LTR بأكبر 15 لغة عالمية: العربية، الإنجليزية، الإسبانية، الفرنسية، الألمانية، الإيطالية، البرتغالية، الروسية، الصينية، اليابانية، الكورية، الهندية، البنغالية، التركية، والإندونيسية.',
+        title: 'وصول عالمي بـ 16 لغة',
+        body: 'واجهة كاملة بدعم RTL/LTR بأكبر 16 لغة عالمية: العربية، الإنجليزية، الإسبانية، الفرنسية، الألمانية، البرتغالية، الإيطالية، الروسية، الصينية، اليابانية، الكورية، الهندية، البنغالية، التركية، الإندونيسية، والأردية.',
       },
     ],
     visionHeading: 'رؤيتنا ورسالتنا',
@@ -1342,8 +1459,8 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
         body: 'Covering images, PDF documents, structured files, text utilities, Excel studio, and color & CSS design workflows.',
       },
       {
-        title: 'Global 15-Language Reach',
-        body: 'Built with full RTL/LTR support across Arabic, English, Spanish, French, German, Italian, Portuguese, Russian, Chinese, Japanese, Korean, Hindi, Bengali, Turkish, and Indonesian.',
+        title: 'Global 16-Language Reach',
+        body: 'Built with full RTL/LTR support across Arabic, English, Spanish, French, German, Portuguese (BR), Italian, Russian, Chinese, Japanese, Korean, Hindi, Bengali, Turkish, Indonesian, and Urdu.',
       },
     ],
     visionHeading: 'Our Vision & Mission',
@@ -1360,7 +1477,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'Privacidad primero', body: '137 herramientas se ejecutan 100% en tu navegador sin subir tus archivos.' },
       { title: '139 herramientas en 6 áreas', body: 'Soluciones prácticas listas para usar sin instalar programas.' },
-      { title: '15 idiomas globales', body: 'Disponible en árabe, inglés, español, francés, alemán, italiano, portugués, ruso, chino, japonés, coreano, hindi, bengalí, turco e indonesio.' },
+      { title: '16 idiomas globales', body: 'Disponible en árabe, inglés, español, francés, alemán, portugués (BR), italiano, ruso, chino, japonés, coreano, hindi, bengalí, turco, indonesio y urdu.' },
     ],
     visionHeading: 'Nuestra visión',
     visionBody: 'Image Solutions forma parte del ecosistema digital Functivo, enfocada en simplificar tareas diarias con velocidad y respeto por la privacidad.',
@@ -1376,7 +1493,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'Confidentialité native', body: '137 outils fonctionnent 100% localement dans votre navigateur.' },
       { title: '139 outils en 6 divisions', body: 'Des outils prêts à l’emploi sans installation logicielle.' },
-      { title: '15 langues mondiales', body: 'Interface complète en arabe, anglais, espagnol, français, allemand, italien, portugais, russe, chinois, japonais, coréen, hindi, bengali, turc et indonésien.' },
+      { title: '16 langues mondiales', body: 'Interface complète en arabe, anglais, espagnol, français, allemand, portugais (BR), italien, russe, chinois, japonais, coréen, hindi, bengali, turc, indonésien et ourdou.' },
     ],
     visionHeading: 'Notre vision',
     visionBody: 'Image Solutions fait partie de l’écosystème Functivo et vise à simplifier le travail numérique quotidien dans un environnement clair et fiable.',
@@ -1392,7 +1509,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'Datenschutz im Fokus', body: '137 Tools laufen 100% lokal im Browser ohne Datei-Upload.' },
       { title: '139 Tools in 6 Bereichen', body: 'Sofort nutzbar ohne Installation zusätzlicher Software.' },
-      { title: '15 Weltsprachen', body: 'Verfügbar in Arabisch, Englisch, Spanisch, Französisch, Deutsch, Italienisch, Portugiesisch, Russisch, Chinesisch, Japanisch, Koreanisch, Hindi, Bengalisch, Türkisch und Indonesisch.' },
+      { title: '16 Weltsprachen', body: 'Verfügbar in Arabisch, Englisch, Spanisch, Französisch, Deutsch, Portugiesisch (BR), Italienisch, Russisch, Chinesisch, Japanisch, Koreanisch, Hindi, Bengalisch, Türkisch, Indonesisch und Urdu.' },
     ],
     visionHeading: 'Unsere Vision',
     visionBody: 'Image Solutions ist Teil des Functivo-Ökosystems und verbindet hohe Produktivität mit respektvollem Umgang mit Nutzerdaten.',
@@ -1408,7 +1525,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'Privacidade em primeiro lugar', body: '137 ferramentas funcionam 100% no seu navegador sem enviar arquivos.' },
       { title: '139 ferramentas em 6 divisões', body: 'Prontas para uso imediato sem instalar programas.' },
-      { title: '15 idiomas globais', body: 'Disponível em árabe, inglês, espanhol, francês, alemão, italiano, português, russo, chinês, japonês, coreano, hindi, bengali, turco e indonésio.' },
+      { title: '16 idiomas globais', body: 'Disponível em árabe, inglês, espanhol, francês, alemão, português (BR), italiano, russo, chinês, japonês, coreano, hindi, bengali, turco, indonésio e urdu.' },
     ],
     visionHeading: 'Nossa visão',
     visionBody: 'Parte do ecossistema digital Functivo, nossa missão é tornar tarefas diárias simples, rápidas e seguras.',
@@ -1424,7 +1541,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'गोपनीयता सर्वोपरि', body: '137 टूल 100% आपके ब्राउज़र में लोकल रूप से चलते हैं और फ़ाइलें अपलोड नहीं होतीं।' },
       { title: '6 विभागों में 139 टूल', body: 'बिना किसी सॉफ़्टवेयर इंस्टॉलेशन के तुरंत उपयोग के लिए तैयार।' },
-      { title: '15 वैश्विक भाषाएँ', body: 'अरबी, अंग्रेज़ी, स्पेनिश, फ्रेंच, जर्मन, इतालवी, पुर्तगाली, रूसी, चीनी, जापानी, कोरियाई, हिंदी, बंगाली, तुर्की और इंडोनेशियाई में उपलब्ध।' },
+      { title: '16 वैश्विक भाषाएँ', body: 'अरबी, अंग्रेज़ी, स्पेनिश, फ्रेंच, जर्मन, पुर्तगाली (BR), इतालवी, रूसी, चीनी, जापानी, कोरियाई, हिंदी, बंगाली, तुर्की, इंडोनेशियाई और उर्दू में उपलब्ध।' },
     ],
     visionHeading: 'हमारा उद्देश्य',
     visionBody: 'Image Solutions, Functivo डिजिटल इकोसिस्टम का हिस्सा है जिसका लक्ष्य रोज़मर्रा के डिजिटल कार्यों को सरल, तेज़ और सुरक्षित बनाना है।',
@@ -1440,7 +1557,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'Приватность прежде всего', body: '137 инструментов работают на 100% локально в вашем браузере без загрузки файлов.' },
       { title: '139 инструментов в 6 разделах', body: 'Готовы к работе сразу без установки программ.' },
-      { title: '15 мировых языков', body: 'Полная поддержка RTL/LTR: арабский, английский, испанский, французский, немецкий, итальянский, португальский, русский, китайский, японский, корейский, хинди, бенгальский, турецкий и индонезийский.' },
+      { title: '16 мировых языков', body: 'Полная поддержка RTL/LTR: арабский, английский, испанский, французский, немецкий, португальский (BR), итальянский, русский, китайский, японский, корейский, хинди, бенгальский, турецкий, индонезийский и урду.' },
     ],
     visionHeading: 'Наша миссия',
     visionBody: 'Image Solutions — часть экосистемы Functivo, созданная для ускорения повседневных задач с полным уважением к конфиденциальности.',
@@ -1456,7 +1573,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: '隐私优先设计', body: '137 款工具 100% 在浏览器本地处理，文件绝不离开您的设备。' },
       { title: '6 大板块共 139 款工具', body: '无需安装任何桌面软件，打开浏览器即刻使用。' },
-      { title: '支持 15 种全球语言', body: '完整 RTL/LTR 支持：阿拉伯语、英语、西班牙语、法语、德语、意大利语、葡萄牙语、俄语、中文、日语、韩语、印地语、孟加拉语、土耳其语与印度尼西亚语。' },
+      { title: '支持 16 种全球语言', body: '完整 RTL/LTR 支持：阿拉伯语、英语、西班牙语、法语、德语、葡萄牙语（巴西）、意大利语、俄语、中文、日语、韩语、印地语、孟加拉语、土耳其语、印度尼西亚语与乌尔都语。' },
     ],
     visionHeading: '我们的愿景',
     visionBody: 'Image Solutions 隶属于 Functivo 数字生态，致力于用纯净高效的工具简化日常数字工作。',
@@ -1472,7 +1589,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'プライバシー最優先', body: '137ツールがブラウザ内で100%ローカル動作し、ファイルは端末外へ送信されません。' },
       { title: '6分野・139ツール', body: 'ソフトのインストール不要ですぐに使えます。' },
-      { title: '世界15言語に対応', body: 'アラビア語・英語・スペイン語・フランス語・ドイツ語・イタリア語・ポルトガル語・ロシア語・中国語・日本語・韓国語・ヒンディー語・ベンガル語・トルコ語・インドネシア語に対応。' },
+      { title: '世界16言語に対応', body: 'アラビア語・英語・スペイン語・フランス語・ドイツ語・ポルトガル語（BR）・イタリア語・ロシア語・中国語・日本語・韓国語・ヒンディー語・ベンガル語・トルコ語・インドネシア語・ウルドゥー語に対応。' },
     ],
     visionHeading: '私たちのビジョン',
     visionBody: 'Image Solutions は Functivo デジタルエコシステムの一部として、日々の作業をシンプルかつ安全にすることを目指しています。',
@@ -1488,7 +1605,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: '개인정보 우선', body: '137개 도구가 업로드 없이 브라우저에서 100% 로컬로 작동합니다.' },
       { title: '6개 분야 139개 도구', body: '별도 소프트웨어 설치 없이 바로 사용할 수 있습니다.' },
-      { title: '전 세계 15개 언어', body: '아랍어, 영어, 스페인어, 프랑스어, 독일어, 이탈리아어, 포르투갈어, 러시아어, 중국어, 일본어, 한국어, 힌디어, 벵골어, 튀르키예어, 인도네시아어를 완벽 지원합니다.' },
+      { title: '전 세계 16개 언어', body: '아랍어, 영어, 스페인어, 프랑스어, 독일어, 포르투갈어(BR), 이탈리아어, 러시아어, 중국어, 일본어, 한국어, 힌디어, 벵골어, 튀르키예어, 인도네시아어, 우르두어를 완벽 지원합니다.' },
     ],
     visionHeading: '우리의 비전',
     visionBody: 'Image Solutions는 Functivo 디지털 생태계의 일원으로, 일상 작업을 빠르고 안전하게 단순화합니다.',
@@ -1504,7 +1621,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'Önce Gizlilik', body: '137 araç dosyalarınız cihazınızdan çıkmadan tarayıcınızda %100 yerel çalışır.' },
       { title: '6 Bölümde 139 Araç', body: 'Program kurmaya gerek kalmadan anında kullanıma hazır.' },
-      { title: '15 Küresel Dil', body: 'Arapça, İngilizce, İspanyolca, Fransızca, Almanca, İtalyanca, Portekizce, Rusça, Çince, Japonca, Korece, Hintçe, Bengalce, Türkçe ve Endonezce desteği.' },
+      { title: '16 Küresel Dil', body: 'Arapça, İngilizce, İspanyolca, Fransızca, Almanca, Portekizce (BR), İtalyanca, Rusça, Çince, Japonca, Korece, Hintçe, Bengalce, Türkçe, Endonezce ve Urduca desteği.' },
     ],
     visionHeading: 'Vizyonumuz',
     visionBody: 'Functivo dijital ekosisteminin parçası olan Image Solutions, günlük dijital işleri hız ve güvenle sadeleştirmeyi amaçlar.',
@@ -1520,7 +1637,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'Privacy al primo posto', body: '137 strumenti funzionano al 100% in locale nel browser senza caricare file.' },
       { title: '139 strumenti in 6 sezioni', body: 'Subito pronti all’uso senza installare alcun software.' },
-      { title: '15 lingue globali', body: 'Supporto completo RTL/LTR in arabo, inglese, spagnolo, francese, tedesco, italiano, portoghese, russo, cinese, giapponese, coreano, hindi, bengalese, turco e indonesiano.' },
+      { title: '16 lingue globali', body: 'Supporto completo RTL/LTR in arabo, inglese, spagnolo, francese, tedesco, portoghese (BR), italiano, russo, cinese, giapponese, coreano, hindi, bengalese, turco, indonesiano e urdu.' },
     ],
     visionHeading: 'La nostra visione',
     visionBody: 'Image Solutions fa parte dell’ecosistema digitale Functivo e nasce per semplificare il lavoro quotidiano con velocità e tutela della privacy.',
@@ -1536,7 +1653,7 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'গোপনীয়তা অগ্রাধিকার', body: '১৩৭টি টুল ফাইল আপলোড ছাড়াই আপনার ব্রাউজারে ১০০% লোকালি কাজ করে।' },
       { title: '৬টি বিভাগে ১৩৯টি টুল', body: 'কোনো সফটওয়্যার ইনস্টল ছাড়াই তাৎক্ষণিক ব্যবহারের জন্য প্রস্তুত।' },
-      { title: '১৫টি বৈশ্বিক ভাষা', body: 'আরবি, ইংরেজি, স্প্যানিশ, ফরাসি, জার্মান, ইতালীয়, পর্তুগিজ, রুশ, চীনা, জাপানি, কোরিয়ান, হিন্দি, বাংলা, তুর্কি ও ইন্দোনেশীয় ভাষায় পূর্ণ সমর্থন।' },
+      { title: '১৬টি বৈশ্বিক ভাষা', body: 'আরবি, ইংরেজি, স্প্যানিশ, ফরাসি, জার্মান, পর্তুগিজ (BR), ইতালীয়, রুশ, চীনা, জাপানি, কোরিয়ান, হিন্দি, বাংলা, তুর্কি, ইন্দোনেশীয় ও উর্দু ভাষায় পূর্ণ সমর্থন।' },
     ],
     visionHeading: 'আমাদের লক্ষ্য',
     visionBody: 'Functivo ডিজিটাল ইকোসিস্টেমের অংশ হিসেবে Image Solutions প্রতিদিনের ডিজিটাল কাজকে দ্রুত, সহজ ও নিরাপদ করতে প্রতিশ্রুতিবদ্ধ।',
@@ -1552,11 +1669,27 @@ export const ABOUT_CONTACT_CONTENT: Record<Language, AboutPageContent> = {
     pillars: [
       { title: 'Privasi Utama', body: '137 alat berjalan 100% secara lokal di browser Anda tanpa mengunggah file.' },
       { title: '139 Alat di 6 Divisi', body: 'Siap digunakan seketika tanpa perlu memasang perangkat lunak.' },
-      { title: '15 Bahasa Global', body: 'Dukungan penuh RTL/LTR untuk Arab, Inggris, Spanyol, Prancis, Jerman, Italia, Portugis, Rusia, Mandarin, Jepang, Korea, Hindi, Bengali, Turki, dan Indonesia.' },
+      { title: '16 Bahasa Global', body: 'Dukungan penuh RTL/LTR untuk Arab, Inggris, Spanyol, Prancis, Jerman, Portugis (BR), Italia, Rusia, Mandarin, Jepang, Korea, Hindi, Bengali, Turki, Indonesia, dan Urdu.' },
     ],
     visionHeading: 'Visi Kami',
     visionBody: 'Sebagai bagian dari ekosistem digital Functivo, Image Solutions bertujuan menyederhanakan tugas harian dengan cepat, bersih, dan aman.',
     contactHeading: 'Hubungi Kami',
     contactLead: 'Hubungi kami kapan saja untuk saran fitur, kemitraan bisnis, atau laporan teknis.',
+  },
+  ur: {
+    metaTitle: 'تعارف اور رابطہ | Image Solutions',
+    metaDescription: 'Image Solutions کے وژن، 139 ٹولز اور ہماری ٹیم سے رابطے کے طریقے کے بارے میں جانیں۔',
+    eyebrow: 'پلیٹ فارم کا تعارف',
+    title: 'Image Solutions کا تعارف اور رابطہ',
+    lead: 'ہم تصاویر، PDF، فائلوں، متن، Excel اور رنگ ڈیزائن کے لیے 139 عملی ٹولز کو ایک تیز، صاف اور رازداری کا احترام کرنے والے ورک اسپیس میں پیش کرتے ہیں۔',
+    pillars: [
+      { title: 'رازداری اولین ترجیح', body: '137 ٹولز آپ کے براؤزر میں 100% مقامی طور پر کام کرتے ہیں اور فائلیں آپ کے آلے سے باہر نہیں جاتیں۔' },
+      { title: '6 شعبوں میں 139 ٹولز', body: 'کسی بھی سافٹ ویئر انسٹال کیے بغیر فوری استعمال کے لیے تیار۔' },
+      { title: '16 عالمی زبانیں', body: 'عربی، انگریزی، ہسپانوی، فرانسیسی، جرمن، پرتگالی (BR)، اطالوی، روسی، چینی، جاپانی، کوریائی، ہندی، بنگالی، ترکی، انڈونیشیائی اور اردو میں مکمل RTL/LTR معاونت۔' },
+    ],
+    visionHeading: 'ہمارا وژن',
+    visionBody: 'Functivo ڈیجیٹل ایکو سسٹم کے حصے کے طور پر، Image Solutions کا مقصد روزمرہ کے ڈیجیٹل کاموں کو تیز، سادہ اور محفوظ بنانا ہے۔',
+    contactHeading: 'ہم سے رابطہ کریں',
+    contactLead: 'تجاویز، کاروباری شراکت داری یا تکنیکی رپورٹس کے لیے کسی بھی وقت ہم سے رابطہ کریں۔',
   },
 };

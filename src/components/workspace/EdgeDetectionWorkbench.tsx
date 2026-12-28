@@ -22,6 +22,7 @@ import {
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
 import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
 import { ZoomPanViewport } from './ZoomPanViewport.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 const METHODS: EdgeMethod[] = ['canny', 'xdog', 'log', 'gradient'];
 const OPERATORS: GradientOperator[] = ['sobel', 'scharr', 'prewitt', 'roberts'];
@@ -39,7 +40,7 @@ const MAX_PREVIEW_DIM = 900;
 export function EdgeDetectionWorkbench() {
   const { lang } = useApp();
   const ui = EDGE_DETECTION_UI[lang] ?? EDGE_DETECTION_UI.en;
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [opts, setOpts] = useState<EdgeDetectionOptions>(DEFAULT_EDGE_OPTIONS);

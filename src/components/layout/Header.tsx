@@ -167,7 +167,7 @@ export function Header() {
               </kbd>
             </button>
 
-            {/* 15-Language Dropdown Selector */}
+            {/* 16-Language Dropdown Selector */}
             <div ref={langMenuRef} className="relative">
               <button
                 type="button"
@@ -192,7 +192,7 @@ export function Header() {
               {langMenuOpen && (
                 <ul
                   role="menu"
-                  aria-label={t('اللغات المتاحة (15 لغة)', 'Supported languages (15)')}
+                  aria-label={t('اللغات المتاحة (16 لغة)', 'Supported languages (16)')}
                   className="absolute end-0 z-50 mt-1.5 max-h-[75vh] w-56 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-xl"
                 >
                   {SUPPORTED_LANGUAGES.map((item) => {

@@ -45,6 +45,7 @@ import {
   type RenderedPdfPageImage,
 } from '../../lib/pdfToImagesBrowser.ts';
 import { UploadSourceMenu } from '../upload/UploadSourceMenu.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 export type PdfImagesWorkbenchTab = 'images-to-pdf' | 'pdf-to-images';
 
@@ -533,8 +534,8 @@ export function PdfImagesWorkbench({ initialTab = 'images-to-pdf' }: PdfImagesWo
     triggerBytesDownload(zipBytes, 'application/zip', `${cleanBase}-${exportFormat}-${exportDpi}dpi.zip`);
   };
 
-  const PrevIcon = lang === 'ar' ? ArrowRight : ArrowLeft;
-  const NextIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const PrevIcon = isRtlLanguage(lang) ? ArrowRight : ArrowLeft;
+  const NextIcon = isRtlLanguage(lang) ? ArrowLeft : ArrowRight;
 
   return (
     <section

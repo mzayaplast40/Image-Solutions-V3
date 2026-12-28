@@ -370,21 +370,21 @@ export function buildSitemapXml(origin: string): string {
     }
   };
 
-  // Home page (default + 15 languages)
+  // Home page (default + 16 languages)
   pushMultilingualGroup('/', defaultLastmod, 'daily', '1.0');
 
-  // AI Governance & Legal / About pages (default + 15 languages)
+  // AI Governance & Legal / About pages (default + 16 languages)
   pushMultilingualGroup('/ai-governance', defaultLastmod, 'monthly', '0.7');
   for (const legalPath of ['/privacy-policy', '/terms-of-use', '/about-contact']) {
     pushMultilingualGroup(legalPath, defaultLastmod, 'monthly', '0.6');
   }
 
-  // All 6 section hubs (default + 15 languages)
+  // All 6 section hubs (default + 16 languages)
   for (const section of SECTIONS) {
     pushMultilingualGroup(`/sections/${section.id}`, defaultLastmod, 'weekly', '0.9');
   }
 
-  // All active SEO tool routes & sub-routes (default + 15 languages)
+  // All active SEO tool routes & sub-routes (default + 16 languages)
   for (const seoEntry of SEO_TOOLS_LIST) {
     const tool = TOOLS.find((t) => t.id === seoEntry.toolId);
     if (tool && tool.status !== 'available') continue;
@@ -448,7 +448,7 @@ Disallow: /api/`
     )
     .join('\n\n');
 
-  return `# Robots & AI Discovery Policy — Image Solutions (15 languages)
+  return `# Robots & AI Discovery Policy — Image Solutions (16 languages)
 User-agent: *
 Allow: /
 Allow: /llms.txt
@@ -648,7 +648,7 @@ export function applyPageSeo(payload: PageSeoPayload): void {
   // Canonical
   upsertLinkTag('canonical', canonicalUrl);
 
-  // Hreflang alternate tags for all 15 supported global languages + x-default
+  // Hreflang alternate tags for all 16 supported global languages + x-default
   const cleanBase = stripLangPrefix(payload.canonicalPath);
   const buildDefaultHreflang = (): HreflangPaths => {
     const map = {} as HreflangPaths;

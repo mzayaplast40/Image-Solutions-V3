@@ -36,6 +36,7 @@ import {
 } from '../../lib/aiBgRemoverEngine.ts';
 import { QuickShortcutsStrip, StickyActionToolbar } from './ExcelWorkspaceChrome.tsx';
 import { ZoomPanViewport } from './ZoomPanViewport.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 type RightTab = 'segment' | 'replace' | 'brush';
 type BrushMode = 'none' | 'keep' | 'erase';
@@ -86,7 +87,7 @@ function drawCoverImage(
 export function AiBackgroundRemoverWorkbench() {
   const { lang } = useApp();
   const ui = AI_BG_REMOVER_UI[lang] || AI_BG_REMOVER_UI.en;
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const bgImageInputRef = useRef<HTMLInputElement | null>(null);

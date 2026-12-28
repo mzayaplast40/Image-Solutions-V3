@@ -231,6 +231,17 @@ const PALETTE_LABELS: Record<Language, QuickSearchLabels> = {
     closeHint: 'Tutup',
     quickJumpHint: 'Pintasan',
   },
+  ur: {
+    resultsCount: (n) => `تلاش کے نتائج (${n})`,
+    favoritesRecentPopular: 'پسندیدہ، حالیہ اور مقبول',
+    popularTools: 'مقبول ٹولز',
+    emptyTitle: (q) => `«${q}» کے لیے کوئی ٹول نہیں ملا`,
+    emptyHint: 'آزمائیں: کمپریس، سائز، کراپ، کنورٹ، PDF، رنگ',
+    navHint: 'منتقل ہوں',
+    openHint: 'کھولیں',
+    closeHint: 'بند کریں',
+    quickJumpHint: 'فوری رسائی',
+  },
 };
 
 export function openQuickSearchModal() {

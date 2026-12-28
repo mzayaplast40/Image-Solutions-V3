@@ -45,6 +45,7 @@ import {
 } from '../../lib/pdfPagesEngine.ts';
 import { renderPdfThumbnails } from '../../lib/pdfThumbnails.ts';
 import { HistoryControls } from './HistoryControls.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 export type PdfWorkbenchTab = 'merge' | 'split' | 'organize';
 
@@ -634,8 +635,8 @@ export function PdfPagesWorkbench({ initialTab = 'organize' }: PdfPagesWorkbench
     }
   };
 
-  const PrevIcon = lang === 'ar' ? ArrowRight : ArrowLeft;
-  const NextIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const PrevIcon = isRtlLanguage(lang) ? ArrowRight : ArrowLeft;
+  const NextIcon = isRtlLanguage(lang) ? ArrowLeft : ArrowRight;
 
   return (
     <section

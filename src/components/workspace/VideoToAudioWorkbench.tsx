@@ -38,6 +38,7 @@ import {
 import { formatBytes } from '../../lib/imageEngine.ts';
 import { QuickShortcutsStrip, StickyActionToolbar } from './ExcelWorkspaceChrome.tsx';
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 type WorkspaceMode = 'audio' | 'compress';
 
@@ -52,7 +53,7 @@ interface TrackMeta {
 export function VideoToAudioWorkbench() {
   const { lang, t } = useApp();
   const ui = VIDEO_COMPRESSOR_UI[lang] || VIDEO_COMPRESSOR_UI.en;
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const compressAbortRef = useRef<AbortController | null>(null);
 

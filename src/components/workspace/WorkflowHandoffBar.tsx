@@ -30,6 +30,7 @@ const WORKFLOW_HEADING_BY_LANG: Record<Language, string> = {
   bn: 'অন্য টুল দিয়ে চালিয়ে যান',
   tr: 'Başka bir araçla devam et',
   id: 'Lanjutkan dengan alat lain',
+  ur: 'کسی دوسرے ٹول کے ساتھ جاری رکھیں',
 };
 
 interface WorkflowHandoffBarProps {

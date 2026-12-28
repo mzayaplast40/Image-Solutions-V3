@@ -30,6 +30,7 @@ import {
   type SiteAuditSummary,
 } from '../../lib/siteImageAuditEngine.ts';
 import { UploadSourceMenu } from '../upload/UploadSourceMenu.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 type AuditMode = 'url' | 'local-files' | 'html-paste';
 type IssueFilter = 'all' | 'savings' | 'legacy' | 'lazy' | 'alt';
@@ -81,7 +82,7 @@ async function measureRealWebpBlobSize(file: File): Promise<{ webpBytes: number;
 
 export function SiteImageAuditWorkbench() {
   const { lang, t } = useApp();
-  const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const ArrowIcon = isRtlLanguage(lang) ? ArrowLeft : ArrowRight;
 
   const [mode, setMode] = useState<AuditMode>('url');
   const [siteUrl, setSiteUrl] = useState('');

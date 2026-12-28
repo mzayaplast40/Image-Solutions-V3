@@ -27,6 +27,7 @@ import {
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
 import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
 import { ZoomPanViewport } from './ZoomPanViewport.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 const MATRIX_SIZES: KernelSize[] = [3, 5, 7];
 const EDGE_MODES: EdgeHandling[] = ['extend', 'mirror', 'wrap', 'transparent'];
@@ -35,7 +36,7 @@ const MAX_PREVIEW_DIM = 760;
 export function ConvolutionKernelWorkbench() {
   const { lang } = useApp();
   const ui = CONVOLUTION_UI[lang] ?? CONVOLUTION_UI.en;
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const outputCanvasRef = useRef<HTMLCanvasElement | null>(null);
 

@@ -10,8 +10,8 @@ export type Language =
   | 'es'
   | 'fr'
   | 'de'
-  | 'it'
   | 'pt'
+  | 'it'
   | 'ru'
   | 'zh'
   | 'ja'
@@ -19,7 +19,8 @@ export type Language =
   | 'hi'
   | 'bn'
   | 'tr'
-  | 'id';
+  | 'id'
+  | 'ur';
 
 export type ThemeMode = 'dark' | 'light';
 

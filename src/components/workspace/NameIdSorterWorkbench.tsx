@@ -44,6 +44,7 @@ import {
   QuickShortcutsStrip,
   StickyActionToolbar,
 } from './ExcelWorkspaceChrome.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 const SORT_MODE_LIST: SortMode[] = [
   'name-asc',
@@ -70,7 +71,7 @@ function triggerBlobDownload(blob: Blob, filename: string) {
 
 export function NameIdSorterWorkbench() {
   const { lang } = useApp();
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const ui = NATIONAL_ID_SORTER_UI[lang] ?? NATIONAL_ID_SORTER_UI.en;
   const chrome = EXCEL_CHROME_LABELS[lang] ?? EXCEL_CHROME_LABELS.en;
 

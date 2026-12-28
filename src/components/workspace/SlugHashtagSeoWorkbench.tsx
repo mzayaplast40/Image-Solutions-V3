@@ -23,6 +23,7 @@ import {
   QuickShortcutsStrip,
   StickyActionToolbar,
 } from './ExcelWorkspaceChrome.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 function downloadCsv(content: string, filename: string) {
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
@@ -39,7 +40,7 @@ function downloadCsv(content: string, filename: string) {
 export function SlugHashtagSeoWorkbench() {
   const { lang } = useApp();
   const ui = SLUG_HASHTAG_SEO_UI[lang];
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
 
   const initialSample = getSampleSeoText(isRtl);
   const [title, setTitle] = useState(initialSample.title);

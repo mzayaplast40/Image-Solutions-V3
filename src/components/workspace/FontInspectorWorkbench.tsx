@@ -10,6 +10,7 @@ import {
 } from '../../lib/fontInspectorEngine.ts';
 import { textToDataFile } from '../../lib/workflowHandoff.ts';
 import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 const PREVIEW_PRESETS = {
   arabic: 'حلول الصور — منصة أدوات سريعة واحترافية تعمل محلياً بالكامل ٢٠٢٦',
@@ -25,7 +26,7 @@ const GLYPH_SPECIMEN =
 export function FontInspectorWorkbench() {
   const { lang } = useApp();
   const ui = FONT_INSPECTOR_UI[lang] ?? FONT_INSPECTOR_UI.en;
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [meta, setMeta] = useState<FontMetadata | null>(null);

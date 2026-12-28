@@ -34,7 +34,7 @@ export interface VideoCompressorUiStrings {
   outputSettings: string;
 }
 
-export const VIDEO_COMPRESSOR_UI: Record<Language, VideoCompressorUiStrings> = {
+const _VIDEO_COMPRESSOR_UI_BASE: Record<Exclude<Language, 'ur'>, VideoCompressorUiStrings> = {
   ar: {
     tabAudio: 'استخراج الصوت (MP3 / WAV)',
     tabCompress: 'ضغط الفيديو الخفيف',
@@ -529,5 +529,41 @@ export const VIDEO_COMPRESSOR_UI: Record<Language, VideoCompressorUiStrings> = {
     compressError: 'Video gagal dikompres di browser. Coba file MP4 atau WebM standar.',
     dropHintCompress: 'MP4, WebM, & MOV — kompres untuk WhatsApp/email atau ekstrak MP3/WAV 100% lokal.',
     outputSettings: 'Pengaturan Kompresi',
+  },
+};
+export const VIDEO_COMPRESSOR_UI: Record<Language, VideoCompressorUiStrings> = {
+  ..._VIDEO_COMPRESSOR_UI_BASE,
+  ur: {
+    tabAudio: 'آڈیو نکالیں (MP3 / WAV)',
+    tabCompress: 'ویڈیو کمپریس کریں',
+    uploadBtn: 'ویڈیو منتخب کریں',
+    newFile: 'نئی فائل',
+    quickLabel: 'فوری پری سیٹس',
+    presetWhatsapp: 'واٹس ایپ (480p)',
+    presetEmail: 'ای میل (720p)',
+    presetBalanced: 'متوازن HD',
+    presetHd: 'ہائی 1080p',
+    presetUltraSmall: 'انتہائی چھوٹا (360p)',
+    compressAction: 'ویڈیو کمپریشن شروع کریں',
+    compressing: 'ویڈیو مقامی طور پر کمپریس ہو رہی ہے...',
+    cancel: 'منسوخ کریں',
+    downloadCompressed: 'کمپریس شدہ ویڈیو ڈاؤن لوڈ کریں',
+    resolutionLabel: 'ہدف ریزولوشن (چھوٹا رخ)',
+    resolutionOriginal: 'اصل سائز',
+    bitrateLabel: 'ویڈیو بٹ ریٹ (kbps)',
+    fpsLabel: 'فریم ریٹ (FPS)',
+    muteAudio: 'سائز مزید کم کرنے کے لیے آڈیو میوٹ / ہٹائیں',
+    preferMp4: 'اگر براؤزر سپورٹ کرے تو MP4 کو ترجیح دیں',
+    estSizeLabel: 'تخمینی آؤٹ پٹ سائز:',
+    originalSize: 'اصل',
+    newSize: 'کمپریس شدہ',
+    savedLabel: 'بچت',
+    largerNote: 'تجویز: اصل فائل سے چھوٹا بنانے کے لیے بٹ ریٹ یا ریزولوشن کم کریں۔',
+    realtimeNote: 'انکوڈنگ آپ کے براؤزر (MediaRecorder) میں ریئل ٹائم میں ہوتی ہے — اس ٹیب کو فعال رکھیں۔',
+    formatLabel: 'فعال آؤٹ پٹ کوڈیک',
+    compressDone: 'ویڈیو کامیابی سے کمپریس ہو گئی',
+    compressError: 'اس براؤزر میں ویڈیو کمپریس نہیں ہو سکی۔ معیاری MP4 یا WebM فائل آزمائیں۔',
+    dropHintCompress: 'MP4، WebM، اور MOV سپورٹ — واٹس ایپ/ای میل کے لیے کمپریس کریں یا 100٪ لوکل MP3/WAV آڈیو نکالیں۔',
+    outputSettings: 'ویڈیو کمپریشن ترتیبات',
   },
 };

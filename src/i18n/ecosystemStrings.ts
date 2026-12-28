@@ -310,4 +310,23 @@ export const ECOSYSTEM_STRINGS: Record<Language, EcosystemStrings> = {
     footerStatsSummary: (total, local, cloud) =>
       `${total} alat aktif · ${local} lokal · ${cloud} cloud`,
   },
+  ur: {
+    nextStepTitle: 'تجویز کردہ اگلا مرحلہ',
+    nextStepSubtitle: 'تیار شدہ فائل کو دوبارہ ڈاؤن لوڈ اور اپ لوڈ کیے بغیر براہِ راست اگلے ٹول میں بھیجیں۔',
+    readyFileLabel: 'منتقل کرنے کے لیے تیار',
+    openWithFileCta: 'فائل کے ساتھ کھولیں',
+    dismissLabel: 'بند کریں',
+    chainedBannerPrefix: 'فائل خودکار طور پر تیار ہے:',
+    clearChainOutput: 'محفوظ شدہ فائل صاف کریں',
+    switcherAriaLabel: 'Functivo ایکو سسٹم کے پلیٹ فارمز کے درمیان سوئچ کریں',
+    switcherTitle: 'Functivo ایکو سسٹم',
+    switcherSubtitle: 'ہمارے منسلک پلیٹ فارمز پر تیزی سے جائیں',
+    currentPlatformTitle: 'تصاویر اور فائلوں کے حل',
+    currentPlatformDesc: (total, local, cloud) =>
+      `${total} مخصوص ٹولز (${local} براؤزر میں مقامی + ${cloud} کلاؤڈ معاون)۔`,
+    activeNowBadge: 'ابھی فعال',
+    openPlatformLabel: 'پلیٹ فارم کھولیں',
+    footerStatsSummary: (total, local, cloud) =>
+      `${total} فعال ٹولز · ${local} مقامی · ${cloud} کلاؤڈ`,
+  },
 };

@@ -28,6 +28,7 @@ import {
 } from '../../lib/markdownEditorEngine.ts';
 import { useHistory } from '../../hooks/useHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 function renderInlineReact(tokens: InlineToken[], keyPrefix: string): React.ReactNode {
   return tokens.map((tok, i) => {
@@ -157,7 +158,7 @@ export function LiveMarkdownWorkbench() {
   });
   const markdown = mdHistory.state;
   const setMarkdown = mdHistory.set;
-  const [docDir, setDocDir] = useState<'rtl' | 'ltr'>(lang === 'ar' ? 'rtl' : 'ltr');
+  const [docDir, setDocDir] = useState<'rtl' | 'ltr'>(isRtlLanguage(lang) ? 'rtl' : 'ltr');
   const [copiedHtml, setCopiedHtml] = useState(false);
 
   const blocks = useMemo(() => parseMarkdownBlocks(markdown), [markdown]);

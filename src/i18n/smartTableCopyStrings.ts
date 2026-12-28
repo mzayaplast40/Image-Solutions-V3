@@ -17,7 +17,7 @@ export interface SmartTableCopyStrings {
   doubleClickHint: string;
 }
 
-export const SMART_TABLE_COPY_UI: Record<Language, SmartTableCopyStrings> = {
+const _SMART_TABLE_COPY_UI_BASE: Record<Exclude<Language, 'ur'>, SmartTableCopyStrings> = {
   ar: {
     includeHeaderLabel: 'نسخ العمود:',
     withHeader: 'مع العنوان',
@@ -257,5 +257,24 @@ export const SMART_TABLE_COPY_UI: Record<Language, SmartTableCopyStrings> = {
     copiedRowsToast: (n) => `${n} baris terpilih disalin`,
     selectedCountLabel: (n) => `${n} baris dipilih`,
     doubleClickHint: 'Arahkan kursor atau klik ganda sel untuk menyalin',
+  },
+};
+export const SMART_TABLE_COPY_UI: Record<Language, SmartTableCopyStrings> = {
+  ..._SMART_TABLE_COPY_UI_BASE,
+  ur: {
+    includeHeaderLabel: 'کالم کاپی:',
+    withHeader: 'ہیڈر کے ساتھ',
+    withoutHeader: 'ہیڈر کے بغیر',
+    copyColumnTitle: (col) => `مکمل کالم "${col}" کاپی کریں`,
+    copyCellTitle: 'سیل کی قدر کاپی کریں',
+    selectAllTitle: 'تمام نظر آنے والی قطاریں منتخب / غیر منتخب کریں',
+    selectRowTitle: 'قطار منتخب کریں',
+    copySelectedRows: (n) => `منتخب قطاریں کاپی کریں (${n})`,
+    clearSelection: 'انتخاب صاف کریں',
+    copiedColumnToast: (col) => `کالم "${col}" کاپی ہو گیا`,
+    copiedCellToast: 'سیل کاپی ہو گیا',
+    copiedRowsToast: (n) => `${n} منتخب قطاریں کاپی ہو گئیں`,
+    selectedCountLabel: (n) => `${n} قطاریں منتخب ہیں`,
+    doubleClickHint: 'کاپی کرنے کے لیے کسی بھی سیل پر ماؤس لائیں یا ڈبل کلک کریں',
   },
 };

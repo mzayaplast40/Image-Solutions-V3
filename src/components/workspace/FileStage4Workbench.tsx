@@ -44,6 +44,7 @@ import {
   parseSqlFileOrTextBrowser,
   splitFileBrowser,
 } from '../../lib/fileStage4Browser.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 interface FileStage4WorkbenchProps {
   initialMode?: FileStage4Mode;
@@ -94,7 +95,7 @@ export function FileStage4Workbench({
   initialHashSubMode = 'checksum',
 }: FileStage4WorkbenchProps) {
   const { lang } = useApp();
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const [mode, setMode] = useState<FileStage4Mode>(initialMode);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);

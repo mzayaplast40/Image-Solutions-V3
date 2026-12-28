@@ -45,8 +45,8 @@ export const SUPPORTED_LANGUAGES: readonly LanguageMeta[] = [
   { code: 'es', shortLabel: 'ES', flag: '🇪🇸', nativeName: 'Español', englishName: 'Spanish', dir: 'ltr', ogLocale: 'es_ES' },
   { code: 'fr', shortLabel: 'FR', flag: '🇫🇷', nativeName: 'Français', englishName: 'French', dir: 'ltr', ogLocale: 'fr_FR' },
   { code: 'de', shortLabel: 'DE', flag: '🇩🇪', nativeName: 'Deutsch', englishName: 'German', dir: 'ltr', ogLocale: 'de_DE' },
+  { code: 'pt', shortLabel: 'PT', flag: '🇧🇷', nativeName: 'Português (BR)', englishName: 'Portuguese (Brazil)', dir: 'ltr', ogLocale: 'pt_BR' },
   { code: 'it', shortLabel: 'IT', flag: '🇮🇹', nativeName: 'Italiano', englishName: 'Italian', dir: 'ltr', ogLocale: 'it_IT' },
-  { code: 'pt', shortLabel: 'PT', flag: '🇧🇷', nativeName: 'Português', englishName: 'Portuguese', dir: 'ltr', ogLocale: 'pt_BR' },
   { code: 'ru', shortLabel: 'RU', flag: '🇷🇺', nativeName: 'Русский', englishName: 'Russian', dir: 'ltr', ogLocale: 'ru_RU' },
   { code: 'zh', shortLabel: 'ZH', flag: '🇨🇳', nativeName: '中文', englishName: 'Chinese', dir: 'ltr', ogLocale: 'zh_CN' },
   { code: 'ja', shortLabel: 'JA', flag: '🇯🇵', nativeName: '日本語', englishName: 'Japanese', dir: 'ltr', ogLocale: 'ja_JP' },
@@ -55,6 +55,7 @@ export const SUPPORTED_LANGUAGES: readonly LanguageMeta[] = [
   { code: 'bn', shortLabel: 'BN', flag: '🇧🇩', nativeName: 'বাংলা', englishName: 'Bengali', dir: 'ltr', ogLocale: 'bn_BD' },
   { code: 'tr', shortLabel: 'TR', flag: '🇹🇷', nativeName: 'Türkçe', englishName: 'Turkish', dir: 'ltr', ogLocale: 'tr_TR' },
   { code: 'id', shortLabel: 'ID', flag: '🇮🇩', nativeName: 'Bahasa Indonesia', englishName: 'Indonesian', dir: 'ltr', ogLocale: 'id_ID' },
+  { code: 'ur', shortLabel: 'UR', flag: '🇵🇰', nativeName: 'اردو', englishName: 'Urdu', dir: 'rtl', ogLocale: 'ur_PK' },
 ] as const;
 
 export const SUPPORTED_LANG_CODES: readonly Language[] = SUPPORTED_LANGUAGES.map((l) => l.code);
@@ -69,13 +70,17 @@ export function getLanguageMeta(code: Language): LanguageMeta {
   return SUPPORTED_LANGUAGES.find((l) => l.code === code) ?? SUPPORTED_LANGUAGES[1];
 }
 
+export function isRtlLanguage(code: Language): boolean {
+  return getLanguageMeta(code).dir === 'rtl';
+}
+
 export function extractLangPrefix(pathname: string): Language | undefined {
   const first = pathname.split('/')[1];
   return isSupportedLanguage(first) ? first : undefined;
 }
 
 export function stripLangPrefix(pathname: string): string {
-  const clean = pathname.replace(/^\/(ar|en|es|fr|de|it|pt|ru|zh|ja|ko|hi|bn|tr|id)(?=\/|$)/, '');
+  const clean = pathname.replace(/^\/(ar|en|es|fr|de|pt|it|ru|zh|ja|ko|hi|bn|tr|id|ur)(?=\/|$)/, '');
   return clean || '/';
 }
 
@@ -951,6 +956,60 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     advertisementLabel: 'Iklan',
     newBadge: 'Baru',
   },
+  ur: {
+    brandTitle: 'Image Solutions',
+    navHome: 'ہوم',
+    navImage: 'تصاویر',
+    navPdf: 'PDF',
+    navFiles: 'فائلیں',
+    navText: 'متن',
+    navExcel: 'Excel',
+    navColors: 'رنگ',
+    navSearch: 'تلاش',
+    openEditor: 'ایڈیٹر کھولیں',
+    privacyBadgeFull: '100% نجی · آپ کی فائلیں براؤزر کے اندر مقامی طور پر پروسیس ہوتی ہیں اور کسی سرور پر اپ لوڈ نہیں ہوتیں',
+    privacyBadgeShort: '100% نجی · براؤزر میں مقامی پروسیسنگ',
+    cloudBadgeFull: 'محفوظ کلاؤڈ پروسیسنگ · بغیر مستقل اسٹوریج کے اسٹیٹ لیس سرور استعمال ہوتا ہے',
+    lightMode: 'روشن',
+    darkMode: 'تاریک',
+    searchShortcutLabel: 'تلاش',
+    heroEyebrow: 'متحدہ ٹولز پلیٹ فارم · تیز مقامی پروسیسنگ',
+    heroTitle: 'تصاویر، PDF، فائلوں، متن اور Excel کے تمام حل ایک ہی ورک اسپیس میں',
+    heroSubtitle: 'تصویر کا سائز تبدیل کرنا، کراپ، کمپریشن، فارمیٹ تبدیلی، بیچ پروسیسنگ اور 4K تک AI تصویر سازی براہِ راست اپنے براؤزر میں فوری شروع کریں۔',
+    heroPrimaryCta: 'امیج ایڈیٹر کھولیں',
+    heroSecondaryCta: '1K / 2K / 4K AI تصاویر بنائیں',
+    searchPlaceholder: 'ٹول تلاش کریں: سائز بدلیں، کمپریس، کراپ، WebP، PDF، Excel…',
+    divisionsHeading: 'پلیٹ فارم کے چھ بنیادی شعبے',
+    divisionsSubheading: 'ہر شعبے کا اپنا مخصوص صفحہ، ماہرانہ ٹولز اور فائل کے مطابق موزوں ورک اسپیس موجود ہے۔',
+    exploreDivision: 'شعبہ دیکھیں',
+    catalogTitle: (n) => `نمایاں فعال ٹولز (${n})`,
+    catalogSubtitle: 'یہ تمام ٹولز وقف شدہ SEO لنکس کے ساتھ براہِ راست آپ کے براؤزر میں فوری کام کرتے ہیں۔',
+    allLabel: (n) => `سب (${n})`,
+    allCategories: 'تمام زمرے',
+    showMore: (n) => `مزید دکھائیں (+${n})`,
+    showLess: 'کم دکھائیں',
+    showingCount: (s, tot) => `${tot} میں سے ${s} ٹولز دکھائے جا رہے ہیں`,
+    homeBreadcrumb: 'ہوم',
+    inputFormats: 'تائید شدہ ان پٹ فارمیٹس',
+    outputFormats: 'آؤٹ پٹ فارمیٹس',
+    maxFileLimit: 'فائل کا زیادہ سے زیادہ سائز',
+    executionPrivacy: 'پروسیسنگ اور رازداری',
+    localEngine: '100% مقامی — سرور پر اپ لوڈ نہیں',
+    serverEngine: 'اسٹیٹ لیس سرور API (store: false)',
+    faqTitle: (name) => `${name} — اکثر پوچھے جانے والے سوالات`,
+    faqSubtitle: 'استعمال کے طریقے، تائید شدہ فارمیٹس اور رازداری سے متعلق واضح جوابات۔',
+    relatedTools: 'متعلقہ ٹولز',
+    openTool: 'ٹول کھولیں',
+    sisterPlatformsHeading: 'ہمارے ساتھی پلیٹ فارمز',
+    stepsHeading: (name) => `${name} کو 3 مراحل میں استعمال کرنے کا طریقہ`,
+    keywordsLabel: 'مقبول تلاشیاں:',
+    backToHome: 'ہوم پر واپس جائیں',
+    favorites: 'پسندیدہ',
+    recentlyUsed: 'حالیہ استعمال شدہ',
+    clearHistory: 'صاف کریں',
+    advertisementLabel: 'اشتہار',
+    newBadge: 'نیا',
+  },
 };
 
 const SECTION_TRANSLATIONS: Record<
@@ -1164,6 +1223,22 @@ const SECTION_TRANSLATIONS: Record<
       description: 'Tabel Excel profesional, pengurutan nama & analisis ID nasional Mesir, deteksi duplikat & perbandingan daftar, pemisahan/pembersihan nama Arab, serta pemisahan/penggabungan sheet — 100% lokal.',
     },
     'color-design': { name: 'Warna & Desain', stageLabel: '16 alat aktif sekarang', description: 'Kontras WCAG, palet, gradien CSS, bayangan, pola SVG, dan QR Pro.' },
+  },
+  ur: {
+    image: { name: 'تصویری حل', stageLabel: '48 فعال ٹولز دستیاب', description: 'اپنے براؤزر میں مقامی طور پر تصاویر کا سائز بدلیں، کراپ کریں، کمپریس کریں، کنورٹ کریں اور ڈیزائن کریں۔' },
+    pdf: { name: 'PDF حل', description: 'اپنے براؤزر میں PDF دستاویزات کو ضم کریں، تقسیم کریں، کمپریس کریں، ایڈٹ کریں اور کنورٹ کریں۔' },
+    file: { name: 'فائل حل', stageLabel: '27 فعال ٹولز دستیاب', description: 'CSV، JSON، ZIP، سب ٹائٹلز، SQL، بارکوڈ، اسکرین ریکارڈر اور ویڈیو ٹرمر و ریسائزر محفوظ طریقے سے استعمال کریں۔' },
+    text: {
+      name: 'متن کے حل',
+      stageLabel: '18 فعال ٹولز دستیاب',
+      description: 'الفاظ کی گنتی، متن کی صفائی، ذہین موازنہ، سلگ/ہیش ٹیگ/SEO، بلک لسٹ ٹرانسفارمر، OCR اور Regex ٹولز۔',
+    },
+    excel: {
+      name: 'Excel حل',
+      stageLabel: '6 فعال Excel ٹولز دستیاب',
+      description: 'پیشہ ورانہ Excel ٹیبلز، ناموں کی ترتیب اور قومی شناختی نمبر تجزیہ، ڈپلیکیٹ شناخت و موازنہ، عربی ناموں کی تقسیم، اور Excel شیٹ اسپلٹ و مرج — 100% مقامی۔',
+    },
+    'color-design': { name: 'رنگ اور ڈیزائن', stageLabel: '16 فعال ٹولز دستیاب', description: 'WCAG کنٹراسٹ، رنگ پیلیٹ، CSS گریڈیئنٹس، شیڈو، SVG پیٹرنز اور پرو QR کوڈ۔' },
   },
 };
 
@@ -1489,6 +1564,24 @@ export function buildLocalizedToolFaqs(
         answer: isLocal
           ? `হ্যাঁ। সম্পূর্ণ প্রসেসিং ব্রাউজারেই ১০০% লোকালি হয় এবং কোনো ফাইল সার্ভারে পাঠানো হয় না।`
           : `হ্যাঁ। ডেটা স্থায়ীভাবে সংরক্ষণ না করে নিরাপদ স্টেটলেস সার্ভারে প্রসেস করা হয়।`,
+      },
+    ];
+  }
+  if (lang === 'ur') {
+    return [
+      {
+        question: `${toolName} کو تیزی سے کیسے استعمال کریں؟`,
+        answer: `اپنی فائل ورک اسپیس میں منتخب کریں یا ڈریگ کریں، دستیاب اختیارات ترتیب دیں اور بغیر کسی سافٹ ویئر انسٹال کیے نتیجہ فوراً ڈاؤن لوڈ کریں۔`,
+      },
+      {
+        question: `${toolName} کن فارمیٹس کی تائید کرتا ہے؟`,
+        answer: `تائید شدہ ان پٹ فارمیٹس: ${inFmt} اور آؤٹ پٹ فارمیٹس: ${outFmt}۔`,
+      },
+      {
+        question: `کیا ${toolName} میں میری فائلیں محفوظ ہیں؟`,
+        answer: isLocal
+          ? `جی ہاں۔ تمام پروسیسنگ 100% آپ کے براؤزر میں مقامی طور پر ہوتی ہے اور کوئی بھی فائل سرور پر اپ لوڈ نہیں ہوتی۔`
+          : `جی ہاں۔ درخواست ایک محفوظ اسٹیٹ لیس سرور پر پروسیس ہوتی ہے اور آپ کا ڈیٹا مستقل طور پر محفوظ نہیں کیا جاتا۔`,
       },
     ];
   }

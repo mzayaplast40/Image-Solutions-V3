@@ -23,6 +23,7 @@ import {
 } from '../../lib/excelChartEngine.ts';
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
 import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 const CHART_TYPES: ChartType[] = ['bar', 'horizontal-bar', 'line', 'area', 'donut'];
 const AGGREGATIONS: ChartAggregation[] = ['sum', 'avg', 'count', 'first'];
@@ -30,7 +31,7 @@ const AGGREGATIONS: ChartAggregation[] = ['sum', 'avg', 'count', 'first'];
 export function ExcelToChartsWorkbench() {
   const { lang } = useApp();
   const ui = EXCEL_CHART_UI[lang] ?? EXCEL_CHART_UI.en;
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [dataset, setDataset] = useState<ParsedTabularDataset>(SAMPLE_SALES_DATASET);

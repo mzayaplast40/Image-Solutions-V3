@@ -54,6 +54,7 @@ import {
   type RenderedPdfEditorPage,
 } from '../../lib/pdfEditorBrowser.ts';
 import { HistoryControls } from './HistoryControls.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 export type PdfEditorInitialTab = 'edit' | 'sign';
 
@@ -877,8 +878,8 @@ export function PdfEditorWorkbench({ initialTab = 'edit' }: PdfEditorWorkbenchPr
     setSelectedId(null);
   }, [commitItems, selectedId]);
 
-  const PrevIcon = lang === 'ar' ? ChevronRight : ChevronLeft;
-  const NextIcon = lang === 'ar' ? ChevronLeft : ChevronRight;
+  const PrevIcon = isRtlLanguage(lang) ? ChevronRight : ChevronLeft;
+  const NextIcon = isRtlLanguage(lang) ? ChevronLeft : ChevronRight;
 
   // Tool Dock definitions
   const dockButtons: Array<{

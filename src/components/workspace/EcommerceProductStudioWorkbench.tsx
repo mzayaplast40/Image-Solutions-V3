@@ -70,6 +70,7 @@ import {
   type ShadowStyle,
   type StudioRenderSettings,
 } from '../../lib/ecommerceStudioEngine.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 const PRESET_ICONS: Record<MarketplacePresetId, { icon: LucideIcon; colorClass: string }> = {
   shopify: { icon: ShoppingBag, colorClass: 'text-emerald-600 dark:text-emerald-400' },
@@ -152,7 +153,7 @@ function triggerBlobDownload(blob: Blob, fileName: string): void {
 export function EcommerceProductStudioWorkbench() {
   const { lang } = useApp();
   const ui = ECOMMERCE_STUDIO_UI[lang] ?? ECOMMERCE_STUDIO_UI.en;
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
 
   const [items, setItems] = useState<BatchItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);

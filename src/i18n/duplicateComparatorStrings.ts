@@ -81,7 +81,7 @@ export interface DuplicateComparatorUi {
   rowsCount: (n: number) => string;
 }
 
-export const DUPLICATE_COMPARATOR_UI: Record<Language, DuplicateComparatorUi> = {
+const _DUPLICATE_COMPARATOR_UI_BASE: Record<Exclude<Language, 'ur'>, DuplicateComparatorUi> = {
   ar: {
     studioTag: 'معالجة محلية 100% داخل المتصفح',
     privacyNote: 'تتم جميع مقارنات القوائم وفحص التكرار محلياً على جهازك ولا تُرفع أي بيانات لأي خادم.',
@@ -1223,6 +1223,85 @@ export const DUPLICATE_COMPARATOR_UI: Record<Language, DuplicateComparatorUi> = 
     rowsCount: (n) => `${n} baris`,
   },
 };
+export const DUPLICATE_COMPARATOR_UI: Record<Language, DuplicateComparatorUi> = {
+  ..._DUPLICATE_COMPARATOR_UI_BASE,
+  ur: {
+    studioTag: '100٪ لوکل براؤزر پروسیسنگ',
+    privacyNote: 'تمام فہرست موازنے اور تکرار آڈٹ مقامی طور پر آپ کے آلے پر چلتے ہیں — صفر ڈیٹا اپ لوڈ ہوتا ہے۔',
+    modeCompare: 'دو فہرستوں کا موازنہ (A بمقابلہ B)',
+    modeAudit: 'واحد شیٹ تکرار آڈٹ',
+    loadSample: 'نمونہ ڈیٹا لوڈ کریں',
+    clearData: 'سب صاف کریں',
+    listATitle: 'بنیادی فہرست (A)',
+    listBTitle: 'موازنے کی فہرست (B)',
+    auditSheetTitle: 'آڈٹ فائل / فہرست',
+    tabUpload: 'ایکسل / CSV اپ لوڈ کریں',
+    tabPaste: 'براہِ راست پیسٹ',
+    dropHint: 'یہاں .xlsx یا .csv فائل ڈراپ کریں یا براؤز کریں',
+    chooseFile: 'فائل منتخب کریں',
+    sheetLabel: 'ورک شیٹ',
+    matchColLabel: 'میچ کالم',
+    hasHeaderLabel: 'پہلی قطار میں ہیڈرز ہیں',
+    pastePlaceholder: 'ایکسل یا ورڈ سے قطاریں پیسٹ کریں (واحد کالم یا ٹیب/کوما سے الگ)...',
+    parsePasteBtn: 'فہرست لوڈ کریں',
+    matchSettingsTitle: 'میچنگ الگورتھم اور اصول',
+    matchSmartArabic: 'اسمارٹ عربی / فزی نام میچنگ',
+    matchSmartArabicHint: 'ہمزہ، تاء مربوطہ، یاء/الف مقصورہ اور اضافی جگہوں جیسے معمولی املا کے فرق کو سنبھالتا ہے۔',
+    matchExact: 'عین مطابق میچ',
+    matchExactHint: 'قومی شناختی نمبر، طلبہ کوڈز اور فون نمبرز کے لیے بہترین (صرف اسپیس اور ڈیش ہٹاتا ہے)۔',
+    normSpaces: 'اضافی جگہیں اور اعراب سمیٹیں',
+    normHamza: 'ہمزہ یکساں کریں (أ، إ، آ → ا)',
+    normTaMarbuta: 'تاء مربوطہ یکساں کریں (ة → ه)',
+    normAlefMaqsura: 'یاء / الف مقصورہ یکساں کریں (ي ↔ ى)',
+    normAlPrefix: 'ابتدائی "ال" نظر انداز کریں',
+    ignoreCase: 'انگریزی حروف کی چھوٹ بڑی نظر انداز کریں (A = a)',
+    ignoreDigitsNoise: 'عربی اعداد یکساں کریں اور شناختی نمبروں سے ڈیش (-) ہٹائیں',
+    statTotalA: 'A میں منفرد',
+    statTotalB: 'B میں منفرد',
+    statCommon: 'مشترک (A ∩ B)',
+    statOnlyA: 'غائب (صرف A)',
+    statOnlyB: 'نیا (صرف B)',
+    statMerged: 'صاف ضم شدہ',
+    statAuditTotal: 'کل قطاریں',
+    statAuditUnique: 'منفرد اندراجات',
+    statAuditDupGroups: 'مکرر گروپ',
+    statAuditDupRows: 'اضافی مکرر قطاریں',
+    tabCommon: 'مشترک (A اور B دونوں میں)',
+    tabOnlyA: 'غائب (صرف A میں)',
+    tabOnlyB: 'اضافی / نیا (صرف B میں)',
+    tabMerged: 'صاف ضم شدہ فہرست',
+    auditFilterAll: 'گنتی کے ساتھ سب دکھائیں',
+    auditFilterDupsOnly: 'صرف تکرار',
+    colIndex: '#',
+    colKey: 'میچ قدر',
+    colSource: 'ماخذ',
+    colCount: 'مراتب',
+    colRows: 'قطار نمبرز',
+    sourceBoth: 'دونوں (A اور B)',
+    sourceA: 'صرف فہرست A',
+    sourceB: 'صرف فہرست B',
+    searchPlaceholder: 'نتائج میں فوری تلاش...',
+    exportFullReport: 'مکمل ملٹی شیٹ ایکسل رپورٹ ایکسپورٹ کریں',
+    exportActiveTab: 'موجودہ ٹیب ایکسپورٹ کریں (.xlsx)',
+    exportCsv: 'CSV ایکسپورٹ کریں',
+    copyTable: 'نتیجہ کاپی کریں',
+    copiedMsg: 'کاپی ہو گیا!',
+    exportingMsg: 'ایکسپورٹ ہو رہا ہے...',
+    emptyState: 'فوری موازنے کے لیے ایکسل/CSV فائل اپ لوڈ کریں، فہرست پیسٹ کریں یا "نمونہ ڈیٹا لوڈ کریں" پر کلک کریں۔',
+    noRowsMatch: 'موجودہ ٹیب یا تلاش سے کوئی ریکارڈ نہیں ملا۔',
+    importError: 'فائل پڑھی نہیں جا سکی۔ تصدیق کریں کہ یہ درست .xlsx یا .csv فائل ہے۔',
+    sameFileTwoSheetsHint: 'فائل A میں متعدد شیٹس ملی ہیں — دوسری شیٹ کو براہِ راست فہرست B کے طور پر لوڈ کریں۔',
+    sheetCommonName: 'مشترک',
+    sheetOnlyAName: 'B_میں_غائب',
+    sheetOnlyBName: 'B_میں_نیا',
+    sheetMergedName: 'صاف_ضم_شدہ',
+    sheetSummaryName: 'خلاصہ',
+    sheetAuditDupsName: 'مکرر',
+    sheetAuditCleanName: 'صاف_منفرد',
+    copyToListB: 'دوسری شیٹ کو فہرست B بنائیں',
+    rowsCount: (n) => `${n} قطاریں`,
+  },
+};
 
 export const DUPLICATE_COMPARATOR_FAQS_BY_LANG: Partial<
   Record<Language, Array<{ question: string; answer: string }>>
@@ -1446,6 +1525,23 @@ export const DUPLICATE_COMPARATOR_FAQS_BY_LANG: Partial<
       question: 'Apakah file Excel saya diunggah ke server?',
       answer:
         'Tidak. Seluruh audit duplikat, perbandingan, dan ekspor berjalan 100% lokal di browser Anda.',
+    },
+  ],
+  ur: [
+    {
+      question: 'عربی املا کے فرق کے ساتھ دو Excel فہرستوں کا موازنہ کیسے کریں؟',
+      answer:
+        'ہمزہ، ة/ه، ي/ى اور اضافی خالی جگہوں کو یکساں بنانے کے لیے «اسمارٹ عربی میچ» آن کریں تاکہ جعلی فرق نہ آئے۔',
+    },
+    {
+      question: 'کیا تمام نتائج ایک Excel فائل میں برآمد ہو سکتے ہیں؟',
+      answer:
+        'جی ہاں، مکمل رپورٹ میں خلاصہ، مشترک، غائب، نیا اور صاف ضم شدہ شیٹس کے ساتھ ایک .xlsx فائل بنتی ہے۔',
+    },
+    {
+      question: 'کیا میری Excel فائلیں سرور پر اپ لوڈ ہوتی ہیں؟',
+      answer:
+        'نہیں، تمام تکرار آڈٹ، موازنہ اور برآمد 100٪ آپ کے براؤزر میں مقامی طور پر ہوتا ہے۔',
     },
   ],
 };

@@ -8,6 +8,7 @@ import { TOOL_CATALOG_ES_FR_DE_PT } from './toolCatalogEsFrDePt.ts';
 import { TOOL_CATALOG_RU_TR_HI } from './toolCatalogRuTrHi.ts';
 import { TOOL_CATALOG_ZH_JA_KO } from './toolCatalogZhJaKo.ts';
 import { TOOL_CATALOG_IT_BN_ID } from './toolCatalogItBnId.ts';
+import { TOOL_CATALOG_UR } from './toolCatalogUr.ts';
 
 export { TOOL_STATUS_LABELS } from './toolCatalogCategories.ts';
 
@@ -16,6 +17,7 @@ const ALL_NON_AR_EN_TOOLS: Record<NonArEnLang, Record<string, [string, string]>>
   ...TOOL_CATALOG_RU_TR_HI,
   ...TOOL_CATALOG_ZH_JA_KO,
   ...TOOL_CATALOG_IT_BN_ID,
+  ur: TOOL_CATALOG_UR,
 };
 
 export function getLocalizedCategory(

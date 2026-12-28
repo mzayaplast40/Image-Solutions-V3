@@ -42,6 +42,7 @@ import {
   selectBestRecorderMime,
   type SlideItem,
 } from '../../lib/kenBurnsStudioEngine.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 const BACKDROP_SWATCHES = ['#0B1020', '#000000', '#1E1B4B', '#3B0764', '#FFFFFF', '#F3F4F6'];
 const MOTION_ORDER: MotionPreset[] = ['auto', ...CONCRETE_MOTIONS];
@@ -53,7 +54,7 @@ const TRANSITION_DURATIONS = [0.3, 0.5, 0.8, 1.0] as const;
 export function KenBurnsMotionWorkbench() {
   const { lang } = useApp();
   const ui = KEN_BURNS_UI[lang] ?? KEN_BURNS_UI.en;
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);

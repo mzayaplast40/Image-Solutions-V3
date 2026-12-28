@@ -70,7 +70,7 @@ export interface NationalIdSorterUi {
   importError: string;
 }
 
-export const NATIONAL_ID_SORTER_UI: Record<Language, NationalIdSorterUi> = {
+const _NATIONAL_ID_SORTER_UI_BASE: Record<Exclude<Language, 'ur'>, NationalIdSorterUi> = {
   ar: {
     studioTag: 'معالجة محلية 100% داخل المتصفح',
     privacyNote: 'جميع بيانات الأسماء والأرقام القومية تبقى على جهازك ولا تُرفع إلى أي خادم أبداً.',
@@ -1092,6 +1092,77 @@ export const NATIONAL_ID_SORTER_UI: Record<Language, NationalIdSorterUi> = {
     importError: 'Gagal membaca file (.xlsx / .csv).',
   },
 };
+export const NATIONAL_ID_SORTER_UI: Record<Language, NationalIdSorterUi> = {
+  ..._NATIONAL_ID_SORTER_UI_BASE,
+  ur: {
+    studioTag: '100٪ لوکل براؤزر پروسیسنگ',
+    privacyNote: 'تمام نام اور قومی شناختی نمبر مکمل طور پر آپ کے آلے پر رہتے ہیں اور کبھی اپ لوڈ نہیں ہوتے۔',
+    tabUpload: 'ایکسل / CSV اپ لوڈ کریں',
+    tabPaste: 'ایکسل / ورڈ سے پیسٹ کریں',
+    loadSample: 'نمونہ ڈیٹا لوڈ کریں',
+    clearData: 'ڈیٹا صاف کریں',
+    dropHint: 'یہاں .xlsx یا .csv فائل ڈراپ کریں یا اپنے آلے سے براؤز کریں',
+    chooseFile: 'فائل منتخب کریں',
+    sheetLabel: 'ورک شیٹ',
+    nameColLabel: 'نام کا کالم',
+    idColLabel: 'قومی شناختی نمبر کالم',
+    hasHeaderLabel: 'پہلی قطار میں کالم ہیڈرز ہیں',
+    pastePlaceholder: 'ایکسل یا ورڈ سے قطاریں براہِ راست پیسٹ کریں (نام [ٹیب یا کوما] قومی شناختی نمبر)...\nمثال:\nأحمد السيد محمد\t29504120101234\nآمنة إبراهيم علي\t30108151200462',
+    parsePasteBtn: 'فہرست پڑھیں اور لوڈ کریں',
+    sortOptionsTitle: 'اسمارٹ ترتیب کے اختیارات',
+    sortModes: {
+      'name-asc': 'اسمارٹ عربی نام (A → Z)',
+      'name-desc': 'اسمارٹ عربی نام (Z → A)',
+      'id-asc': 'قومی شناختی نمبر (صعودی)',
+      'id-desc': 'قومی شناختی نمبر (نزولی)',
+      'age-young-old': 'عمر: سب سے کم عمر پہلے',
+      'age-old-young': 'عمر: سب سے بزرگ پہلے',
+      'gender-male-first': 'جنس: مرد پہلے',
+      'gender-female-first': 'جنس: خواتین پہلے',
+      governorate: 'پیدائش کے صوبے کے مطابق گروپ',
+    },
+    arabicNormTitle: 'سرکاری عربی ترتیب کے اصول',
+    ignoreAlLabel: 'ابتدائی "ال" نظر انداز کریں',
+    normalizeHamzaLabel: 'ہمزہ یکساں کریں (أ، إ، آ → ا)',
+    normalizeTaMarbutaLabel: 'تاء مربوطہ یکساں کریں (ة → ه)',
+    cleanOptionsTitle: 'صفائی اور تیاری کے ٹولز',
+    trimSpacesLabel: 'اضافی جگہیں خودکار صاف کریں',
+    autoRenumberLabel: 'قطاروں کو خودکار نمبر دیں (1، 2، 3...)',
+    includeExtractedLabel: 'نکالے گئے کالم شامل کریں (جنس، تاریخ پیدائش، عمر، صوبہ)',
+    statsTotal: 'کل نام',
+    statsMales: 'مرد',
+    statsFemales: 'خواتین',
+    statsDuplicates: 'نقلی اندراجات',
+    statsInvalid: 'نامکمل / غلط',
+    viewAfter: 'ترتیب کے بعد',
+    viewBefore: 'ترتیب سے پہلے (اصل)',
+    searchPlaceholder: 'نام، قومی شناختی نمبر یا صوبے سے تلاش کریں...',
+    filterAll: 'سب دکھائیں',
+    filterIssues: 'صرف مسائل اور تکرار',
+    colIndex: '#',
+    colName: 'نام',
+    colNationalId: 'قومی شناختی نمبر',
+    colGender: 'جنس',
+    colBirthDate: 'تاریخِ پیدائش',
+    colAge: 'عمر',
+    colGovernorate: 'صوبہ',
+    colStatus: 'حیثیت',
+    genderMale: 'مرد',
+    genderFemale: 'خاتون',
+    statusValid: 'درست',
+    statusDuplicate: 'مکرر',
+    statusIncomplete: 'نامکمل',
+    statusInvalidDate: 'غلط تاریخ',
+    exportExcel: 'ایکسل ایکسپورٹ کریں (.xlsx)',
+    exportCsv: 'CSV ایکسپورٹ کریں',
+    copyTable: 'جدول کاپی کریں',
+    copiedMsg: 'کاپی ہو گیا!',
+    exportingMsg: 'ایکسپورٹ ہو رہا ہے...',
+    emptyState: 'فوری آزمانے کے لیے ایکسل/CSV فائل اپ لوڈ کریں، فہرست پیسٹ کریں یا "نمونہ ڈیٹا لوڈ کریں" پر کلک کریں۔',
+    alertBanner: (d, i) => `انتباہ: ${d} مکرر شناختی نمبر اور ${i} نامکمل/غلط شناختی نمبر ملے۔`,
+    importError: 'فائل پڑھی نہیں جا سکی۔ تصدیق کریں کہ یہ درست .xlsx یا .csv فائل ہے۔',
+  },
+};
 
 export const NATIONAL_ID_FAQS_BY_LANG: Partial<
   Record<Language, Array<{ question: string; answer: string }>>
@@ -1315,6 +1386,23 @@ export const NATIONAL_ID_FAQS_BY_LANG: Partial<
       question: 'Apakah file Excel saya diunggah ke server?',
       answer:
         'Tidak. Seluruh pemrosesan dan ekspor .xlsx / .csv berjalan 100% lokal di browser Anda.',
+    },
+  ],
+  ur: [
+    {
+      question: 'ذہین عربی حروف تہجی ترتیب کیسے کام کرتی ہے؟',
+      answer:
+        'یہ ٹول ابتدائی "ال" نظر انداز کرتا ہے اور ہمزہ (أ، إ، آ → ا) و ة → ه کو یکساں کر کے فہرست کو درست ترتیب دیتا ہے۔',
+    },
+    {
+      question: '14 ہندسوں کے مصری قومی شناختی نمبر سے کیا معلومات نکلتی ہیں؟',
+      answer:
+        'تاریخِ پیدائش، عمر، جنس اور صوبہ خودکار ظاہر ہوتا ہے اور مکرر یا نامکمل نمبروں کی نشاندہی ہوتی ہے۔',
+    },
+    {
+      question: 'کیا میری Excel فائلیں سرور پر اپ لوڈ ہوتی ہیں؟',
+      answer:
+        'نہیں، تمام پروسیسنگ اور .xlsx / .csv برآمد 100٪ آپ کے براؤزر میں مقامی طور پر ہوتی ہے۔',
     },
   ],
 };

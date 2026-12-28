@@ -28,6 +28,7 @@ import {
   QuickShortcutsStrip,
   StickyActionToolbar,
 } from './ExcelWorkspaceChrome.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 function downloadTextFile(content: string, filename: string, mime = 'text/plain;charset=utf-8') {
   const blob = new Blob([content], { type: mime });
@@ -70,7 +71,7 @@ function renderTokens(tokens: DiffToken[]) {
 export function SmartTextDiffWorkbench() {
   const { lang } = useApp();
   const ui = TEXT_DIFF_SIMILARITY_UI[lang];
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
 
   const initialSample = getSampleDiffTexts(isRtl);
   const [leftText, setLeftText] = useState(initialSample.left);

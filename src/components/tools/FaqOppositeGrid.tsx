@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 import type { ToolFaqItem } from '../../types/tools.ts';
 
 interface FaqOppositeGridProps {
@@ -12,7 +13,7 @@ export function FaqOppositeGrid({ faqs, toolNameAr, toolNameEn }: FaqOppositeGri
   const { lang, t } = useApp();
   if (!faqs || faqs.length === 0) return null;
 
-  const ConnectorArrow = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const ConnectorArrow = isRtlLanguage(lang) ? ArrowLeft : ArrowRight;
 
   return (
     <section aria-labelledby="faq-heading" className="mt-14">

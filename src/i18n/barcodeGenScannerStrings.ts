@@ -38,7 +38,7 @@ export interface BarcodeGenScannerUi {
   validLabel: string;
 }
 
-export const BARCODE_GEN_SCANNER_UI: Record<Language, BarcodeGenScannerUi> = {
+const _BARCODE_GEN_SCANNER_UI_BASE: Record<Exclude<Language, 'ur'>, BarcodeGenScannerUi> = {
   ar: {
     tabSingle: 'باركود فردي',
     tabBatch: 'توليد دفعة وملصقات طباعة',
@@ -593,5 +593,45 @@ export const BARCODE_GEN_SCANNER_UI: Record<Language, BarcodeGenScannerUi> = {
     scanCopyValue: 'Salin kode',
     previewTitle: 'Pratinjau vektor langsung',
     validLabel: 'Siap dipindai',
+  },
+};
+export const BARCODE_GEN_SCANNER_UI: Record<Language, BarcodeGenScannerUi> = {
+  ..._BARCODE_GEN_SCANNER_UI_BASE,
+  ur: {
+    tabSingle: 'سنگل بارکوڈ',
+    tabBatch: 'بیچ اور لیبل پرنٹنگ',
+    tabScan: 'بارکوڈ اسکین کریں',
+    localBadge: '100٪ لوکل',
+    quickLabel: 'معیارات',
+    formatLabel: 'بارکوڈ فارمیٹ',
+    valueLabel: 'کوڈ کی قدر',
+    productLabel: 'پروڈکٹ کا نام (اختیاری)',
+    priceLabel: 'قیمت کا ٹیگ (اختیاری)',
+    fgColor: 'بار کا رنگ',
+    bgColor: 'پس منظر',
+    barHeight: 'بار کی اونچائی',
+    barWidth: 'بار کی چوڑائی',
+    showText: 'پڑھے جانے والا کوڈ دکھائیں',
+    checkDigitBadge: 'چیک ڈیجٹ',
+    exportSvg: 'SVG ڈاؤن لوڈ کریں',
+    exportPng: 'PNG ڈاؤن لوڈ کریں',
+    printLabels: 'A4 لیبلز پرنٹ کریں',
+    exportZip: 'ZIP ایکسپورٹ کریں',
+    copySvg: 'SVG کاپی کریں',
+    copied: 'کاپی ہو گیا',
+    loadSample: 'نمونہ فہرست',
+    batchHint: 'فی سطر ایک پروڈکٹ: کوڈ | پروڈکٹ نام | قیمت',
+    batchColumns: 'کالمز',
+    batchCount: 'لیبلز',
+    scanUploadTitle: 'مقامی طور پر پڑھنے کے لیے بارکوڈ تصویر اپ لوڈ کریں',
+    scanUploadBtn: 'تصویر منتخب کریں',
+    scanSampleBtn: 'نمونہ بارکوڈ آزمائیں',
+    scanHint: 'EAN-13، UPC-A، Code 128، Code 39 اور ITF سپورٹ — 100٪ لوکل۔',
+    scanSuccess: 'بارکوڈ کامیابی سے پڑھ لیا گیا',
+    scanNoCode: 'اس تصویر میں کوئی پڑھنے کے قابل بارکوڈ نہیں ملا۔',
+    scanFormat: 'شناخت شدہ فارمیٹ',
+    scanCopyValue: 'کوڈ کاپی کریں',
+    previewTitle: 'لائیو ویکٹر بارکوڈ پیش نظارہ',
+    validLabel: 'اسکین کے لیے تیار',
   },
 };

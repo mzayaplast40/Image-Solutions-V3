@@ -49,7 +49,7 @@ export interface VideoMergerUiStrings {
   needMoreNotice: string;
 }
 
-export const VIDEO_MERGER_UI: Record<Language, VideoMergerUiStrings> = {
+const _VIDEO_MERGER_UI_BASE: Record<Exclude<Language, 'ur'>, VideoMergerUiStrings> = {
   ar: {
     badgeLocal: 'محلي 100% · بدون رفع للسيرفر',
     uploadTitle: 'ارفع مقاطع الفيديو أو اسحبها وأفلتها هنا',
@@ -771,6 +771,57 @@ export const VIDEO_MERGER_UI: Record<Language, VideoMergerUiStrings> = {
     needMoreNotice: 'Tambahkan minimal satu klip video.',
   },
 };
+export const VIDEO_MERGER_UI: Record<Language, VideoMergerUiStrings> = {
+  ..._VIDEO_MERGER_UI_BASE,
+  ur: {
+    badgeLocal: '100٪ لوکل · بغیر اپ لوڈ',
+    uploadTitle: 'یہاں متعدد ویڈیو کلپس ڈراپ کریں یا براؤز کریں',
+    uploadHint: 'MP4، WebM اور MOV سپورٹ — اپنے براؤزر میں ترتیب دیں، کاٹیں اور آسانی سے جوڑیں',
+    addClipsBtn: 'کلپس شامل کریں',
+    loadDemoBtn: '2 نمونہ کلپس لوڈ کریں',
+    mergeBtn: 'ضم کریں اور ایکسپورٹ کریں',
+    mergingBtn: 'ضم ہو رہا ہے…',
+    cancelBtn: 'منسوخ کریں',
+    downloadBtn: 'ضم شدہ ویڈیو ڈاؤن لوڈ کریں',
+    clearAllBtn: 'سب صاف کریں',
+    settingsHeading: 'ضم اور آؤٹ پٹ ترتیبات',
+    aspectLabel: 'پہلو تناسب',
+    aspectFirst: 'پہلے کے مطابق',
+    bgLabel: 'مختلف تناسب کا پس منظر',
+    bgBlur: 'اسمارٹ بلر',
+    bgBlack: 'سیاہ',
+    fadeLabel: 'فیڈ ٹرانزیشن',
+    fadeOff: 'بند',
+    formatLabel: 'آؤٹ پٹ فارمیٹ',
+    qualityLabel: 'ریزولوشن اور معیار',
+    keepAudioLabel: 'آڈیو برقرار رکھیں',
+    clipsCountLabel: 'کلپس',
+    totalDurationLabel: 'کل دورانیہ',
+    estSizeLabel: 'تخمینی سائز',
+    queueHeading: 'کلپ قطار (ترتیب کے لیے گھسیٹیں)',
+    queueHint: 'ضم کرنے سے پہلے انفرادی کلپس کا آغاز/اختتام کاٹیں یا آواز بند کریں۔',
+    moveUp: 'اوپر لے جائیں',
+    moveDown: 'نیچے لے جائیں',
+    removeClip: 'ہٹائیں',
+    trimStartLabel: 'آغاز (s)',
+    trimEndLabel: 'اختتام (s)',
+    muteClip: 'میوٹ',
+    unmuteClip: 'آواز',
+    previewSequenceBtn: 'ترتیب کا پیش نظارہ',
+    stopPreviewBtn: 'پیش نظارہ روکیں',
+    emptyStageTitle: 'ویڈیو مرج اور پیش نظارہ اسٹیج',
+    emptyStageDesc: 'شروع کرنے کے لیے 2 یا زیادہ کلپس اپ لوڈ کریں، یا اسمارٹ بلر کے ساتھ مخلوط تناسب آزمانے کے لیے "2 نمونہ کلپس لوڈ کریں" پر کلک کریں۔',
+    mergedReadyHeading: 'ضم شدہ ویڈیو تیار ہے!',
+    mp4FallbackNotice: 'آپ کا براؤزر MediaRecorder کے ذریعے براہِ راست MP4 انکوڈ نہیں کرتا، اس لیے نتیجہ اعلیٰ معیار کی WebM میں محفوظ کیا گیا۔',
+    mergingClipNotice: (n, t) => `کلپ ${n} از ${t} ضم ہو رہا ہے…`,
+    handoffLabel: 'دوبارہ اپ لوڈ کیے بغیر جاری رکھیں:',
+    handoffTrimmer: 'کاٹیں اور ری سائز کریں',
+    handoffCompressor: 'کمپریس / آڈیو نکالیں',
+    privacyNote: 'ہر فریم، ٹرانزیشن اور آڈیو مکس 100٪ آپ کے براؤزر میموری میں مقامی طور پر چلتا ہے — ایک بائٹ بھی باہر نہیں جاتا۔',
+    unsupportedClipNotice: 'ان میں سے ایک فائل پڑھی نہیں جا سکی۔ براہِ کرم براؤزر سے مطابقت رکھنے والا MP4 یا WebM کلپ استعمال کریں۔',
+    needMoreNotice: 'ضم شروع کرنے کے لیے کم از کم ایک ویڈیو کلپ شامل کریں۔',
+  },
+};
 
 type FaqItem = { question: string; answer: string };
 const mk = (items: Array<[string, string]>): FaqItem[] => items.map(([question, answer]) => ({ question, answer }));
@@ -931,5 +982,17 @@ export const VIDEO_MERGER_FAQS_BY_LANG: Partial<Record<Language, FaqItem[]>> = {
     ['Apakah audio tetap ada?', 'Ya, dan Anda dapat membisukan klip tertentu.'],
     ['Apakah ada watermark?', 'Tidak, hasil ekspor bersih tanpa watermark.'],
     ['Bisa langsung diedit lagi?', 'Ya, kirim dalam satu klik ke pemotong atau kompresor.'],
+  ]),
+  ur: mk([
+    ['کیا ویڈیوز سرور پر اپ لوڈ ہوتی ہیں؟', 'نہیں، انضمام 100٪ آپ کے براؤزر میں مقامی طور پر ہوتا ہے۔'],
+    ['کیا مختلف تناسب کی ویڈیوز جڑ سکتی ہیں؟', 'جی ہاں: 16:9، 9:16، 1:1، 4:5 یا پہلے کلپ کے مطابق۔'],
+    ['اسمارٹ بلر پس منظر کا کیا کام ہے؟', 'مختلف تناسب والے کلپس کے خالی حصے اسی ویڈیو کی دھندلی نقل سے پُر کرتا ہے۔'],
+    ['کیا پہلے ہر کلپ کو کاٹا جا سکتا ہے؟', 'جی ہاں، ہر کلپ کے آغاز اور اختتام کا وقت الگ مقرر کریں۔'],
+    ['کلپس کی ترتیب کیسے بدلیں؟', 'کلپ کارڈ گھسیٹیں یا اوپر/نیچے کے بٹن دبائیں۔'],
+    ['کیا ہموار ٹرانزیشن شامل ہے؟', 'جی ہاں، فیڈ ٹرانزیشن (0.3، 0.6، 1.0 سیکنڈ) کا اختیار ہے۔'],
+    ['MP4 چننے پر WebM کیوں محفوظ ہوتا ہے؟', 'اگر براؤزر MediaRecorder میں MP4 سپورٹ نہ کرے تو اعلیٰ معیار کی WebM محفوظ ہوتی ہے۔'],
+    ['کیا آڈیو برقرار رہتا ہے؟', 'جی ہاں، اور آپ کسی بھی کلپ کو میوٹ کر سکتے ہیں۔'],
+    ['کیا واٹر مارک لگتا ہے؟', 'نہیں، تمام ڈاؤن لوڈز واٹر مارک سے پاک ہیں۔'],
+    ['کیا نتیجے میں فوراً مزید ترمیم ہو سکتی ہے؟', 'جی ہاں، ایک کلک میں ٹرمر یا کمپریسر پر بھیجیں۔'],
   ]),
 };

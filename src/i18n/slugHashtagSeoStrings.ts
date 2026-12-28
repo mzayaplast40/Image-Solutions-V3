@@ -47,7 +47,7 @@ export interface SlugHashtagSeoUi {
   emptyPrompt: string;
 }
 
-export const SLUG_HASHTAG_SEO_UI: Record<Language, SlugHashtagSeoUi> = {
+const _SLUG_HASHTAG_SEO_UI_BASE: Record<Exclude<Language, 'ur'>, SlugHashtagSeoUi> = {
   ar: {
     toolbarTitle: 'مُولّد الروابط الذكية والهاشتاجات وتحسين السيو للنصوص',
     localBadge: 'محلي 100%',
@@ -737,5 +737,54 @@ export const SLUG_HASHTAG_SEO_UI: Record<Language, SlugHashtagSeoUi> = {
     minShort: 'm',
     secShort: 'd',
     emptyPrompt: 'Masukkan judul atau artikel untuk membuat slug, hashtag, dan statistik SEO.',
+  },
+};
+export const SLUG_HASHTAG_SEO_UI: Record<Language, SlugHashtagSeoUi> = {
+  ..._SLUG_HASHTAG_SEO_UI_BASE,
+  ur: {
+    toolbarTitle: 'سلَگ، ہیش ٹیگ اور SEO متن آپٹیمائزر',
+    localBadge: '100٪ لوکل',
+    privacyNote: 'تمام سلَگ جنریشن، ہیش ٹیگز اور SEO اعداد و شمار مقامی طور پر آپ کے براؤزر میں چلتے ہیں۔',
+    quickLabel: 'سلَگ اختیارات',
+    transliterateMode: 'عربی نقل حرفی',
+    keepArabicMode: 'عربی برقرار رکھیں',
+    lowercaseToggle: 'چھوٹے حروف',
+    removeStopWords: 'عام الفاظ ہٹائیں',
+    sepHyphen: 'ہائفن (-)',
+    sepUnderscore: 'انڈراسکور (_)',
+    sampleBtn: 'نمونہ مضمون',
+    clearBtn: 'صاف کریں',
+    copySlug: 'سلَگ کاپی کریں',
+    copyTags: 'ہیش ٹیگز کاپی کریں',
+    copyReport: 'SEO رپورٹ کاپی کریں',
+    copied: 'کاپی ہو گیا',
+    exportCsv: 'CSV ایکسپورٹ کریں',
+    titleLabel: 'مضمون / صفحے کا عنوان',
+    titlePlaceholder: 'صاف URL سلَگ بنانے کے لیے عربی یا انگریزی عنوان لکھیں...',
+    bodyLabel: 'مضمون کا متن',
+    bodyPlaceholder: 'کلیدی الفاظ، ہیش ٹیگز، کثافت ٪ اور پڑھنے کا وقت نکالنے کے لیے اپنا متن پیسٹ کریں...',
+    baseUrlLabel: 'بنیادی URL',
+    maxLenLabel: 'سلَگ کی زیادہ سے زیادہ لمبائی',
+    unlimitedLabel: 'لامحدود',
+    slugResultTitle: 'SEO دوست URL سلَگ',
+    serpPreviewTitle: 'سرچ رزلٹ پیش نظارہ',
+    hashtagsTitle: 'تجویز کردہ ہیش ٹیگز',
+    tagCountLabel: 'تعداد',
+    keywordDensityTitle: 'کلیدی الفاظ کی کثافت (٪)',
+    bigramTitle: 'اہم دو لفظی عبارات',
+    wordCol: 'کلیدی لفظ',
+    countCol: 'تعداد',
+    densityCol: 'کثافت',
+    statusCol: 'حیثیت',
+    goodBadge: 'بہترین',
+    highBadge: 'زیادہ (>3٪)',
+    wordsLabel: 'الفاظ',
+    uniqueWordsLabel: 'منفرد',
+    charsLabel: 'حروف',
+    readTimeLabel: 'پڑھنے کا وقت',
+    speakTimeLabel: 'بولنے کا وقت',
+    minShort: 'م',
+    secShort: 'س',
+    emptyPrompt: 'سلَگز، ہیش ٹیگز اور SEO میٹرکس بنانے کے لیے عنوان یا مضمون کا متن درج کریں۔',
   },
 };

@@ -52,6 +52,7 @@ import {
   QuickShortcutsStrip,
   StickyActionToolbar,
 } from './ExcelWorkspaceChrome.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -96,7 +97,7 @@ function detectLikelySplitCol(rows: string[][], hasHeader: boolean): number {
 
 export function SheetSplitterMergerWorkbench() {
   const { lang } = useApp();
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const ui = SHEET_SPLITTER_MERGER_UI[lang] ?? SHEET_SPLITTER_MERGER_UI.en;
   const chrome = EXCEL_CHROME_LABELS[lang] ?? EXCEL_CHROME_LABELS.en;
   const copyUi = SMART_TABLE_COPY_UI[lang] ?? SMART_TABLE_COPY_UI.en;

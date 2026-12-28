@@ -42,7 +42,7 @@ export interface VideoMergerProStrings {
   unsupportedImageNotice: string;
 }
 
-export const VIDEO_MERGER_PRO_UI: Record<Language, VideoMergerProStrings> = {
+const _VIDEO_MERGER_PRO_UI_BASE: Record<Exclude<Language, 'ur'>, VideoMergerProStrings> = {
   ar: {
     timelineHeading: 'الخط الزمني التفاعلي',
     timelineEmptyHint: 'تظهر المقاطع والشرائح هنا بنسب مددها الحقيقية — اضغط على أي مقطع للانتقال إليه.',
@@ -492,5 +492,38 @@ export const VIDEO_MERGER_PRO_UI: Record<Language, VideoMergerProStrings> = {
     fpsLabel: 'Laju Bingkai (FPS)',
     uploadHintWithImages: 'Mendukung MP4, WebM, MOV serta gambar JPG/PNG/WebP sebagai intro/outro',
     unsupportedImageNotice: 'File gambar tidak dapat dibaca.',
+  },
+};
+export const VIDEO_MERGER_PRO_UI: Record<Language, VideoMergerProStrings> = {
+  ..._VIDEO_MERGER_PRO_UI_BASE,
+  ur: {
+    timelineHeading: 'انٹرایکٹو ٹائم لائن',
+    timelineEmptyHint: 'کلپس اور سلائیڈز یہاں تناسب کے ساتھ ظاہر ہوتی ہیں — کسی بھی بلاک پر کلک کر کے اس کے کنٹرولز کھولیں۔',
+    addImageSlideBtn: 'تصویری سلائیڈ شامل کریں',
+    slideBadge: 'سلائیڈ',
+    slideDurationLabel: 'سلائیڈ دورانیہ (s)',
+    duplicateClip: 'کلپ کی نقل بنائیں',
+    noAudioSlideHint: 'ساکت سلائیڈ (بغیر آڈیو)',
+    clipVolumeLabel: 'آواز',
+    transitionTypeLabel: 'کلپس کے درمیان ٹرانزیشن',
+    transitionCut: 'کَٹ',
+    transitionCrossfade: 'کراس فیڈ',
+    transitionFadeBlack: 'سیاہ فیڈ',
+    transitionWipe: 'وائپ',
+    transitionDurationLabel: 'ٹرانزیشن کا دورانیہ',
+    bgCover: 'فریم پُر کریں',
+    aspectYoutubeHint: 'یوٹیوب',
+    aspectTiktokHint: 'ٹک ٹاک / ریلز',
+    aspectInstaHint: 'انسٹاگرام',
+    bgAudioHeading: 'پس منظر کی موسیقی (اختیاری)',
+    bgAudioUploadBtn: 'آڈیو ٹریک شامل کریں',
+    bgAudioRemoveBtn: 'آڈیو ہٹائیں',
+    bgAudioVolumeLabel: 'موسیقی کی آواز',
+    bgAudioHint: 'MP3 / WAV / OGG / M4A سپورٹ — خودکار لوپ اور کلپ آڈیو کے ساتھ مکس ہوتا ہے۔',
+    bgAudioLoopBadge: 'خودکار لوپ',
+    bgAudioError: 'آڈیو فائل پڑھی نہیں جا سکی۔ براہِ کرم براؤزر سے مطابقت رکھنے والی MP3، WAV یا OGG فائل استعمال کریں۔',
+    fpsLabel: 'فریم ریٹ (FPS)',
+    uploadHintWithImages: 'MP4، WebM، MOV کے ساتھ انٹرو یا آؤٹرو سلائیڈز کے لیے JPG/PNG/WebP تصاویر سپورٹ کرتا ہے',
+    unsupportedImageNotice: 'تصویری فائل پڑھی نہیں جا سکی۔ براہِ کرم JPG، PNG یا WebP استعمال کریں۔',
   },
 };

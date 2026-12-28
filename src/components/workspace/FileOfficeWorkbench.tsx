@@ -34,6 +34,7 @@ import {
   type OfficeOrOdfKind,
   type SpreadsheetToCsvBrowserResult,
 } from '../../lib/fileOfficeBrowser.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 interface FileOfficeWorkbenchProps {
   initialMode?: FileOfficeMode;
@@ -377,7 +378,7 @@ export function FileOfficeWorkbench({ initialMode = 'office-pdf-images' }: FileO
         ];
 
   return (
-    <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="space-y-6">
+    <div dir={isRtlLanguage(lang) ? 'rtl' : 'ltr'} className="space-y-6">
       {/* Navigation Sub-Tabs */}
       <div className="flex flex-wrap gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
         {tabs.map((tab) => {

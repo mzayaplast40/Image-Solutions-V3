@@ -84,7 +84,7 @@ export interface KenBurnsUiStrings {
   emptyPrompt: string;
 }
 
-export const KEN_BURNS_UI: Record<Language, KenBurnsUiStrings> = {
+const _KEN_BURNS_UI_BASE: Record<Exclude<Language, 'ur'>, KenBurnsUiStrings> = {
   ar: {
     studioTag: 'استوديو متعدد الصور · محلي 100%',
     demoBanner: 'تم تحميل عرض تجريبي من 3 مشاهد (بما فيها صورة طولية) — أضف حتى 20 صورة من جهازك',
@@ -1346,6 +1346,93 @@ export const KEN_BURNS_UI: Record<Language, KenBurnsUiStrings> = {
     emptyPrompt: 'Unggah 1–20 foto untuk membuat video sinematik.',
   },
 };
+export const KEN_BURNS_UI: Record<Language, KenBurnsUiStrings> = {
+  ..._KEN_BURNS_UI_BASE,
+  ur: {
+    studioTag: 'ملٹی فوٹو اسٹوڈیو · 100٪ لوکل',
+    demoBanner: '3 نمونہ مناظر لوڈ ہو گئے (بشمول عمودی پورٹریٹ) — اپنے آلے سے 20 تک تصاویر شامل کریں',
+    photosCount: (c, m) => `${c} / ${m} تصاویر`,
+    totalDurationLabel: (s) => `کل دورانیہ: ${s}s`,
+    directExportLabel: 'براہِ راست براؤزر ایکسپورٹ:',
+    addPhotos: 'تصاویر شامل کریں',
+    loadDemo: 'نمونہ مناظر',
+    clearAll: 'سب صاف کریں',
+    replay: 'دوبارہ چلائیں',
+    maxReachedWarning: 'فی ویڈیو زیادہ سے زیادہ 20 تصاویر کی حد پوری ہو گئی۔',
+    aspectRatioTitle: 'پہلو تناسب اور پلیٹ فارم',
+    ratioReels: 'ریلز / ٹک ٹاک',
+    ratioYoutube: 'یوٹیوب',
+    ratioSquare: 'مربع پوسٹ',
+    fitModeTitle: 'تصویر فٹ موڈ (پورٹریٹ دوست)',
+    fitBlur: 'بلر پُر',
+    fitBlurDesc: 'مکمل تصویر + بلر پس منظر',
+    fitCover: 'اسمارٹ کور',
+    fitCoverDesc: 'چہروں کے لیے فوکس پوائنٹ',
+    fitContain: 'رنگ کے ساتھ فٹ',
+    fitContainDesc: 'مکمل فریم + حسبِ منشا رنگ',
+    focusPointLabel: 'عمودی فوکس پوائنٹ',
+    focusTop: 'اوپر',
+    focusCenter: 'درمیان',
+    focusBottom: 'نیچے',
+    backdropColorLabel: 'پس منظر رنگ',
+    motionTitle: 'سینمائی حرکت لائبریری (10 + خودکار)',
+    motionHint: 'سب پر ایک حرکت لگائیں یا ہر سلائیڈ کو منفرد حرکت دینے کے لیے "خودکار متنوع" چنیں۔',
+    motions: {
+      auto: { label: 'خودکار متنوع', desc: 'ہر سلائیڈ پر منفرد حرکت' },
+      'zoom-in': { label: 'ہموار زوم ان', desc: 'مرکز کی طرف آہستہ دھکا' },
+      'zoom-out': { label: 'ہموار زوم آؤٹ', desc: 'ڈرامائی پیچھے ہٹنا' },
+      'pan-left': { label: 'بائیں پین', desc: 'ہموار افقی حرکت' },
+      'pan-right': { label: 'دائیں پین', desc: 'الٹی افقی حرکت' },
+      'tilt-up': { label: 'اوپر جھکاؤ', desc: 'لمبے پورٹریٹ کے لیے مثالی' },
+      'tilt-down': { label: 'نیچے جھکاؤ', desc: 'اوپر سے نیچے منظر کشی' },
+      'tilt-3d': { label: 'تھری ڈی گردش اور زوم', desc: 'گہرائی کے ساتھ جھکاؤ' },
+      pulse: { label: 'سینمائی نبض', desc: 'ہلکی تال میل حرکت' },
+      'diagonal-drift': { label: 'قطری پھسلن', desc: 'متوازن ترچھی حرکت' },
+      'zoom-pan-combo': { label: 'زوم اور پین', desc: 'دستاویزی کیمرہ حرکت' },
+    },
+    transitionTitle: 'سلائیڈ ٹرانزیشن',
+    transitions: {
+      crossfade: 'کراس فیڈ',
+      flash: 'فلیش / سفید',
+      'fade-black': 'سیاہ فیڈ',
+      slide: 'ہموار سلائیڈ',
+    },
+    transitionDurationLabel: 'ٹرانزیشن کی لمبائی',
+    filterTitle: 'فوری رنگ فلٹر',
+    filters: {
+      natural: 'قدرتی',
+      'warm-cinema': 'گرم سینمائی',
+      bw: 'سیاہ و سفید',
+      vivid: 'شوخ',
+    },
+    intensityLabel: 'حرکت کی شدت اور گہرائی',
+    vignetteLabel: 'ہلکا سینمائی ویگنیٹ',
+    exportBtn: (ext) => `${ext.toUpperCase()} ویڈیو رینڈر اور ایکسپورٹ کریں`,
+    renderingBtn: (pct) => `ویڈیو رینڈر ہو رہی ہے... ${pct}%`,
+    unsupportedBrowser: 'آپ کا براؤزر MediaRecorder کینوس ایکسپورٹ سپورٹ نہیں کرتا۔ جدید Chrome، Edge یا Safari آزمائیں۔',
+    exportFailed: 'آپ کے براؤزر میں ویڈیو ایکسپورٹ ناکام ہو گئی۔',
+    livePreviewTitle: 'لائیو حرکت پیش نظارہ',
+    slideIndicator: (curr, total) => `سلائیڈ ${curr} از ${total}`,
+    play: 'چلائیں',
+    pause: 'روکیں',
+    videoReadyTitle: 'آپ کی ویڈیو تیار ہے!',
+    downloadVideo: (ext) => `.${ext} ڈاؤن لوڈ کریں`,
+    timelineTitle: 'اسٹوری بورڈ اور ٹائم لائن',
+    timelineSubtitle: 'ترتیب کے لیے سلائیڈز گھسیٹیں یا تیر استعمال کریں۔ دورانیہ، حرکت یا فوکس پوائنٹ کے لیے کسی سلائیڈ پر کلک کریں۔',
+    selectedSlideLabel: (idx) => `سلائیڈ #${idx} ترتیبات`,
+    slideDurationLabel: 'دورانیہ',
+    applyAllDuration: 'سب پر لاگو کریں',
+    slideMotionOverride: 'سلائیڈ حرکت',
+    useGlobalMotion: 'عالمی پری سیٹ استعمال کریں',
+    slideFocusOverride: 'فوکس پوائنٹ',
+    useGlobalFocus: 'عالمی فوکس استعمال کریں',
+    movePrev: 'پہلے',
+    moveNext: 'بعد میں',
+    removeSlide: 'ہٹائیں',
+    addMoreTile: 'تصاویر شامل کریں',
+    emptyPrompt: 'اپنی سینمائی ویڈیو بنانے کے لیے 1 سے 20 تصاویر اپ لوڈ کریں۔',
+  },
+};
 
 export const KEN_BURNS_FAQS_BY_LANG: Partial<
   Record<Language, Array<{ question: string; answer: string }>>
@@ -1569,6 +1656,23 @@ export const KEN_BURNS_FAQS_BY_LANG: Partial<
       question: 'Apakah pembuatan dan ekspor video 100% lokal?',
       answer:
         'Ya: 10 gerakan (+ Otomatis), 4 transisi, 4 filter, dan ekspor MP4/WebM berjalan di browser tanpa unggah.',
+    },
+  ],
+  ur: [
+    {
+      question: 'ایک ویڈیو میں کتنی تصاویر شامل کی جا سکتی ہیں؟',
+      answer:
+        '1 سے 20 تصاویر اپ لوڈ کریں، ٹائم لائن پر ترتیب دیں اور ہر تصویر کا دورانیہ (2، 3، 4 یا 5 سیکنڈ) مقرر کریں۔',
+    },
+    {
+      question: '16:9 ویڈیو میں عمودی تصاویر کٹنے سے کیسے بچائیں؟',
+      answer:
+        'مکمل تصویر اور دھندلے کناروں کے لیے «بلر پُر»، یا چہروں کے فوکس کے لیے «اسمارٹ کور» موڈ منتخب کریں۔',
+    },
+    {
+      question: 'کیا ویڈیو تیاری اور برآمد 100٪ لوکل ہے؟',
+      answer:
+        'جی ہاں: 10 حرکات (+ خودکار)، 4 ٹرانزیشنز، 4 فلٹرز اور MP4/WebM برآمد بغیر اپ لوڈ براؤزر میں چلتا ہے۔',
     },
   ],
 };

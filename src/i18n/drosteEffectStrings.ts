@@ -37,7 +37,7 @@ export interface DrosteEffectUiStrings {
   compRows: Array<[string, string, string, string]>;
 }
 
-export const DROSTE_EFFECT_UI: Record<Language, DrosteEffectUiStrings> = {
+const _DROSTE_EFFECT_UI_BASE: Record<Exclude<Language, 'ur'>, DrosteEffectUiStrings> = {
   ar: {
     uploadTitle: 'ارفع صورتك أو اسحبها إلى هنا',
     uploadSubtitle: 'PNG شفافة لإطار مفرغ أو JPG/WebP لصورة داخل صورة لانهائية — 100% محلي',
@@ -669,6 +669,51 @@ export const DROSTE_EFFECT_UI: Record<Language, DrosteEffectUiStrings> = {
     ],
   },
 };
+export const DROSTE_EFFECT_UI: Record<Language, DrosteEffectUiStrings> = {
+  ..._DROSTE_EFFECT_UI_BASE,
+  ur: {
+    uploadTitle: 'اپنی تصویر اپ لوڈ یا ڈراپ کریں',
+    uploadSubtitle: 'لامحدود تصویر در تصویر کے لیے شفاف PNG فریم یا JPG/WebP — 100٪ لوکل',
+    selectImageBtn: 'تصویر منتخب کریں',
+    demoFrameBtn: 'کھوکھلا PNG فریم آزمائیں',
+    demoPosterBtn: 'اندرونی پوسٹر آزمائیں',
+    changeImageBtn: 'تصویر بدلیں',
+    exportPngBtn: 'مکمل ریزولوشن PNG ایکسپورٹ کریں',
+    exportingLabel: 'ایکسپورٹ ہو رہا ہے…',
+    resetBtn: 'ری سیٹ',
+    centerBtn: 'مرکز میں لائیں',
+    compareBefore: 'اصل',
+    compareAfter: 'ڈروسٹ',
+    controlsTitle: 'پرو کنٹرول پینل',
+    scaleLabel: 'اندرونی اسکیل',
+    scaleHint: 'اندرونی کاپی کے سائز اور سطحوں کے ملاپ کی رفتار کو کنٹرول کرتا ہے',
+    centerXLabel: 'افقی X',
+    centerYLabel: 'عمودی Y',
+    dragHint: 'ہدف ہینڈل کو براہِ راست تصویر پر گھسیٹیں',
+    rotationLabel: 'فی سطح گردش',
+    blendModeLabel: 'بلینڈ موڈ',
+    blendAbove: 'تصویر کے اوپر',
+    blendBehind: 'تصویر کے پیچھے (PNG سوراخ)',
+    blendBehindTip: 'دہرائی گئی کاپیاں صرف شفاف PNG کھلنے والے حصوں میں دکھاتا ہے',
+    antiAliasingLabel: 'اینٹی ایلائزنگ',
+    preserveTransparencyLabel: 'شفاف پس منظر محفوظ رکھیں',
+    bgColorLabel: 'متبادل پس منظر رنگ',
+    depthStat: 'رینڈر کردہ سطحیں',
+    timeStat: 'رینڈر وقت',
+    pngDetectedBadge: 'PNG الفا شناخت ہو گیا',
+    localBadge: '100٪ براؤزر لوکل',
+    dragHandleAria: 'تکرار کا مرکز',
+    comparisonTitle: 'فوری موازنہ: درست ڈروسٹ بمقابلہ اسپائرل بمقابلہ دستی',
+    compHeaders: ['خصوصیت', 'درست ڈروسٹ PiP', 'ڈروسٹ اسپائرل', 'دستی ری سائز'],
+    compRows: [
+      ['باریک تفصیلات کی تیزی', 'براہِ راست اصل سیمپلنگ', 'لوگارتھمک فنی موڑ', 'جلد دھندلا ہو جاتا ہے'],
+      ['کھوکھلے PNG کٹ آؤٹس', 'ہاں (پیچھے موڈ)', 'ہاں (اسپائرل نیسٹنگ)', 'دستی ماسک درکار'],
+      ['فی سطح گردش', 'ہاں، درست ڈگریاں', 'ہاں، شاخ مروڑ کے ساتھ', 'سست اور تھکا دینے والا'],
+      ['اینٹی ایلائزنگ', '1x / 2x / 3x لوکل', '1x / 2x / 4x', 'صرف ایک پاس'],
+      ['رازداری اور رفتار', 'فوری، بغیر اپ لوڈ', 'فوری، بغیر اپ لوڈ', 'بہت وقت طلب'],
+    ],
+  },
+};
 
 export const DROSTE_EFFECT_FAQS_BY_LANG: Partial<
   Record<Language, Array<{ question: string; answer: string }>>
@@ -828,5 +873,17 @@ export const DROSTE_EFFECT_FAQS_BY_LANG: Partial<
     { question: '투명 배경이 유지되나요?', answer: '네, 원본 해상도 PNG로 내보내면 그대로 유지됩니다.' },
     { question: '어떤 형식을 지원하나요?', answer: 'PNG, JPG, WebP를 지원합니다.' },
     { question: '다른 도구로 바로 넘길 수 있나요?', answer: '네, 배경 제거나 3D 목업 스튜디오로 즉시 연결됩니다.' },
+  ],
+  ur: [
+    { question: 'کیا تصاویر سرور پر اپ لوڈ ہوتی ہیں؟', answer: 'نہیں، تمام پروسیسنگ 100٪ آپ کے براؤزر میں مقامی طور پر ہوتی ہے۔' },
+    { question: 'اسپائرل ڈروسٹ سے کیا فرق ہے؟', answer: 'درست PiP موڈ اصل تصویر سے سیدھی اور واضح نقلیں بناتا ہے۔' },
+    { question: 'باریک تفصیلات واضح کیوں رہتی ہیں؟', answer: 'ہر سطح براہِ راست اصل تصویر سے لی جاتی ہے نہ کہ پچھلی چھوٹی نقل سے۔' },
+    { question: 'پیچھے (PNG) موڈ کیسے کام کرتا ہے؟', answer: 'نقلیں صرف فریم یا کھڑکی جیسے شفاف PNG سوراخوں سے نظر آتی ہیں۔' },
+    { question: 'کیا مرکز کو ماؤس سے کھسکایا جا سکتا ہے؟', answer: 'جی ہاں، براہِ راست تصویر کے پیش نظارے پر گھسیٹیں۔' },
+    { question: 'فی سطح گردش کا کیا فائدہ ہے؟', answer: 'سرنگ جیسا اثر بنانے یا ترچھے فریم سے ملانے کے لیے ہر نقل کو گھماتا ہے۔' },
+    { question: 'کون سا اینٹی ایلائزنگ بہترین ہے؟', answer: '1x تیز، 2x متوازن اور 3x زیادہ سے زیادہ نفاست۔' },
+    { question: 'کیا شفافیت برقرار رہتی ہے؟', answer: 'جی ہاں، مکمل ریزولوشن PNG برآمد کرنے پر۔' },
+    { question: 'کون سے فارمیٹس دستیاب ہیں؟', answer: 'PNG، JPG اور WebP۔' },
+    { question: 'کیا دوسرے ٹول میں جاری رکھا جا سکتا ہے؟', answer: 'جی ہاں، براہِ راست پس منظر ہٹانے یا 3D ماک اپ میں بھیجیں۔' },
   ],
 };

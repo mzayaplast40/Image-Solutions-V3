@@ -685,7 +685,7 @@ export function DrosteEffectWorkbench() {
         </div>
       )}
 
-      {/* Localized Comparison Table (all 15 languages) */}
+      {/* Localized Comparison Table (all 16 languages) */}
       <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
         <div className="border-b border-[var(--border-subtle)] px-4 py-3">
           <h3 className="text-sm font-bold text-[var(--text-primary)]">{s.comparisonTitle}</h3>

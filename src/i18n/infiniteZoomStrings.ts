@@ -49,7 +49,7 @@ export interface InfiniteZoomUiStrings {
   compRows: Array<[string, string, string, string]>;
 }
 
-export const INFINITE_ZOOM_UI: Record<Language, InfiniteZoomUiStrings> = {
+const _INFINITE_ZOOM_UI_BASE: Record<Exclude<Language, 'ur'>, InfiniteZoomUiStrings> = {
   ar: {
     uploadTitle: 'ارفع صورتك أو اسحبها لبدء التكبير اللانهائي',
     uploadSubtitle: 'توليد حلقة فيديو MP4/WebM أو GIF متكررة بسلاسة تامة — 100% محلي',
@@ -861,6 +861,63 @@ export const INFINITE_ZOOM_UI: Record<Language, InfiniteZoomUiStrings> = {
     ],
   },
 };
+export const INFINITE_ZOOM_UI: Record<Language, InfiniteZoomUiStrings> = {
+  ..._INFINITE_ZOOM_UI_BASE,
+  ur: {
+    uploadTitle: 'متحرک کرنے کے لیے تصویر اپ لوڈ یا ڈراپ کریں',
+    uploadSubtitle: 'ریاضیاتی طور پر ہموار لامحدود زوم GIF، WebM یا MP4 لوپ بنائیں — 100٪ لوکل',
+    selectImageBtn: 'تصویر منتخب کریں',
+    demoTunnelBtn: 'نیون پورٹل نمونہ آزمائیں',
+    demoFrameBtn: 'کھوکھلا PNG فریم آزمائیں',
+    changeImageBtn: 'تصویر بدلیں',
+    playBtn: 'چلائیں',
+    pauseBtn: 'روکیں',
+    scrubberLabel: 'دستی فریم اسکربر',
+    resetBtn: 'ری سیٹ',
+    centerBtn: 'مرکز میں لائیں',
+    exportBtn: 'اینیمیشن ایکسپورٹ کریں',
+    cancelBtn: 'منسوخ کریں',
+    exportingLabel: 'فریم رینڈر ہو رہے ہیں…',
+    fallbackNotice: 'آپ کے براؤزر میں مقامی MP4 انکوڈنگ نہیں ہے، اس لیے اعلیٰ معیار کی WebM صاف طور پر محفوظ کی گئی۔',
+    downloadReadyBtn: 'آؤٹ پٹ ڈاؤن لوڈ کریں',
+    nestedGroup: 'اندرونی کاپی ترتیبات',
+    innerScaleLabel: 'اندرونی اسکیل',
+    centerXLabel: 'افقی X',
+    centerYLabel: 'عمودی Y',
+    dragHint: 'زوم کے مرکز کو براہِ راست پیش نظارے پر گھسیٹیں',
+    twistLabel: 'فی سطح گردش',
+    animGroup: 'اینیمیشن ترتیبات',
+    directionLabel: 'سمت',
+    zoomInOpt: 'زوم ان',
+    zoomOutOpt: 'زوم آؤٹ',
+    durationLabel: 'لوپ کا دورانیہ',
+    cyclesLabel: 'فی لوپ چکر',
+    strandsLabel: 'اسپائرل شاخیں',
+    strandsNote: '0 سیدھا زوم · +/- اسپائرل مروڑ',
+    globalRotLabel: 'مجموعی فریم گردش',
+    blendGroup: 'بلینڈ موڈ',
+    blendAbove: 'تصویر کے اوپر',
+    blendBehind: 'تصویر کے پیچھے (PNG)',
+    exportGroup: 'معیار اور ایکسپورٹ',
+    formatLabel: 'فارمیٹ',
+    sizeLabel: 'ایکسپورٹ سائز',
+    fpsLabel: 'فریم ریٹ (FPS)',
+    aaLabel: 'اینٹی ایلائزنگ',
+    preserveTransparencyLabel: 'شفافیت محفوظ رکھیں (GIF)',
+    bgColorLabel: 'پس منظر کا رنگ',
+    localBadge: '100٪ براؤزر لوکل',
+    dragHandleAria: 'زوم مرکز',
+    comparisonTitle: 'موازنہ: ہموار لامحدود زوم بمقابلہ ساکت بمقابلہ دستی',
+    compHeaders: ['خصوصیت', 'لامحدود زوم لوپ', 'ساکت ڈروسٹ', 'دستی کی فریمز'],
+    compRows: [
+      ['بغیر جھٹکے لوپ', 'عین دورانیہ جوڑ، کوئی چھلانگ نہیں', 'صرف ساکت تصویر', 'دوبارہ چلنے پر واضح جوڑ'],
+      ['اسپائرل شاخیں', '0 سیدھا یا ±6 اسپائرل بازو', 'کوئی اینیمیشن نہیں', 'دستیاب نہیں'],
+      ['PNG الفا پیچھے موڈ', 'ہاں + شفاف GIF', 'ہاں (صرف PNG)', 'پیچیدہ ماسکنگ'],
+      ['مقامی ایکسپورٹ فارمیٹس', 'GIF / WebM / MP4 حتیٰ کہ 1080px', 'صرف PNG', 'بھاری ڈیسک ٹاپ سافٹ ویئر'],
+      ['رازداری', '100٪ لوکل، بغیر اپ لوڈ', '100٪ لوکل', 'بڑی پروجیکٹ فائلیں'],
+    ],
+  },
+};
 
 export const INFINITE_ZOOM_FAQS_BY_LANG: Partial<
   Record<Language, Array<{ question: string; answer: string }>>
@@ -1020,5 +1077,17 @@ export const INFINITE_ZOOM_FAQS_BY_LANG: Partial<
     { question: '어떤 FPS가 좋을까요?', answer: '24는 가볍고 30은 부드러우며 50은 매우 매끄럽습니다.' },
     { question: 'MP4가 지원되지 않으면?', answer: '고화질 WebM으로 자동 저장됩니다.' },
     { question: '다른 도구로 보낼 수 있나요?', answer: '네, 동영상 압축이나 Reels/TikTok 편집기로 바로 넘길 수 있습니다.' },
+  ],
+  ur: [
+    { question: 'کیا تصاویر سرور پر اپ لوڈ ہوتی ہیں؟', answer: 'نہیں، تمام عمل 100٪ براؤزر میں مقامی طور پر ہوتا ہے۔' },
+    { question: 'لوپ اتنا ہموار کیوں ہوتا ہے؟', answer: 'دوری لوگارتھمک تبدیلی آخری فریم کو بالکل پہلے فریم جیسا بناتی ہے۔' },
+    { question: 'کون سے فارمیٹس برآمد ہو سکتے ہیں؟', answer: 'اینیمیٹڈ GIF، WebM اور 1080px تک MP4۔' },
+    { question: 'کیا GIF شفاف ہو سکتا ہے؟', answer: 'جی ہاں، GIF شفافیت کا اختیار آن کریں۔' },
+    { question: '0 اسپائرل شاخوں کا کیا مطلب ہے؟', answer: '0 سیدھے زوم کے لیے اور +/- اسپائرل زوم کے لیے۔' },
+    { question: 'کیا میں دستی طور پر فریم دیکھ سکتا ہوں؟', answer: 'جی ہاں، پیش نظارہ روکیں اور فریم سلائیڈر استعمال کریں۔' },
+    { question: 'زوم کا مرکز کیسے بدلیں؟', answer: 'براہِ راست پیش نظارے پر گھسیٹ کر رکھیں۔' },
+    { question: 'کون سا FPS بہتر ہے؟', answer: '24 ہلکا، 30 ہموار اور 50 انتہائی ہموار۔' },
+    { question: 'اگر MP4 سپورٹ نہ ہو تو؟', answer: 'خودکار طور پر اعلیٰ معیار کی WebM محفوظ ہو جاتی ہے۔' },
+    { question: 'کیا دوسری ویڈیو ایڈیٹنگ جاری رکھی جا سکتی ہے؟', answer: 'جی ہاں، براہِ راست کمپریسر یا ریلز/ٹک ٹاک ٹرمر پر بھیجیں۔' },
   ],
 };

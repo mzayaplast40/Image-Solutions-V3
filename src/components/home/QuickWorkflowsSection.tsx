@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 import { POLISH_STRINGS } from '../../i18n/polishStrings.ts';
 import { getToolSeoHref } from '../../config/seo-tools-config.ts';
 import { getLocalizedTool } from '../../i18n/toolCatalogTranslations.ts';
@@ -66,7 +67,7 @@ const WORKFLOW_SPECS: readonly WorkflowSpec[] = [
 export function QuickWorkflowsSection({ forcedLang }: QuickWorkflowsSectionProps) {
   const { lang } = useApp();
   const copy = POLISH_STRINGS[lang];
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
   const toolMap = new Map(TOOLS.map((tool) => [tool.id, tool]));

@@ -19,11 +19,12 @@ import {
 } from '../../lib/pdfTableSplitterEngine.ts';
 import { consumeWorkflowHandoff, textToDataFile } from '../../lib/workflowHandoff.ts';
 import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 export function PdfTableSplitterWorkbench() {
   const { lang } = useApp();
   const ui = PDF_TABLE_SPLITTER_UI[lang] ?? PDF_TABLE_SPLITTER_UI.en;
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);

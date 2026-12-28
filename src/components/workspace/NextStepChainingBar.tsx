@@ -9,6 +9,7 @@ import { getToolSeoHref } from '../../config/seo-tools-config.ts';
 import { getLocalizedTool } from '../../i18n/toolCatalogTranslations.ts';
 import { formatChainFileSize, getSuggestedNextTools } from '../../lib/toolChainStore.ts';
 import type { Language, ToolDefinition } from '../../types/tools.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 interface NextStepChainingBarProps {
   sourceTool: ToolDefinition;
@@ -19,7 +20,7 @@ export function NextStepChainingBar({ sourceTool, langPrefix }: NextStepChaining
   const { lang, lastToolOutput, clearToolOutput, stageChainFile } = useApp();
   const navigate = useNavigate();
   const copy = ECOSYSTEM_STRINGS[lang];
-  const isRtl = lang === 'ar';
+  const isRtl = isRtlLanguage(lang);
 
   const activeOutput =
     lastToolOutput && lastToolOutput.sourceToolId === sourceTool.id ? lastToolOutput : null;

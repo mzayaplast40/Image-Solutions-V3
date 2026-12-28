@@ -46,7 +46,7 @@ export interface VideoTrimmerUiStrings {
   discardExport: string;
 }
 
-export const VIDEO_TRIMMER_UI: Record<Language, VideoTrimmerUiStrings> = {
+const _VIDEO_TRIMMER_UI_BASE: Record<Exclude<Language, 'ur'>, VideoTrimmerUiStrings> = {
   ar: {
     badgeLocal: 'محلي 100% · بدون رفع للسيرفر',
     uploadVideo: 'رفع فيديو',
@@ -723,6 +723,54 @@ export const VIDEO_TRIMMER_UI: Record<Language, VideoTrimmerUiStrings> = {
     discardExport: 'Tutup',
   },
 };
+export const VIDEO_TRIMMER_UI: Record<Language, VideoTrimmerUiStrings> = {
+  ..._VIDEO_TRIMMER_UI_BASE,
+  ur: {
+    badgeLocal: '100٪ لوکل · بغیر اپ لوڈ',
+    uploadVideo: 'ویڈیو اپ لوڈ کریں',
+    loadDemo: 'نمونہ کلپ لوڈ کریں',
+    exportVideo: 'ویڈیو ایکسپورٹ کریں',
+    cancelExport: 'ایکسپورٹ منسوخ کریں',
+    downloadVideo: 'ویڈیو ڈاؤن لوڈ کریں',
+    resetTrim: 'کٹنگ ری سیٹ کریں',
+    playSelection: 'انتخاب چلائیں',
+    pausePreview: 'روکیں',
+    setStartNow: 'یہاں سے شروع',
+    setEndNow: 'یہاں ختم',
+    aspectHeading: 'سوشل میڈیا تناسب پری سیٹس',
+    presetOriginal: 'اصل',
+    presetCustom: 'حسبِ منشا',
+    widthLabel: 'چوڑائی (px)',
+    heightLabel: 'اونچائی (px)',
+    fitModeHeading: 'پس منظر اور فٹ موڈ',
+    fitBlur: 'اسمارٹ بلر',
+    fitColor: 'ٹھوس رنگ',
+    fitCover: 'پُر کریں / کراپ',
+    blurStrengthLabel: 'بلر کی شدت',
+    bgColorLabel: 'پس منظر کا رنگ',
+    audioExportHeading: 'آڈیو اور ایکسپورٹ فارمیٹ',
+    keepAudioLabel: 'اصل آڈیو برقرار رکھیں',
+    muteAudioLabel: 'آڈیو میوٹ کریں',
+    formatLabel: 'آؤٹ پٹ فارمیٹ',
+    timelineHeading: 'درست کٹنگ ٹائم لائن',
+    startLabel: 'آغاز',
+    endLabel: 'اختتام',
+    selectedDurationLabel: 'کٹ شدہ لمبائی',
+    outputSizeLabel: 'آؤٹ پٹ ریزولوشن',
+    estimatedSizeLabel: 'تخمینی سائز',
+    dropTitle: 'یہاں ویڈیو فائل ڈراپ کریں',
+    dropDesc: 'MP4، WebM، MOV اور OGG سپورٹ — یا براؤزر میں فوری آزمانے کے لیے نمونہ کلپ لوڈ کریں۔',
+    generatingDemo: 'نمونہ ویڈیو تیار ہو رہی ہے…',
+    exportingProgress: (pct) => `مقامی طور پر ایکسپورٹ ہو رہا ہے… ${pct}%`,
+    exportDoneTitle: 'ایکسپورٹ شدہ ویڈیو ڈاؤن لوڈ کے لیے تیار ہے',
+    mp4FallbackNotice: 'آپ کا براؤزر MediaRecorder کے ذریعے براہِ راست MP4 انکوڈ نہیں کرتا، اس لیے ویڈیو اعلیٰ معیار کی WebM کے طور پر محفوظ کی گئی۔',
+    invalidFileNotice: 'براہِ کرم درست ویڈیو فائل (MP4، WebM، MOV یا OGG) منتخب کریں۔',
+    privacyNote: 'کٹنگ، ری سائزنگ، بلر پس منظر اور انکوڈنگ بغیر کسی اپ لوڈ کے 100٪ آپ کے براؤزر میں ہوتی ہے۔',
+    sourceLabel: 'ماخذ',
+    outputLabel: 'آؤٹ پٹ',
+    discardExport: 'پیش نظارہ بند کریں',
+  },
+};
 
 type FaqItem = { question: string; answer: string };
 const buildFaqs = (items: Array<[string, string]>): FaqItem[] =>
@@ -884,5 +932,17 @@ export const VIDEO_TRIMMER_FAQS_BY_LANG: Partial<Record<Language, FaqItem[]>> = 
     ['Bisakah pakai latar warna solid?', 'Bisa, pilih mode "Warna solid".'],
     ['Apakah ada watermark?', 'Tidak ada watermark sama sekali.'],
     ['Format input apa yang didukung?', 'MP4, WebM, MOV, dan OGG.'],
+  ]),
+  ur: buildFaqs([
+    ['کیا ویڈیو کسی سرور پر اپ لوڈ ہوتی ہے؟', 'نہیں، تمام پروسیسنگ 100٪ آپ کے براؤزر میں مقامی طور پر ہوتی ہے۔'],
+    ['کون سے سوشل میڈیا پری سیٹس دستیاب ہیں؟', '16:9، 9:16 (ریلز/ٹک ٹاک/شارٹس)، 1:1، 4:5، اصل اور حسبِ منشا سائز۔'],
+    ['اسمارٹ بلر پس منظر کیا ہے؟', 'خالی کناروں کو اسی ویڈیو کی بڑی اور دھندلی نقل سے پُر کرتا ہے۔'],
+    ['کیا آڈیو میوٹ کیا جا سکتا ہے؟', 'جی ہاں، ایک کلک سے آڈیو برقرار رکھیں یا میوٹ کریں۔'],
+    ['درست کٹنگ کیسے کریں؟', 'ٹائم لائن ہینڈل گھسیٹیں یا «یہاں سے شروع» اور «یہاں ختم» بٹن استعمال کریں۔'],
+    ['کیا بغیر فائل کے آزما سکتے ہیں؟', 'جی ہاں، فوری ٹیسٹ کلپ بنانے کے لیے «نمونہ کلپ لوڈ کریں» دبائیں۔'],
+    ['کبھی WebM کیوں محفوظ ہوتا ہے؟', 'اگر براؤزر MediaRecorder میں MP4 سپورٹ نہ کرے تو خودکار اعلیٰ معیار کی WebM محفوظ ہوتی ہے۔'],
+    ['کیا ٹھوس رنگ کا پس منظر لگا سکتے ہیں؟', 'جی ہاں، «ٹھوس رنگ» موڈ منتخب کریں۔'],
+    ['کیا کوئی واٹر مارک لگتا ہے؟', 'بالکل نہیں، تمام برآمدات صاف ہیں۔'],
+    ['کون سے ان پٹ فارمیٹس چلتے ہیں؟', 'MP4، WebM، MOV اور OGG۔'],
   ]),
 };

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { extractLangPrefix } from '../../i18n/languages.ts';
+import { extractLangPrefix, isRtlLanguage } from '../../i18n/languages.ts';
 import { getLocalizedTool, TOOL_STATUS_LABELS } from '../../i18n/toolCatalogTranslations.ts';
 import {
   AlignRight,
@@ -203,7 +203,7 @@ export function ToolCard({ tool, langPrefix }: { tool: ToolDefinition; langPrefi
     langPrefix ??
     extractLangPrefix(location.pathname);
   const Icon = ICON_MAP[tool.iconName] ?? Sparkles;
-  const ArrowIcon = lang === 'ar' ? ArrowUpLeft : ArrowUpRight;
+  const ArrowIcon = isRtlLanguage(lang) ? ArrowUpLeft : ArrowUpRight;
   const isAvailable = tool.status === 'available';
   const starred = isFavorite(tool.id);
   const localizedTool = getLocalizedTool(tool, lang);

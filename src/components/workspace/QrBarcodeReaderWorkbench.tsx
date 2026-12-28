@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { parseQrPayload, type ParsedQrPayload } from '../../lib/qrPayloadParser.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 
 interface DecodeResultEntry {
   format: string;
@@ -433,7 +434,7 @@ export function QrBarcodeReaderWorkbench() {
                   {t('المحتوى الخام المستخرج:', 'Raw Decoded Payload:')}
                 </p>
                 <pre
-                  dir={lang === 'ar' && payload.type === 'text' ? 'auto' : 'ltr'}
+                  dir={isRtlLanguage(lang) && payload.type === 'text' ? 'auto' : 'ltr'}
                   className="max-h-[200px] overflow-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5 font-mono-tabular text-xs text-[var(--text-primary)] whitespace-pre-wrap break-all select-all"
                 >
                   {payload.raw}

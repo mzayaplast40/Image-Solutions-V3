@@ -93,7 +93,7 @@ export interface CarouselUiStrings {
   recommendText: string;
 }
 
-export const CAROUSEL_UI: Record<Language, CarouselUiStrings> = {
+const _CAROUSEL_UI_BASE: Record<Exclude<Language, 'ur'>, CarouselUiStrings> = {
   ar: {
     studioTag: 'استوديو صناع المحتوى · محلي 100%',
     demoBanner: 'تم تحميل لوحة بانورامية تجريبية — ارفع صورة عريضة أو اجمع عدة صور في لوحة واحدة',
@@ -1550,6 +1550,106 @@ export const CAROUSEL_UI: Record<Language, CarouselUiStrings> = {
       'Ukuran yang disarankan:\n• Instagram potret: 1080×1350 px (4:5)\n• Instagram / LinkedIn persegi: 1080×1080 px (1:1)\n• PNG untuk teks, JPG (90%+) untuk foto.',
   },
 };
+export const CAROUSEL_UI: Record<Language, CarouselUiStrings> = {
+  ..._CAROUSEL_UI_BASE,
+  ur: {
+    studioTag: 'تخلیق کار اسٹوڈیو · 100٪ لوکل',
+    demoBanner: 'بلٹ ان پینورامک نمونہ لوڈ ہو گیا — چوڑی تصویر اپ لوڈ کریں یا متعدد تصاویر جوڑیں',
+    uploadPanorama: 'پینوراما اپ لوڈ کریں',
+    addCollagePhotos: 'کولاج تصاویر شامل کریں',
+    resetDemo: 'نمونہ کینوس',
+    modePanorama: 'واحد چوڑی تصویر',
+    modeCollage: 'ملٹی فوٹو کولاج',
+    slideCountLabel: 'سلائیڈز کی تعداد',
+    aspectLabel: 'سلائیڈ پہلو تناسب',
+    ratioSquareDesc: '1080×1080 · مربع',
+    ratioPortraitDesc: '1080×1350 · انسٹاگرام کے لیے بہترین',
+    fitModeLabel: 'تصویر فٹ موڈ',
+    fitCover: 'کور',
+    fitBlur: 'بلر پُر',
+    fitContain: 'رنگ کے ساتھ فٹ',
+    padColorLabel: 'پس منظر کا رنگ',
+    zoomLabel: 'زوم',
+    panXLabel: 'افقی پین',
+    panYLabel: 'عمودی پین',
+    resetFraming: 'فریمنگ ری سیٹ کریں',
+    showGridLabel: 'کٹ گائیڈز اور نمبر دکھائیں',
+    collageTitle: 'کولاج بورڈ تصاویر',
+    collageHint: 'تصاویر پورے کیروسل پر ہموار انداز میں ساتھ ساتھ بہتی ہیں۔ ترتیب یا فاصلہ تبدیل کریں۔',
+    collageGapLabel: 'تصاویر کے درمیان فاصلہ',
+    collageBgLabel: 'فاصلہ / بورڈ پس منظر',
+    collageAddBtn: 'تصاویر شامل کریں',
+    collageMovePrev: 'بائیں لے جائیں',
+    collageMoveNext: 'دائیں لے جائیں',
+    collageRemove: 'ہٹائیں',
+    collageEmpty: 'ہموار بصری کہانی بنانے کے لیے 2 یا زیادہ تصاویر شامل کریں۔',
+    swipeSectionTitle: 'اسمارٹ سوائپ اشارے اور بیجز',
+    swipeEnableLabel: 'سلائیڈز پر سوائپ اشارہ شامل کریں',
+    swipeHiddenLastNote: 'آخری سلائیڈ پر خودکار چھپا ہوتا ہے',
+    swipeStyleLabel: 'اشارہ ڈیزائن',
+    swipeStyles: {
+      'circle-arrow': 'نیم شفاف تیر',
+      'pill-badge': 'سوائپ بیج',
+      'progress-dots': 'پیش رفت نقطے',
+      'page-counter': 'صفحہ کاؤنٹر (1/5)',
+    },
+    swipePositionLabel: 'مقام',
+    swipePositions: {
+      'bottom-right': 'نیچے دائیں',
+      'bottom-left': 'نیچے بائیں',
+      'middle-edge': 'درمیانی کنارہ',
+    },
+    swipeColorLabel: 'رنگ',
+    swipeSizeLabel: 'سائز',
+    swipeDirectionLabel: 'سمت',
+    swipeTextBadge: 'سوائپ کریں',
+    stylingTitle: 'کلر گریڈنگ اور برانڈنگ ہینڈل',
+    filterLabel: 'فوری رنگ فلٹر',
+    filters: {
+      natural: 'قدرتی',
+      'warm-cinema': 'گرم سینمائی',
+      'high-contrast': 'زیادہ کنٹراسٹ',
+      bw: 'سیاہ و سفید',
+    },
+    brightnessLabel: 'چمک',
+    sharpnessLabel: 'تیزی',
+    watermarkLabel: 'اکاؤنٹ ہینڈل / واٹر مارک',
+    watermarkPlaceholder: '@yourhandle',
+    watermarkCornerLabel: 'کونا',
+    watermarkCorners: {
+      'top-left': 'اوپر بائیں',
+      'top-right': 'اوپر دائیں',
+      'bottom-left': 'نیچے بائیں',
+      'bottom-right': 'نیچے دائیں',
+    },
+    watermarkOpacityLabel: 'شفافیت',
+    exportTitle: 'ایکسپورٹ ترتیبات اور معیار',
+    formatLabel: 'فارمیٹ',
+    qualityLabel: 'JPG معیار',
+    copySizesBtn: 'تجویز کردہ سائز کاپی کریں',
+    copiedSizesMsg: 'تجویز کردہ سائز کاپی ہو گئے!',
+    exportSummaryTitle: 'ایکسپورٹ معیار خلاصہ',
+    downloadAllZip: (n) => `تمام (${n}) بطور ZIP ڈاؤن لوڈ کریں`,
+    exportingZip: 'ZIP آرکائیو بن رہی ہے...',
+    downloadSlide: (n) => `محفوظ #${n}`,
+    totalEstimatedLabel: 'تخمینی کل سائز',
+    gridSectionTitle: 'انٹرایکٹو مکمل کٹ گرڈ',
+    gridSectionHint: 'ڈیشڈ لکیریں آپ کے کینوس پر بالکل درست سلائیڈ حدود دکھاتی ہیں۔',
+    previewSectionTitle: 'حقیقت پسندانہ سوشل ماک اپ پیش نظارے',
+    mockupInstagram: 'انسٹاگرام',
+    mockupLinkedin: 'لنکڈ اِن',
+    mockupPanoramic: 'پینورامک پٹی',
+    instagramSubtitle: 'ہموار کیروسل · 4:5 / 1:1',
+    instagramCaption: 'مکمل ہموار کہانی دیکھنے کے لیے سوائپ کریں ✨',
+    linkedinRole: 'مواد تخلیق کار · دستاویز کیروسل',
+    linkedinDocLabel: 'کیروسل دستاویز',
+    panoramicSeamsToggle: 'جوڑ کی لکیریں دکھائیں',
+    slidesGalleryTitle: 'انفرادی سلائیڈ ڈاؤن لوڈز',
+    slideLabel: (n) => `سلائیڈ ${n}`,
+    recommendText:
+      'تجویز کردہ کیروسل سائزز:\n• انسٹاگرام پورٹریٹ (بہترین رسائی): 1080×1350 px (4:5)\n• انسٹاگرام / لنکڈ اِن مربع: 1080×1080 px (1:1)\n• واضح متن/گرافکس کے لیے PNG یا تصاویر کے لیے JPG (90%+) استعمال کریں۔',
+  },
+};
 
 export const CAROUSEL_FAQS_BY_LANG: Partial<
   Record<Language, Array<{ question: string; answer: string }>>
@@ -1773,6 +1873,23 @@ export const CAROUSEL_FAQS_BY_LANG: Partial<
       question: 'Apakah pratinjau dan ekspor ZIP 100% lokal?',
       answer:
         'Ya: filter, ketajaman, watermark, mockup Instagram/LinkedIn, dan ZIP sepenuhnya berjalan di browser.',
+    },
+  ],
+  ur: [
+    {
+      question: 'کیا سوائپ کا اشارہ آخری سلائیڈ پر خودکار چھپ جاتا ہے؟',
+      answer:
+        'جی ہاں: گول تیر، بیج، نقطے یا صفحہ کاؤنٹر (1/5) میں سے چنیں؛ آخری سلائیڈ پر یہ خودکار چھپ جاتا ہے۔',
+    },
+    {
+      question: 'کیا پینوراما کے علاوہ متعدد تصاویر جوڑ سکتے ہیں؟',
+      answer:
+        'جی ہاں، کولاج موڈ میں متعدد تصاویر شامل کر کے ترتیب، فاصلہ اور بلر پس منظر طے کریں۔',
+    },
+    {
+      question: 'کیا پیش نظارہ اور ZIP برآمد 100٪ لوکل ہیں؟',
+      answer:
+        'جی ہاں: فلٹرز، تیزی، واٹر مارک، انسٹاگرام/لنکڈ اِن ماک اپ اور ZIP مکمل طور پر براؤزر میں بنتے ہیں۔',
     },
   ],
 };

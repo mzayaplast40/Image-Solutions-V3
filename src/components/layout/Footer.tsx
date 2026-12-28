@@ -164,6 +164,15 @@ const FOOTER_STRINGS: Record<Language, FooterCopy> = {
     privacyNote: 'Alat lokal berjalan langsung di browser tanpa unggah, kecuali alat server yang ditandai.',
     quickTools: ['Ubah Ukuran Gambar', 'Kompres Gambar', 'Konverter Gambar', 'Generator Gambar AI', 'Gabung PDF', 'Kompres PDF'],
   },
+  ur: {
+    desc: 'تصاویر، PDF، فائلوں اور متن کی پروسیسنگ کے لیے عملی پلیٹ فارم — فوری مقامی براؤزر پروسیسنگ اور قابلِ اعتماد AI ورک فلو کا امتزاج۔',
+    sectionsHeading: 'پلیٹ فارم کے شعبے',
+    quickToolsHeading: 'فوری ٹولز',
+    viewAllTools: 'تمام ٹولز دیکھیں',
+    legalNavAria: 'قانونی اور معلوماتی لنکس',
+    privacyNote: 'مقامی ٹولز آپ کے براؤزر میں ہی چلتے ہیں؛ واضح طور پر بتائے گئے سرور ٹولز کے علاوہ فائلیں اپ لوڈ نہیں ہوتیں۔',
+    quickTools: ['تصویر کا سائز بدلیں', 'تصویر کمپریس کریں', 'امیج کنورٹر', 'AI امیج جنریٹر', 'PDF ضم کریں', 'PDF کمپریس کریں'],
+  },
 };
 
 export function Footer() {
