@@ -8,10 +8,13 @@ import {
   RotateCcw,
   Sparkles,
   Upload,
+  Wand2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { useHistory } from '../../hooks/useHistory.ts';
 import { formatBytes } from '../../lib/imageEngine.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
+import { PASSPORT_REGIONAL_UI } from '../../i18n/targetSizeAndPassportStrings.ts';
 import { HistoryControls } from './HistoryControls.tsx';
 import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import {
@@ -129,7 +132,9 @@ function buildSamplePortraitDataUrl(): string {
 }
 
 export function PassportPhotoWorkbench() {
-  const { t } = useApp();
+  const { lang } = useApp();
+  const isRtl = isRtlLanguage(lang);
+  const ui = PASSPORT_REGIONAL_UI[lang];
   const fileInputRef = useRef<HTMLInputElement>(null);
   const singleCanvasRef = useRef<HTMLCanvasElement>(null);
   const sheetCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -137,7 +142,7 @@ export function PassportPhotoWorkbench() {
   const [sourceImg, setSourceImg] = useState<HTMLImageElement | null>(null);
   const [sourceName, setSourceName] = useState('passport-photo');
   const initialPassportState = {
-    presetId: 'saudi-eu' as PassportPresetId,
+    presetId: 'egypt-4x6' as PassportPresetId,
     sheetId: '4x6' as PrintSheetId,
     drawCutGuides: true,
     zoom: 1.0,
@@ -188,8 +193,14 @@ export function PassportPhotoWorkbench() {
     [sheetId]
   );
 
-  const singleW = useMemo(() => mmToPx(preset.widthMm, 300), [preset.widthMm]);
-  const singleH = useMemo(() => mmToPx(preset.heightMm, 300), [preset.heightMm]);
+  const singleW = useMemo(
+    () => preset.exactWidthPx ?? mmToPx(preset.widthMm, 300),
+    [preset.exactWidthPx, preset.widthMm]
+  );
+  const singleH = useMemo(
+    () => preset.exactHeightPx ?? mmToPx(preset.heightMm, 300),
+    [preset.exactHeightPx, preset.heightMm]
+  );
 
   const sheetLayout = useMemo(
     () => computePrintSheetLayout(preset.widthMm, preset.heightMm, sheetPreset.widthMm, sheetPreset.heightMm, 300, 3, 4),
@@ -326,7 +337,9 @@ export function PassportPhotoWorkbench() {
         a.download =
           mode === 'sheet'
             ? `${sourceName}-${presetId}-sheet-${sheetId}-300dpi.${exportFormat}`
-            : `${sourceName}-${presetId}-300dpi.${exportFormat}`;
+            : preset.exactWidthPx && preset.exactHeightPx
+              ? `${sourceName}-${presetId}-${preset.exactWidthPx}x${preset.exactHeightPx}px.${exportFormat}`
+              : `${sourceName}-${presetId}-300dpi.${exportFormat}`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       },
@@ -340,7 +353,7 @@ export function PassportPhotoWorkbench() {
   };
 
   return (
-    <div className="space-y-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 md:p-6">
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="space-y-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 md:p-6">
       {/* Top Upload & Preset Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -350,7 +363,7 @@ export function PassportPhotoWorkbench() {
             className="inline-flex min-h-[42px] items-center gap-2 rounded-lg brand-gradient px-4 py-2 text-sm font-semibold text-white cursor-pointer"
           >
             <Upload className="h-4 w-4" />
-            <span>{t('رفع صورة شخصية', 'Upload Portrait')}</span>
+            <span>{ui.uploadBtn}</span>
           </button>
           <button
             type="button"
@@ -358,7 +371,7 @@ export function PassportPhotoWorkbench() {
             className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
           >
             <Sparkles className="h-4 w-4 text-[var(--accent-text)]" />
-            <span>{t('صورة نموذجية', 'Sample Portrait')}</span>
+            <span>{ui.sampleBtn}</span>
           </button>
           <input
             ref={fileInputRef}
@@ -380,7 +393,7 @@ export function PassportPhotoWorkbench() {
             }`}
           >
             <Camera className="h-3.5 w-3.5" />
-            <span>{t('صورة مفردة', 'Single Photo')}</span>
+            <span>{ui.singleTab}</span>
           </button>
           <button
             type="button"
@@ -393,7 +406,7 @@ export function PassportPhotoWorkbench() {
           >
             <Grid2x2 className="h-3.5 w-3.5" />
             <span>
-              {t(`ورقة طباعة (${sheetLayout.totalCopies})`, `Print Sheet (${sheetLayout.totalCopies})`)}
+              {ui.sheetTab} ({sheetLayout.totalCopies})
             </span>
           </button>
         </div>
@@ -491,8 +504,10 @@ export function PassportPhotoWorkbench() {
           <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
             <span className="font-mono-tabular">
               {viewMode === 'single'
-                ? `${singleW} × ${singleH} px (300 DPI · ${preset.widthMm}×${preset.heightMm} mm)`
-                : `${sheetLayout.sheetWidthPx} × ${sheetLayout.sheetHeightPx} px (${sheetLayout.cols}×${sheetLayout.rows} = ${sheetLayout.totalCopies} ${t('نسخة', 'copies')})`}
+                ? preset.exactWidthPx && preset.exactHeightPx
+                  ? `${singleW} × ${singleH} px (Digital · 1:1)`
+                  : `${singleW} × ${singleH} px (300 DPI · ${preset.widthMm / 10}×${preset.heightMm / 10} cm)`
+                : `${sheetLayout.sheetWidthPx} × ${sheetLayout.sheetHeightPx} px (${sheetLayout.cols}×${sheetLayout.rows} = ${sheetLayout.totalCopies} ${ui.copiesLabel})`}
             </span>
             <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
               {estimatedBytes > 0 ? formatBytes(estimatedBytes) : '—'}
@@ -502,9 +517,9 @@ export function PassportPhotoWorkbench() {
           {viewMode === 'single' && (
             <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-emerald-500">● {t('قمة الرأس', 'Crown')}</span>
-                <span className="text-sky-500">● {t('خط العيون', 'Eyes')}</span>
-                <span className="text-amber-500">● {t('الذقن', 'Chin')}</span>
+                <span className="text-emerald-500">● {ui.crownLabel}</span>
+                <span className="text-sky-500">● {ui.eyesLabel}</span>
+                <span className="text-amber-500">● {ui.chinLabel}</span>
               </div>
               <button
                 type="button"
@@ -512,7 +527,7 @@ export function PassportPhotoWorkbench() {
                 className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)] hover:underline cursor-pointer"
               >
                 {showGuides ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                <span>{showGuides ? t('إخفاء الدليل الحيوي', 'Hide Guides') : t('إظهار الدليل الحيوي', 'Show Guides')}</span>
+                <span>{showGuides ? ui.hideGuides : ui.showGuides}</span>
               </button>
             </div>
           )}
@@ -527,8 +542,8 @@ export function PassportPhotoWorkbench() {
               historyCount={historyCount}
               futureCount={futureCount}
               onReset={resetFraming}
-              resetLabelAr="إعادة ضبط"
-              resetLabelEn="Reset"
+              resetLabelAr={PASSPORT_REGIONAL_UI.ar.resetLabel}
+              resetLabelEn={ui.resetLabel}
             />
           </div>
 
@@ -540,7 +555,7 @@ export function PassportPhotoWorkbench() {
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg brand-gradient px-4 py-2.5 text-sm font-semibold text-white cursor-pointer"
             >
               <Download className="h-4 w-4" />
-              <span>{t('تحميل صورة مفردة (300 DPI)', 'Download Single (300 DPI)')}</span>
+              <span>{preset.isDigitalOnly ? ui.downloadSingleDigital : ui.downloadSingle}</span>
             </button>
             <button
               type="button"
@@ -549,7 +564,7 @@ export function PassportPhotoWorkbench() {
             >
               <Grid2x2 className="h-4 w-4" />
               <span>
-                {t(`تحميل ورقة الطباعة (${sheetLayout.totalCopies})`, `Download Print Sheet (${sheetLayout.totalCopies})`)}
+                {ui.downloadSheet} ({sheetLayout.totalCopies})
               </span>
             </button>
           </div>
@@ -560,7 +575,36 @@ export function PassportPhotoWorkbench() {
           {/* Official Size Preset */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
             <label className="block text-xs font-bold text-[var(--text-primary)]">
-              {t('المقاس الرسمي المطلوب', 'Official Photo Standard')}
+              {ui.quickPresetsLabel}
+            </label>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {PASSPORT_PRESETS.filter((p) => p.isQuickPreset).map((p) => {
+                const active = presetId === p.id;
+                const qKey = p.id as keyof typeof ui.quickLabels;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() =>
+                      setPState(
+                        (prev) => ({ ...prev, presetId: p.id, bgHex: p.recommendedBgHex }),
+                        { immediate: true }
+                      )
+                    }
+                    className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+                      active
+                        ? 'border-transparent brand-gradient text-white shadow-sm'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--btn-primary)]'
+                    }`}
+                  >
+                    {ui.quickLabels[qKey]}
+                  </button>
+                );
+              })}
+            </div>
+
+            <label className="mt-3 block text-xs font-bold text-[var(--text-primary)]">
+              {ui.standardHeading}
             </label>
             <select
               value={presetId}
@@ -573,13 +617,19 @@ export function PassportPhotoWorkbench() {
             >
               {PASSPORT_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {t(p.labelAr, p.labelEn)}
+                  {ui.presetLabels[p.id]}
                 </option>
               ))}
             </select>
 
+            {preset.isDigitalOnly && (
+              <p className="mt-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-[11px] text-sky-700 dark:text-sky-300">
+                {ui.digitalNote}
+              </p>
+            )}
+
             <label className="mt-3 block text-xs font-bold text-[var(--text-primary)]">
-              {t('مقاس ورقة الطباعة', 'Print Sheet Paper Size')}
+              {ui.sheetSizeLabel}
             </label>
             <div className="mt-2 grid grid-cols-3 gap-2">
               {PRINT_SHEET_PRESETS.map((s) => (
@@ -604,7 +654,7 @@ export function PassportPhotoWorkbench() {
                 onChange={(e) => setDrawCutGuides(e.target.checked)}
                 className="accent-[var(--btn-primary)]"
               />
-              <span>{t('إضافة خطوط قص متقطعة على ورقة الطباعة', 'Add dashed cut guides on print sheet')}</span>
+              <span>{ui.cutGuidesLabel}</span>
             </label>
           </div>
 
@@ -612,7 +662,7 @@ export function PassportPhotoWorkbench() {
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--text-primary)]">
-                {t('تأطير الوجه وموازنة الإضاءة', 'Framing & Lighting')}
+                {ui.framingHeading}
               </span>
               <button
                 type="button"
@@ -620,13 +670,13 @@ export function PassportPhotoWorkbench() {
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] hover:underline cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
-                <span>{t('إعادة ضبط', 'Reset')}</span>
+                <span>{ui.resetLabel}</span>
               </button>
             </div>
 
             <div>
               <div className="flex justify-between text-xs text-[var(--text-secondary)]">
-                <span>{t('التكبير (Zoom)', 'Zoom')}</span>
+                <span>{ui.zoomLabel}</span>
                 <span className="font-mono-tabular">{zoom.toFixed(2)}×</span>
               </div>
               <input type="range" min={0.7} max={2.4} step={0.02} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="mt-1 w-full accent-[var(--btn-primary)]" />
@@ -634,14 +684,14 @@ export function PassportPhotoWorkbench() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <div className="flex justify-between text-xs text-[var(--text-secondary)]">
-                  <span>{t('إزاحة أفقية', 'Horizontal')}</span>
+                  <span>{ui.horizontalLabel}</span>
                   <span className="font-mono-tabular">{Math.round(offsetX * 100)}%</span>
                 </div>
                 <input type="range" min={-1} max={1} step={0.02} value={offsetX} onChange={(e) => setOffsetX(Number(e.target.value))} className="mt-1 w-full accent-[var(--btn-primary)]" />
               </div>
               <div>
                 <div className="flex justify-between text-xs text-[var(--text-secondary)]">
-                  <span>{t('إزاحة رأسية', 'Vertical')}</span>
+                  <span>{ui.verticalLabel}</span>
                   <span className="font-mono-tabular">{Math.round(offsetY * 100)}%</span>
                 </div>
                 <input type="range" min={-1} max={1} step={0.02} value={offsetY} onChange={(e) => setOffsetY(Number(e.target.value))} className="mt-1 w-full accent-[var(--btn-primary)]" />
@@ -650,14 +700,14 @@ export function PassportPhotoWorkbench() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <div className="flex justify-between text-xs text-[var(--text-secondary)]">
-                  <span>{t('السطوع', 'Brightness')}</span>
+                  <span>{ui.brightnessLabel}</span>
                   <span className="font-mono-tabular">{brightness}%</span>
                 </div>
                 <input type="range" min={-30} max={35} step={1} value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} className="mt-1 w-full accent-[var(--btn-primary)]" />
               </div>
               <div>
                 <div className="flex justify-between text-xs text-[var(--text-secondary)]">
-                  <span>{t('التباين', 'Contrast')}</span>
+                  <span>{ui.contrastLabel}</span>
                   <span className="font-mono-tabular">{contrast}%</span>
                 </div>
                 <input type="range" min={-25} max={40} step={1} value={contrast} onChange={(e) => setContrast(Number(e.target.value))} className="mt-1 w-full accent-[var(--btn-primary)]" />
@@ -667,21 +717,35 @@ export function PassportPhotoWorkbench() {
 
           {/* Solid Background Replacement */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 space-y-3">
-            <label className="flex items-center justify-between text-xs font-bold text-[var(--text-primary)] cursor-pointer">
-              <span>{t('استبدال الخلفية الصلبة المتصلة بالحواف', 'Replace Solid Border Background')}</span>
-              <input
-                type="checkbox"
-                checked={replaceBg}
-                onChange={(e) => setReplaceBg(e.target.checked)}
-                className="accent-[var(--btn-primary)]"
-              />
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={replaceBg}
+                  onChange={(e) => setReplaceBg(e.target.checked)}
+                  className="accent-[var(--btn-primary)]"
+                />
+                <span>{ui.replaceBgLabel}</span>
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setPState((prev) => ({ ...prev, replaceBg: true, bgHex: '#FFFFFF' }), { immediate: true })
+                }
+                className="inline-flex items-center gap-1 rounded-md border border-[var(--btn-primary)] bg-[var(--purple-panel)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-text)] hover:opacity-90 cursor-pointer"
+              >
+                <Wand2 className="h-3 w-3" />
+                <span>{ui.quickWhiteBgBtn}</span>
+              </button>
+            </div>
             <div className="grid grid-cols-2 gap-2">
               {PASSPORT_BG_SWATCHES.map((sw) => (
                 <button
                   key={sw.id}
                   type="button"
-                  onClick={() => setBgHex(sw.hex)}
+                  onClick={() =>
+                    setPState((prev) => ({ ...prev, bgHex: sw.hex, replaceBg: true }), { immediate: true })
+                  }
                   className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-semibold cursor-pointer ${
                     bgHex.toLowerCase() === sw.hex.toLowerCase()
                       ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
@@ -692,14 +756,28 @@ export function PassportPhotoWorkbench() {
                     className="h-4 w-4 shrink-0 rounded-full border border-slate-300"
                     style={{ backgroundColor: sw.hex }}
                   />
-                  <span className="truncate">{t(sw.labelAr, sw.labelEn)}</span>
+                  <span className="truncate">{ui.bgLabels[sw.id as keyof typeof ui.bgLabels]}</span>
                 </button>
               ))}
+            </div>
+            <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+              <span className="font-semibold">{ui.customBgLabel}</span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono-tabular uppercase">{bgHex}</span>
+                <input
+                  type="color"
+                  value={bgHex}
+                  onChange={(e) =>
+                    setPState((prev) => ({ ...prev, bgHex: e.target.value, replaceBg: true }), { immediate: true })
+                  }
+                  className="h-7 w-9 cursor-pointer rounded border border-[var(--border-subtle)] bg-transparent p-0.5"
+                />
+              </div>
             </div>
             {replaceBg && (
               <div>
                 <div className="flex justify-between text-xs text-[var(--text-secondary)]">
-                  <span>{t('حساسية عزل الخلفية', 'Edge Tolerance')}</span>
+                  <span>{ui.toleranceLabel}</span>
                   <span className="font-mono-tabular">{bgTolerance}</span>
                 </div>
                 <input
@@ -715,7 +793,7 @@ export function PassportPhotoWorkbench() {
             )}
 
             <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)]">
-              <span className="text-xs font-bold text-[var(--text-primary)]">{t('صيغة التصدير', 'Export Format')}</span>
+              <span className="text-xs font-bold text-[var(--text-primary)]">{ui.exportFormatLabel}</span>
               <div className="flex gap-2">
                 {(['jpg', 'png'] as const).map((fmt) => (
                   <button

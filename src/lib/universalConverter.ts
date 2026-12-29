@@ -15,6 +15,7 @@ import {
   type RgbaFrame,
 } from './imageCodecBinary.ts';
 import { buildZipBlob, type ZipEntryInput } from './zipArchive.ts';
+import { decodeHeicToCanvas } from './heicDecoder.ts';
 
 export type ConvertTargetFormat =
   | 'png'
@@ -335,7 +336,32 @@ export async function decodeFileForUniversalConverter(file: File): Promise<Decod
   const inspection = inspectImageBinary(buf, file.name);
   const baseName = file.name.replace(/\.[^.]+$/, '') || 'converted-image';
 
-  // Camera RAW & HEIC: probe native browser decode (e.g. Safari HEIC) cleanly, otherwise report honest unsupported container
+  // HEIC / HEIF: 100% client-side decode (native fast path + heic2any WASM/JS fallback)
+  if (
+    inspection.isCameraRawOrHeic &&
+    (inspection.detectedFormat === 'heic' || inspection.detectedFormat === 'heif')
+  ) {
+    try {
+      const heicCanvas = await decodeHeicToCanvas(file);
+      return {
+        fileName: file.name,
+        baseName,
+        originalBytes: file.size,
+        width: heicCanvas.width,
+        height: heicCanvas.height,
+        detectedFormat: inspection.detectedFormat,
+        metadata: inspection.metadata,
+        frames: [{ canvas: heicCanvas, delayMs: 100 }],
+        hasAlpha: canvasHasTransparency(heicCanvas),
+      };
+    } catch {
+      throw new Error(
+        `تعذر فك تشفير ملف ${inspection.metadata.formatLabel} محليًا في هذا المتصفح. / Failed to decode ${inspection.metadata.formatLabel} locally in this browser.`
+      );
+    }
+  }
+
+  // Camera RAW (non-HEIC): probe native browser decode cleanly, otherwise report honest unsupported container
   if (inspection.isCameraRawOrHeic) {
     try {
       const nativeCanvas = await loadBlobViaBrowser(new Blob([buf], { type: inspection.mime }));
@@ -352,7 +378,7 @@ export async function decodeFileForUniversalConverter(file: File): Promise<Decod
       };
     } catch {
       throw new Error(
-        `تم التعرف على الصيغة (${inspection.metadata.formatLabel})، ولكن المتصفح الحالي لا يوفر فك تشفير أصلي لها دون محرك RAW/HEIC متخصص. يُرجى استخدام JPG أو PNG أو WebP أو AVIF أو TIFF أو BMP أو SVG أو GIF. / Detected ${inspection.metadata.formatLabel}, which is not natively decodable in this browser without an external RAW/HEIC engine.`
+        `تم التعرف على الصيغة (${inspection.metadata.formatLabel})، ولكن المتصفح الحالي لا يوفر فك تشفير أصلي لها دون محرك RAW متخصص. يُرجى استخدام JPG أو PNG أو WebP أو AVIF أو HEIC أو TIFF أو BMP أو SVG أو GIF. / Detected ${inspection.metadata.formatLabel}, which is not natively decodable in this browser without an external RAW engine.`
       );
     }
   }
@@ -545,6 +571,8 @@ export interface UniversalConvertOptions {
   icoSizes: number[];
   selectedFrameIndex: number;
   bmpIncludeAlpha?: boolean;
+  /** When true and browser lacks native AVIF encoding, safely falls back to WebP. */
+  allowAvifWebpFallback?: boolean;
 }
 
 export interface UniversalConvertResult {
@@ -556,6 +584,8 @@ export interface UniversalConvertResult {
   outputHeight: number;
   warningsAr: string[];
   warningsEn: string[];
+  actualExt?: string;
+  fellBackToWebp?: boolean;
 }
 
 function canvasEncodeBlob(canvas: HTMLCanvasElement, mime: string, quality: number): Promise<Blob> {
@@ -637,6 +667,8 @@ export async function convertDecodedImage(
 
   let blob: Blob;
   let previewCanvas: HTMLCanvasElement;
+  let actualExt = fmtInfo.ext;
+  let fellBackToWebp = false;
 
   if (opts.targetFormat === 'jpg') {
     previewCanvas = await getFrameCanvas(safeIdx, opts.bgFallback);
@@ -645,9 +677,17 @@ export async function convertDecodedImage(
     previewCanvas = await getFrameCanvas(safeIdx);
     blob = await canvasEncodeBlob(previewCanvas, fmtInfo.mime, opts.quality);
     if (opts.targetFormat === 'avif' && blob.type !== 'image/avif') {
-      throw new Error(
-        'هذا المتصفح لا يدعم ترميز AVIF محليًا؛ اختر WebP أو PNG. / This browser does not support native AVIF encoding.'
-      );
+      if (opts.allowAvifWebpFallback) {
+        blob = await canvasEncodeBlob(previewCanvas, 'image/webp', opts.quality);
+        actualExt = 'webp';
+        fellBackToWebp = true;
+        warningsAr.push('هذا المتصفح لا يدعم تشفير AVIF الأصلي؛ تم التصدير تلقائيًا بصيغة WebP.');
+        warningsEn.push('Native AVIF encoding is unavailable in this browser; exported safely as WebP.');
+      } else {
+        throw new Error(
+          'هذا المتصفح لا يدعم ترميز AVIF محليًا؛ اختر WebP أو PNG. / This browser does not support native AVIF encoding.'
+        );
+      }
     }
   } else if (opts.targetFormat === 'bmp') {
     const keepAlpha = Boolean(opts.bmpIncludeAlpha);
@@ -718,12 +758,14 @@ export async function convertDecodedImage(
   return {
     blob,
     previewCanvas,
-    outputFileName: `${source.baseName}.${fmtInfo.ext}`,
+    outputFileName: `${source.baseName}.${actualExt}`,
     outputBytes: blob.size,
     outputWidth: opts.targetFormat === 'ico' ? previewCanvas.width : outW,
     outputHeight: opts.targetFormat === 'ico' ? previewCanvas.height : outH,
     warningsAr,
     warningsEn,
+    actualExt,
+    fellBackToWebp,
   };
 }
 

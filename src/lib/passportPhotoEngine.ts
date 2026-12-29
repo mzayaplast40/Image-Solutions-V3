@@ -1,4 +1,9 @@
 export type PassportPresetId =
+  | 'egypt-4x6'
+  | 'saudi-4x6'
+  | 'saudi-absher'
+  | 'uae-43x55'
+  | 'iraq-35x45'
   | 'saudi-eu'
   | 'us-visa'
   | 'uae-id'
@@ -14,6 +19,10 @@ export interface PassportPreset {
   labelEn: string;
   widthMm: number;
   heightMm: number;
+  exactWidthPx?: number;
+  exactHeightPx?: number;
+  isDigitalOnly?: boolean;
+  isQuickPreset?: boolean;
   recommendedBgHex: string;
   eyeRatioFromTop: number; // standard biometric guideline (approx 0.42–0.46)
 }
@@ -42,27 +51,82 @@ export const PASSPORT_BG_SWATCHES: BackgroundSwatch[] = [
 
 export const PASSPORT_PRESETS: PassportPreset[] = [
   {
-    id: 'saudi-eu',
-    labelAr: 'جواز سعودي / شنغن / أوروبي (35×45 مم)',
-    labelEn: 'Saudi / Schengen / EU Passport (35×45 mm)',
+    id: 'egypt-4x6',
+    labelAr: 'مصر — جواز وبطاقة (4×6 سم)',
+    labelEn: 'Egypt — Passport & ID (4×6 cm)',
+    widthMm: 40,
+    heightMm: 60,
+    isQuickPreset: true,
+    recommendedBgHex: '#FFFFFF',
+    eyeRatioFromTop: 0.43,
+  },
+  {
+    id: 'saudi-4x6',
+    labelAr: 'السعودية — جواز وهوية (4×6 سم)',
+    labelEn: 'Saudi Arabia — Passport & ID (4×6 cm)',
+    widthMm: 40,
+    heightMm: 60,
+    isQuickPreset: true,
+    recommendedBgHex: '#FFFFFF',
+    eyeRatioFromTop: 0.43,
+  },
+  {
+    id: 'saudi-absher',
+    labelAr: 'السعودية — أبشر رقمي (200×200 بكسل)',
+    labelEn: 'Saudi Arabia — Absher Digital (200×200 px)',
+    widthMm: 35,
+    heightMm: 35,
+    exactWidthPx: 200,
+    exactHeightPx: 200,
+    isDigitalOnly: true,
+    isQuickPreset: true,
+    recommendedBgHex: '#FFFFFF',
+    eyeRatioFromTop: 0.42,
+  },
+  {
+    id: 'uae-43x55',
+    labelAr: 'الإمارات — جواز وإقامة (4.3×5.5 سم)',
+    labelEn: 'UAE — Passport & Residence (4.3×5.5 cm)',
+    widthMm: 43,
+    heightMm: 55,
+    isQuickPreset: true,
+    recommendedBgHex: '#FFFFFF',
+    eyeRatioFromTop: 0.43,
+  },
+  {
+    id: 'iraq-35x45',
+    labelAr: 'العراق — جواز وهوية (3.5×4.5 سم)',
+    labelEn: 'Iraq — Passport & ID (3.5×4.5 cm)',
     widthMm: 35,
     heightMm: 45,
+    isQuickPreset: true,
+    recommendedBgHex: '#FFFFFF',
+    eyeRatioFromTop: 0.44,
+  },
+  {
+    id: 'saudi-eu',
+    labelAr: 'شنغن / أوروبا (3.5×4.5 سم)',
+    labelEn: 'Schengen / EU Visa (3.5×4.5 cm)',
+    widthMm: 35,
+    heightMm: 45,
+    isQuickPreset: true,
     recommendedBgHex: '#FFFFFF',
     eyeRatioFromTop: 0.44,
   },
   {
     id: 'us-visa',
-    labelAr: 'جواز وتأشيرة أمريكية (51×51 مم / 2×2 إنش)',
-    labelEn: 'US Passport & Visa (2×2 in / 51×51 mm)',
+    labelAr: 'تأشيرة وجواز أمريكي (5.1×5.1 سم / 2×2 إنش)',
+    labelEn: 'US Passport & Visa (2×2 in / 5.1×5.1 cm)',
     widthMm: 50.8,
     heightMm: 50.8,
+    isQuickPreset: true,
     recommendedBgHex: '#FFFFFF',
     eyeRatioFromTop: 0.42,
   },
   {
     id: 'uae-id',
-    labelAr: 'هوية إماراتية / خليجية (40×60 مم)',
-    labelEn: 'UAE / Gulf ID (40×60 mm)',
+    labelAr: 'هوية خليجية (4×6 سم)',
+    labelEn: 'Gulf ID (4×6 cm)',
     widthMm: 40,
     heightMm: 60,
     recommendedBgHex: '#FFFFFF',
@@ -70,8 +134,8 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'uk-passport',
-    labelAr: 'جواز بريطاني (35×45 مم)',
-    labelEn: 'UK Passport (35×45 mm)',
+    labelAr: 'جواز بريطاني (3.5×4.5 سم)',
+    labelEn: 'UK Passport (3.5×4.5 cm)',
     widthMm: 35,
     heightMm: 45,
     recommendedBgHex: '#E5E7EB',
@@ -79,8 +143,8 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'canada-visa',
-    labelAr: 'تأشيرة وجواز كندي (50×70 مم)',
-    labelEn: 'Canada Passport & Visa (50×70 mm)',
+    labelAr: 'تأشيرة وجواز كندي (5×7 سم)',
+    labelEn: 'Canada Passport & Visa (5×7 cm)',
     widthMm: 50,
     heightMm: 70,
     recommendedBgHex: '#FFFFFF',
@@ -88,8 +152,8 @@ export const PASSPORT_PRESETS: PassportPreset[] = [
   },
   {
     id: 'cv-square',
-    labelAr: 'صورة شخصية / سيرة ذاتية (50×50 مم)',
-    labelEn: 'Profile / CV Square (50×50 mm)',
+    labelAr: 'صورة شخصية / سيرة ذاتية (5×5 سم)',
+    labelEn: 'Profile / CV Square (5×5 cm)',
     widthMm: 50,
     heightMm: 50,
     recommendedBgHex: '#D0E4F7',

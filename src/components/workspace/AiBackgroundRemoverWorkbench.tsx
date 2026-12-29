@@ -11,6 +11,7 @@ import {
   Layers,
   Loader2,
   Paintbrush,
+  Pipette,
   RotateCcw,
   Scissors,
   Sparkles,
@@ -18,9 +19,19 @@ import {
   Trash2,
   Undo2,
   Upload,
+  Wand2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { AI_BG_REMOVER_UI } from '../../i18n/aiBgRemoverStrings.ts';
+import { PHASE2_STRINGS } from '../../i18n/phase2FormatsAndChromaStrings.ts';
+import { loadImageOrHeicFromFile } from '../../lib/heicDecoder.ts';
+import {
+  detectCornerBackgroundColor,
+  parseHexToRgb,
+  removeSolidBackgroundFromRgba,
+  rgbToHex,
+  type RgbColor,
+} from '../../lib/solidBgRemoverEngine.ts';
 import {
   applyMatteAndDecontaminate,
   DEFAULT_BG_REMOVER_SETTINGS,
@@ -38,7 +49,7 @@ import { QuickShortcutsStrip, StickyActionToolbar } from './ExcelWorkspaceChrome
 import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import { isRtlLanguage } from '../../i18n/languages.ts';
 
-type RightTab = 'segment' | 'replace' | 'brush';
+type RightTab = 'segment' | 'chroma' | 'replace' | 'brush';
 type BrushMode = 'none' | 'keep' | 'erase';
 
 const MAX_WORKING_EDGE = 1280;
@@ -87,6 +98,7 @@ function drawCoverImage(
 export function AiBackgroundRemoverWorkbench() {
   const { lang } = useApp();
   const ui = AI_BG_REMOVER_UI[lang] || AI_BG_REMOVER_UI.en;
+  const p2c = PHASE2_STRINGS[lang]?.chroma ?? PHASE2_STRINGS.en.chroma;
   const isRtl = isRtlLanguage(lang);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -95,6 +107,7 @@ export function AiBackgroundRemoverWorkbench() {
   const cutoutCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const srcImageDataRef = useRef<ImageData | null>(null);
+  const chromaRgbaRef = useRef<Uint8ClampedArray | null>(null);
   const baseAlphaRef = useRef<Uint8ClampedArray | null>(null);
   const userMaskRef = useRef<Int8Array | null>(null);
   const maskHistoryRef = useRef<Int8Array[]>([]);
@@ -122,6 +135,16 @@ export function AiBackgroundRemoverWorkbench() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Instant Zero-AI Chroma / White Key state
+  const [chromaColor, setChromaColor] = useState<RgbColor>({ r: 255, g: 255, b: 255 });
+  const [chromaHexInput, setChromaHexInput] = useState('#FFFFFF');
+  const [chromaTolerance, setChromaTolerance] = useState(34);
+  const [chromaFeather, setChromaFeather] = useState(12);
+  const [chromaDefringe, setChromaDefringe] = useState(35);
+  const [chromaContiguous, setChromaContiguous] = useState(true);
+  const [chromaSeedPoint, setChromaSeedPoint] = useState<{ x: number; y: number } | null>(null);
+  const [chromaRemovedPct, setChromaRemovedPct] = useState(0);
+
   const renderComposite = useCallback(() => {
     const src = srcImageDataRef.current;
     const baseAlpha = baseAlphaRef.current;
@@ -132,14 +155,15 @@ export function AiBackgroundRemoverWorkbench() {
     if (outCanvas.width !== w) outCanvas.width = w;
     if (outCanvas.height !== h) outCanvas.height = h;
 
-    // Build decontaminated cutout on offscreen canvas
+    // Build decontaminated cutout on offscreen canvas (preserve defringed RGB from Instant Chroma Key when active)
+    const activeRgba = chromaRgbaRef.current ?? src.data;
     const cutoutBytes = applyMatteAndDecontaminate(
-      src.data,
+      activeRgba,
       baseAlpha,
       userMaskRef.current,
       w,
       h,
-      settings.dehalo
+      chromaRgbaRef.current ? 0 : settings.dehalo
     );
     let fgCanvas = cutoutCanvasRef.current;
     if (!fgCanvas) {
@@ -189,6 +213,7 @@ export function AiBackgroundRemoverWorkbench() {
       requestAnimationFrame(() => {
         try {
           const seg = segmentForegroundMask(src.data, src.width, src.height, nextSettings);
+          chromaRgbaRef.current = null;
           baseAlphaRef.current = seg.alpha;
           setFgRatio(seg.foregroundRatio);
           setElapsedMs(seg.elapsedMs);
@@ -199,6 +224,57 @@ export function AiBackgroundRemoverWorkbench() {
       });
     },
     [renderComposite]
+  );
+
+  const runInstantChroma = useCallback(
+    (override?: {
+      targetColor?: RgbColor;
+      tolerance?: number;
+      feather?: number;
+      defringe?: number;
+      contiguousOnly?: boolean;
+      seedPoint?: { x: number; y: number } | null;
+    }) => {
+      const src = srcImageDataRef.current;
+      if (!src) return;
+      const t0 = performance.now();
+      const targetColor = override?.targetColor ?? chromaColor;
+      const tolerance = override?.tolerance ?? chromaTolerance;
+      const feather = override?.feather ?? chromaFeather;
+      const defringe = override?.defringe ?? chromaDefringe;
+      const contiguousOnly = override?.contiguousOnly ?? chromaContiguous;
+      const seedPoint = override && 'seedPoint' in override ? override.seedPoint : chromaSeedPoint;
+
+      const res = removeSolidBackgroundFromRgba(src.data, src.width, src.height, {
+        targetColor,
+        tolerance,
+        feather,
+        defringeStrength: defringe,
+        contiguousOnly,
+        seedPoint,
+      });
+
+      const total = src.width * src.height;
+      const alpha = new Uint8ClampedArray(total);
+      for (let i = 0; i < total; i++) {
+        alpha[i] = res.outputRgba[i * 4 + 3];
+      }
+      chromaRgbaRef.current = res.outputRgba;
+      baseAlphaRef.current = alpha;
+      setChromaRemovedPct(res.removedPercent);
+      setFgRatio(Math.max(0, Math.round((100 - res.removedPercent) * 10) / 10));
+      setElapsedMs(Math.max(1, Math.round(performance.now() - t0)));
+      renderComposite();
+    },
+    [
+      chromaColor,
+      chromaContiguous,
+      chromaDefringe,
+      chromaFeather,
+      chromaSeedPoint,
+      chromaTolerance,
+      renderComposite,
+    ]
   );
 
   // Re-run composite whenever background replacement or dehalo changes
@@ -220,7 +296,8 @@ export function AiBackgroundRemoverWorkbench() {
       if (!wCtx) return;
       wCtx.drawImage(canvas, 0, 0, w, h);
 
-      srcImageDataRef.current = wCtx.getImageData(0, 0, w, h);
+      const imgData = wCtx.getImageData(0, 0, w, h);
+      srcImageDataRef.current = imgData;
       userMaskRef.current = new Int8Array(w * h);
       maskHistoryRef.current = [];
       setUndoCount(0);
@@ -230,29 +307,35 @@ export function AiBackgroundRemoverWorkbench() {
       setError(null);
       setCompareMode(false);
       setBrushMode('none');
-      runSegmentation(settings);
+
+      const autoBg = detectCornerBackgroundColor(imgData.data, w, h);
+      setChromaColor(autoBg);
+      setChromaHexInput(rgbToHex(autoBg.r, autoBg.g, autoBg.b));
+      setChromaSeedPoint(null);
+
+      if (rightTab === 'chroma') {
+        runInstantChroma({ targetColor: autoBg, seedPoint: null });
+      } else {
+        runSegmentation(settings);
+      }
     },
-    [runSegmentation, settings]
+    [rightTab, runInstantChroma, runSegmentation, settings]
   );
 
   const handleImageFile = useCallback(
-    (file: File) => {
+    async (file: File) => {
       setError(null);
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
+      try {
+        const loaded = await loadImageOrHeicFromFile(file);
         const c = document.createElement('canvas');
-        c.width = img.naturalWidth;
-        c.height = img.naturalHeight;
-        c.getContext('2d')?.drawImage(img, 0, 0);
-        URL.revokeObjectURL(url);
+        c.width = loaded.width;
+        c.height = loaded.height;
+        c.getContext('2d')?.drawImage(loaded.image, 0, 0);
+        URL.revokeObjectURL(loaded.objectUrl);
         loadCanvasSource(c, file.name);
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
+      } catch {
         setError(ui.errorLoad);
-      };
-      img.src = url;
+      }
     },
     [loadCanvasSource, ui.errorLoad]
   );
@@ -323,6 +406,25 @@ export function AiBackgroundRemoverWorkbench() {
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
+      // Instant eyedropper pick when inside Instant Chroma Key tab
+      if (rightTab === 'chroma' && brushMode === 'none' && srcImageDataRef.current) {
+        const canvas = e.currentTarget;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const { width: w, height: h, data } = srcImageDataRef.current;
+          const px = Math.max(0, Math.min(w - 1, Math.floor(((e.clientX - rect.left) / rect.width) * w)));
+          const py = Math.max(0, Math.min(h - 1, Math.floor(((e.clientY - rect.top) / rect.height) * h)));
+          const idx = (py * w + px) * 4;
+          const picked: RgbColor = { r: data[idx], g: data[idx + 1], b: data[idx + 2] };
+          setChromaColor(picked);
+          setChromaHexInput(rgbToHex(picked.r, picked.g, picked.b));
+          const seed = { x: px, y: py };
+          setChromaSeedPoint(seed);
+          runInstantChroma({ targetColor: picked, seedPoint: seed });
+        }
+        return;
+      }
+
       if (brushMode === 'none' || !userMaskRef.current) return;
       maskHistoryRef.current.push(new Int8Array(userMaskRef.current));
       if (maskHistoryRef.current.length > 15) maskHistoryRef.current.shift();
@@ -331,7 +433,7 @@ export function AiBackgroundRemoverWorkbench() {
       e.currentTarget.setPointerCapture(e.pointerId);
       paintAtPointer(e);
     },
-    [brushMode, paintAtPointer]
+    [brushMode, paintAtPointer, rightTab, runInstantChroma]
   );
 
   const handlePointerMove = useCallback(
@@ -402,6 +504,7 @@ export function AiBackgroundRemoverWorkbench() {
 
   const handleResetAll = useCallback(() => {
     srcImageDataRef.current = null;
+    chromaRgbaRef.current = null;
     baseAlphaRef.current = null;
     userMaskRef.current = null;
     maskHistoryRef.current = [];
@@ -412,6 +515,8 @@ export function AiBackgroundRemoverWorkbench() {
     setResultDataUrl(null);
     setCompareMode(false);
     setBrushMode('none');
+    setChromaSeedPoint(null);
+    setChromaRemovedPct(0);
     setSettings(DEFAULT_BG_REMOVER_SETTINGS);
     setReplaceOpts(DEFAULT_BG_REPLACE_OPTIONS);
     setError(null);
@@ -460,7 +565,7 @@ export function AiBackgroundRemoverWorkbench() {
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/*"
+        accept="image/png,image/jpeg,image/webp,image/*,.heic,.heif,.avif"
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -744,7 +849,7 @@ export function AiBackgroundRemoverWorkbench() {
                 )}
 
                 <ZoomPanViewport
-                  requireHandForSinglePointer={compareMode || brushMode !== 'none'}
+                  requireHandForSinglePointer={compareMode || brushMode !== 'none' || rightTab === 'chroma'}
                   resetKey={`${compareMode ? 'cmp' : 'edit'}-${originalDataUrl ? 'img' : 'empty'}`}
                   viewportClassName="flex min-h-[360px] w-full items-center justify-center"
                   contentClassName="flex w-full items-center justify-center p-4"
@@ -797,7 +902,9 @@ export function AiBackgroundRemoverWorkbench() {
                     onPointerUp={handlePointerUp}
                     onPointerLeave={handlePointerUp}
                     className={`max-h-[520px] max-w-full rounded-xl object-contain shadow-md touch-none ${
-                      brushMode === 'none'
+                      rightTab === 'chroma' && brushMode === 'none'
+                        ? 'cursor-crosshair'
+                        : brushMode === 'none'
                         ? 'cursor-default'
                         : brushMode === 'keep'
                         ? 'cursor-cell'
@@ -820,10 +927,11 @@ export function AiBackgroundRemoverWorkbench() {
           <div className="space-y-4 lg:col-span-5">
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
               {/* Control Tabs */}
-              <div className="mb-4 grid grid-cols-3 gap-1.5 rounded-xl bg-[var(--bg-page)] p-1">
+              <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl bg-[var(--bg-page)] p-1 sm:grid-cols-4">
                 {(
                   [
                     { id: 'segment', label: ui.tabSegment, Icon: Scissors },
+                    { id: 'chroma', label: p2c.tabLabel, Icon: Wand2 },
                     { id: 'replace', label: ui.tabReplace, Icon: Layers },
                     { id: 'brush', label: ui.tabBrush, Icon: Brush },
                   ] as const
@@ -838,8 +946,14 @@ export function AiBackgroundRemoverWorkbench() {
                         setCompareMode(false);
                         if (brushMode === 'none') setBrushMode('erase');
                       }
+                      if (id === 'chroma' && srcImageDataRef.current) {
+                        setCompareMode(false);
+                        runInstantChroma();
+                      } else if (id === 'segment' && srcImageDataRef.current) {
+                        runSegmentation(settings);
+                      }
                     }}
-                    className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-bold transition-colors ${
+                    className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-1.5 text-[11px] font-bold transition-colors ${
                       rightTab === id
                         ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] shadow-sm'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -850,6 +964,202 @@ export function AiBackgroundRemoverWorkbench() {
                   </button>
                 ))}
               </div>
+
+              {rightTab === 'chroma' && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-500">
+                      <Wand2 className="h-3 w-3" />
+                      {p2c.instantBadge}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const src = srcImageDataRef.current;
+                        if (!src) return;
+                        const auto = detectCornerBackgroundColor(src.data, src.width, src.height);
+                        setChromaColor(auto);
+                        setChromaHexInput(rgbToHex(auto.r, auto.g, auto.b));
+                        setChromaSeedPoint(null);
+                        runInstantChroma({ targetColor: auto, seedPoint: null });
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-1 text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                    >
+                      <RotateCcw className="h-3 w-3 text-[var(--accent-text)]" />
+                      <span>{p2c.autoEdgeColor}</span>
+                    </button>
+                  </div>
+
+                  {/* Quick Swatches & Custom Color */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-bold text-[var(--text-primary)]">
+                      <span>{p2c.targetColor}</span>
+                      <span className="font-mono-tabular text-[11px] text-[var(--accent-text)]">
+                        {p2c.removedLabel(chromaRemovedPct)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        aria-label={p2c.targetColor}
+                        value={rgbToHex(chromaColor.r, chromaColor.g, chromaColor.b)}
+                        onChange={(e) => {
+                          const parsed = parseHexToRgb(e.target.value);
+                          if (parsed) {
+                            setChromaColor(parsed);
+                            setChromaHexInput(e.target.value.toUpperCase());
+                            runInstantChroma({ targetColor: parsed, seedPoint: null });
+                          }
+                        }}
+                        className="h-9 w-11 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-transparent p-0.5"
+                      />
+                      <input
+                        type="text"
+                        value={chromaHexInput}
+                        onChange={(e) => {
+                          setChromaHexInput(e.target.value);
+                          const parsed = parseHexToRgb(e.target.value);
+                          if (parsed) {
+                            setChromaColor(parsed);
+                            runInstantChroma({ targetColor: parsed, seedPoint: null });
+                          }
+                        }}
+                        className="min-h-[36px] flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 font-mono-tabular text-xs font-bold text-[var(--text-primary)]"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[
+                        { hex: '#FFFFFF', label: p2c.presetWhite },
+                        { hex: '#00B140', label: p2c.presetGreen },
+                        { hex: '#0047BB', label: p2c.presetBlue },
+                        { hex: '#000000', label: p2c.presetBlack },
+                      ].map((preset) => (
+                        <button
+                          key={preset.hex}
+                          type="button"
+                          onClick={() => {
+                            const rgb = parseHexToRgb(preset.hex);
+                            if (rgb) {
+                              setChromaColor(rgb);
+                              setChromaHexInput(preset.hex);
+                              setChromaSeedPoint(null);
+                              runInstantChroma({ targetColor: rgb, seedPoint: null });
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-1.5 text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--btn-primary)]"
+                        >
+                          <span
+                            className="h-3 w-3 shrink-0 rounded-sm border border-slate-400/50"
+                            style={{ backgroundColor: preset.hex }}
+                          />
+                          <span className="truncate">{preset.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Contiguous vs Global Toggle */}
+                  <div className="space-y-1.5">
+                    <div className="text-xs font-bold text-[var(--text-primary)]">{p2c.modeLabel}</div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setChromaContiguous(true);
+                          runInstantChroma({ contiguousOnly: true });
+                        }}
+                        className={`min-h-[34px] rounded-lg px-2 text-[11px] font-bold transition-colors ${
+                          chromaContiguous
+                            ? 'bg-[var(--btn-primary)] text-white'
+                            : 'border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {p2c.modeContiguous}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setChromaContiguous(false);
+                          runInstantChroma({ contiguousOnly: false });
+                        }}
+                        className={`min-h-[34px] rounded-lg px-2 text-[11px] font-bold transition-colors ${
+                          !chromaContiguous
+                            ? 'bg-[var(--btn-primary)] text-white'
+                            : 'border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {p2c.modeGlobal}
+                      </button>
+                    </div>
+                    <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+                      {chromaContiguous ? p2c.modeContiguousHint : p2c.modeGlobalHint}
+                    </p>
+                  </div>
+
+                  {/* Sliders */}
+                  <div className="space-y-3 text-xs">
+                    <div>
+                      <div className="mb-1 flex justify-between font-semibold text-[var(--text-primary)]">
+                        <span>{p2c.tolerance}</span>
+                        <span className="font-mono-tabular text-[var(--accent-text)]">{chromaTolerance}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={150}
+                        value={chromaTolerance}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setChromaTolerance(v);
+                          runInstantChroma({ tolerance: v });
+                        }}
+                        className="w-full accent-[var(--btn-primary)]"
+                      />
+                    </div>
+                    <div>
+                      <div className="mb-1 flex justify-between font-semibold text-[var(--text-primary)]">
+                        <span>{p2c.feather}</span>
+                        <span className="font-mono-tabular text-[var(--accent-text)]">{chromaFeather}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={45}
+                        value={chromaFeather}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setChromaFeather(v);
+                          runInstantChroma({ feather: v });
+                        }}
+                        className="w-full accent-[var(--btn-primary)]"
+                      />
+                    </div>
+                    <div>
+                      <div className="mb-1 flex justify-between font-semibold text-[var(--text-primary)]">
+                        <span>{p2c.defringe}</span>
+                        <span className="font-mono-tabular text-[var(--accent-text)]">{chromaDefringe}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={chromaDefringe}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setChromaDefringe(v);
+                          runInstantChroma({ defringe: v });
+                        }}
+                        className="w-full accent-[var(--btn-primary)]"
+                      />
+                    </div>
+                  </div>
+
+                  <p className="flex items-start gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-2.5 text-[11px] leading-snug text-[var(--text-secondary)]">
+                    <Pipette className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
+                    <span>{p2c.clickToPick}</span>
+                  </p>
+                </div>
+              )}
 
               {rightTab === 'segment' && (
                 <div className="space-y-4">

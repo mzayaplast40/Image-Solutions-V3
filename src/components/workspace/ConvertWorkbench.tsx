@@ -16,6 +16,9 @@ import {
   Upload,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
+import { PHASE2_STRINGS } from '../../i18n/phase2FormatsAndChromaStrings.ts';
+import { isHeicFile } from '../../lib/heicDecoder.ts';
 import { formatBytes } from '../../lib/imageEngine.ts';
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
 import { WorkflowHandoffBar } from './WorkflowHandoffBar.tsx';
@@ -78,6 +81,8 @@ export function ConvertWorkbench({
   sourceFormatHint,
 }: ConvertWorkbenchProps = {}) {
   const { lang, t } = useApp();
+  const isRtl = isRtlLanguage(lang);
+  const p2 = PHASE2_STRINGS[lang]?.batch ?? PHASE2_STRINGS.en.batch;
   const dropRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const origCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -120,6 +125,7 @@ export function ConvertWorkbench({
 
   const [activeResult, setActiveResult] = useState<UniversalConvertResult | null>(null);
   const [isConverting, setIsConverting] = useState<boolean>(false);
+  const [isDecodingHeic, setIsDecodingHeic] = useState<boolean>(false);
   const [isBatchZipping, setIsBatchZipping] = useState<boolean>(false);
   const [zipProgressMap, setZipProgressMap] = useState<Record<string, number>>({});
   const [isExtractingFrames, setIsExtractingFrames] = useState<boolean>(false);
@@ -138,22 +144,28 @@ export function ConvertWorkbench({
   const ingestFiles = useCallback(async (files: File[]) => {
     if (files.length === 0) return;
     setErrorMsg(null);
+    const hasHeic = files.some((f) => isHeicFile(f));
+    if (hasHeic) setIsDecodingHeic(true);
     const added: QueueEntry[] = [];
     const errors: string[] = [];
 
-    for (const file of files) {
-      try {
-        const decoded = await decodeFileForUniversalConverter(file);
-        added.push({
-          id: `conv-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          file,
-          source: decoded,
-        });
-      } catch (err) {
-        errors.push(
-          `${file.name}: ${err instanceof Error ? err.message : t('تعذر قراءة الملف', 'Failed to decode file')}`
-        );
+    try {
+      for (const file of files) {
+        try {
+          const decoded = await decodeFileForUniversalConverter(file);
+          added.push({
+            id: `conv-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            file,
+            source: decoded,
+          });
+        } catch (err) {
+          errors.push(
+            `${file.name}: ${err instanceof Error ? err.message : t('تعذر قراءة الملف', 'Failed to decode file')}`
+          );
+        }
       }
+    } finally {
+      if (hasHeic) setIsDecodingHeic(false);
     }
 
     if (errors.length > 0) {
@@ -387,6 +399,7 @@ export function ConvertWorkbench({
           svgScale,
           icoSizes,
           selectedFrameIndex,
+          allowAvifWebpFallback: true,
         });
         if (!cancelled) {
           setActiveResult(res);
@@ -467,7 +480,7 @@ export function ConvertWorkbench({
   const handleDownloadSingle = () => {
     if (!activeResult) return;
     const stem = customOutputName.trim().replace(/[/\\:*?"<>|]/g, '-');
-    const ext = activeTargetInfo.ext;
+    const ext = activeResult.actualExt || activeTargetInfo.ext;
     const filename = stem ? `${stem}.${ext}` : activeResult.outputFileName;
     downloadBlob(activeResult.blob, filename);
   };
@@ -496,12 +509,12 @@ export function ConvertWorkbench({
           svgScale,
           icoSizes,
           selectedFrameIndex: 0,
+          allowAvifWebpFallback: true,
         });
         setZipProgressMap((prev) => ({ ...prev, [item.id]: 80 }));
         // Preserve original filename stem with target extension
         const stem = item.source.baseName.replace(/[/\\:*?"<>|]/g, '-');
-        const extMatch = res.outputFileName.match(/\.([^.]+)$/);
-        const ext = extMatch ? extMatch[1] : activeTargetInfo.ext;
+        const ext = res.actualExt || activeTargetInfo.ext;
         zipEntries.push({
           name: `${stem}.${ext}`,
           data: new Uint8Array(await res.blob.arrayBuffer()),
@@ -549,6 +562,7 @@ export function ConvertWorkbench({
 
   return (
     <div
+      dir={isRtl ? 'rtl' : 'ltr'}
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragging(true);
@@ -609,9 +623,7 @@ export function ConvertWorkbench({
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--btn-primary)] bg-[var(--bg-page)] px-4 text-xs font-bold text-[var(--accent-text)] hover:bg-[var(--purple-panel)]/35 disabled:opacity-50"
               >
                 <Archive className="h-4 w-4" />
-                {isBatchZipping
-                  ? t('جارٍ التجميع...', 'Zipping...')
-                  : t(`تحميل الكل في ملف ZIP (${queue.length})`, `Download All as ZIP (${queue.length})`)}
+                {isBatchZipping ? p2.zipping : p2.downloadAllZip(queue.length)}
               </button>
             )}
 
@@ -661,19 +673,24 @@ export function ConvertWorkbench({
           <span className="font-semibold text-[var(--text-primary)]">
             {t('قدرات التحويل الحقيقية في متصفحك:', 'Verified Browser Codec Support:')}
           </span>
-          <span>JPG · PNG · WebP · BMP · TIFF (Baseline) · ICO · SVG · GIF · APNG</span>
+          <span>HEIC/HEIF · JPG · PNG · WebP · BMP · TIFF · ICO · SVG · GIF · APNG</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-semibold text-emerald-500">{p2.codecWebpReady}</span>
           <span aria-hidden="true">·</span>
           <span className={capabilities.avifEncode ? 'font-semibold text-emerald-500' : 'text-amber-500'}>
-            AVIF:{' '}
-            {capabilities.avifEncode
-              ? t('مدعوم فكًا وتشفيرًا', 'Encode Supported')
-              : t('فك التشفير فقط في هذا المتصفح', 'Decode Only Here')}
+            {capabilities.avifEncode ? p2.codecAvifNative : p2.codecAvifFallback}
           </span>
         </div>
         <span className="font-mono-tabular">
-          {t('إلغاء الاعتماد على الخادم: محلي 100%', '100% Local Processing')}
+          {p2.localOnlyBadge}
         </span>
       </div>
+
+      {isDecodingHeic && (
+        <div className="mx-4 mt-4 rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/10 p-3 text-xs font-semibold text-fuchsia-300">
+          {p2.heicDecoding}
+        </div>
+      )}
 
       {errorMsg && (
         <div className="mx-4 mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
@@ -780,9 +797,16 @@ export function ConvertWorkbench({
                           setCustomWidth('');
                           setCustomHeight('');
                         }}
-                        className="max-w-[160px] truncate"
+                        className="max-w-[160px] truncate inline-flex items-center gap-1"
                       >
-                        {item.source.fileName}
+                        {(item.source.detectedFormat === 'heic' ||
+                          item.source.detectedFormat === 'heif' ||
+                          (item.file && isHeicFile(item.file))) && (
+                          <span className="rounded bg-fuchsia-500/20 px-1 py-0.5 text-[9px] font-bold text-fuchsia-300">
+                            {p2.heicBadge}
+                          </span>
+                        )}
+                        <span className="truncate">{item.source.fileName}</span>
                       </button>
                       <button
                         type="button"
@@ -972,36 +996,64 @@ export function ConvertWorkbench({
                 )}
               </p>
 
+              {/* 1-Click High-Intent Format Presets */}
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                  {p2.presetLabel}
+                </span>
+                {[
+                  { id: 'heic-jpg', label: p2.presetHeicJpg, fmt: 'jpg' as ConvertTargetFormat, q: 0.9 },
+                  { id: 'heic-png', label: p2.presetHeicPng, fmt: 'png' as ConvertTargetFormat, q: 1 },
+                  { id: 'seo-webp', label: p2.presetSeoWebp, fmt: 'webp' as ConvertTargetFormat, q: 0.8 },
+                  { id: 'next-avif', label: p2.presetNextGenAvif, fmt: 'avif' as ConvertTargetFormat, q: 0.7 },
+                ].map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => {
+                      setTargetFormat(preset.fmt);
+                      setQuality(preset.q);
+                    }}
+                    className={`rounded-md border px-2 py-1 text-[10px] font-bold transition-colors ${
+                      targetFormat === preset.fmt && Math.abs(quality - preset.q) < 0.03
+                        ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--btn-primary)]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {TARGET_FORMATS.map((fmt) => {
-                  const disabled = fmt.id === 'avif' && !capabilities.avifEncode;
+                  const isAvifFallback = fmt.id === 'avif' && !capabilities.avifEncode;
                   const active = targetFormat === fmt.id;
                   return (
                     <button
                       key={fmt.id}
                       type="button"
-                      disabled={disabled}
                       title={
-                        disabled
-                          ? t('تشفير AVIF غير مدعوم في هذا المتصفح', 'AVIF encoding unavailable in this browser')
+                        isAvifFallback
+                          ? p2.codecAvifFallback
                           : t(fmt.descAr, fmt.descEn)
                       }
                       onClick={() => setTargetFormat(fmt.id)}
                       className={`flex min-h-[46px] flex-col items-center justify-center rounded-lg border px-2 py-1.5 text-center transition-colors ${
                         active
                           ? 'border-[var(--btn-primary)] brand-gradient text-white'
-                          : disabled
-                            ? 'cursor-not-allowed border-[var(--border-subtle)] bg-[var(--bg-page)] opacity-40 text-[var(--text-secondary)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--btn-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--btn-primary)]'
                       }`}
                     >
                       <span className="text-xs font-bold">{fmt.label}</span>
                       <span className="text-[9px] opacity-80">
-                        {fmt.supportsAnimation
-                          ? t('يدعم الحركة', 'Animated')
-                          : fmt.supportsAlpha
-                            ? t('يدعم الشفافية', 'Alpha')
-                            : t('لون صلب', 'Solid BG')}
+                        {isAvifFallback
+                          ? p2.avifFallbackBadge
+                          : fmt.supportsAnimation
+                            ? t('يدعم الحركة', 'Animated')
+                            : fmt.supportsAlpha
+                              ? t('يدعم الشفافية', 'Alpha')
+                              : t('لون صلب', 'Solid BG')}
                       </span>
                     </button>
                   );

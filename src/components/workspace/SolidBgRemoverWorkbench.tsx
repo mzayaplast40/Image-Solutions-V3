@@ -10,7 +10,10 @@ import {
   Wand2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
-import { loadImageFromFile, loadImageFromSrc } from '../../lib/imageEngine.ts';
+import { isRtlLanguage } from '../../i18n/languages.ts';
+import { PHASE2_STRINGS } from '../../i18n/phase2FormatsAndChromaStrings.ts';
+import { loadImageOrHeicFromFile } from '../../lib/heicDecoder.ts';
+import { loadImageFromSrc } from '../../lib/imageEngine.ts';
 import {
   detectCornerBackgroundColor,
   parseHexToRgb,
@@ -69,7 +72,9 @@ function buildChromaGreenSampleSvg(): string {
 }
 
 export function SolidBgRemoverWorkbench() {
-  const { t } = useApp();
+  const { lang } = useApp();
+  const isRtl = isRtlLanguage(lang);
+  const p2c = PHASE2_STRINGS[lang]?.chroma ?? PHASE2_STRINGS.en.chroma;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sourceImageRef = useRef<HTMLImageElement | null>(null);
   const sourceRgbaRef = useRef<Uint8ClampedArray | null>(null);
@@ -180,18 +185,14 @@ export function SolidBgRemoverWorkbench() {
           URL.revokeObjectURL(currentObjectUrlRef.current);
           currentObjectUrlRef.current = null;
         }
-        const loaded = await loadImageFromFile(file);
+        const loaded = await loadImageOrHeicFromFile(file);
         currentObjectUrlRef.current = loaded.objectUrl;
         loadImageElement(loaded.image, file.name);
       } catch (err) {
-        setErrorMsg(
-          err instanceof Error
-            ? err.message
-            : t('تعذر تحميل الصورة للمعالجة.', 'Failed to decode image.')
-        );
+        setErrorMsg(err instanceof Error ? err.message : p2c.loadError);
       }
     },
-    [loadImageElement, t]
+    [loadImageElement, p2c.loadError]
   );
 
   useEffect(() => {
@@ -218,10 +219,10 @@ export function SolidBgRemoverWorkbench() {
           kind === 'white'
         );
       } catch {
-        setErrorMsg(t('تعذر تحميل عينة التجربة.', 'Failed to load sample image.'));
+        setErrorMsg(p2c.sampleError);
       }
     },
-    [loadImageElement, t]
+    [loadImageElement, p2c.sampleError]
   );
 
   const getPointerCoords = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -344,7 +345,7 @@ export function SolidBgRemoverWorkbench() {
       : 'bg-slate-950';
 
   return (
-    <div className="space-y-6">
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="space-y-6">
       {/* Upload & Sample Header */}
       <div
         onDragOver={(e) => {
@@ -368,20 +369,17 @@ export function SolidBgRemoverWorkbench() {
           <Wand2 className="h-6 w-6" />
         </div>
         <h2 className="mt-3 text-lg font-bold text-[var(--text-primary)]">
-          {t('إزالة الخلفية ذات اللون الواحد (Magic Wand / Chroma Key)', 'Solid Background Remover (Magic Wand & Chroma Key)')}
+          {p2c.title}
         </h2>
         <p className="mx-auto mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
-          {t(
-            'انقر على لون الخلفية المراد إزالته (أبيض أو أخضر كروما أو أي لون موحد) مع ضبط درجة التسامح وتنعيم الحواف ومعاينة فورية على خلفية شفافة.',
-            'Click any solid background hue (white studio backdrop, chroma green screen, or uniform fill) to strip it locally with adjustable tolerance, edge feathering, and transparent PNG export.'
-          )}
+          {p2c.subtitle}
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
           <UploadSourceMenu
             size="lg"
-            primaryLabelAr="اختر صورة لإزالة خلفيتها"
-            primaryLabelEn="Choose Image to Cut Out"
+            primaryLabelAr={PHASE2_STRINGS.ar.chroma.uploadBtn}
+            primaryLabelEn={p2c.uploadBtn}
             onFilesSelected={(files) => void handleFilesSelected(files)}
             onError={(msg) => setErrorMsg(msg)}
           />
@@ -391,7 +389,7 @@ export function SolidBgRemoverWorkbench() {
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
           >
             <Sparkles className="h-4 w-4 text-[var(--accent-text)]" />
-            <span>{t('عينة خلفية بيضاء', 'White Studio Sample')}</span>
+            <span>{p2c.sampleWhite}</span>
           </button>
           <button
             type="button"
@@ -399,7 +397,7 @@ export function SolidBgRemoverWorkbench() {
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
           >
             <Sparkles className="h-4 w-4 text-emerald-500" />
-            <span>{t('عينة شاشة خضراء (Chroma)', 'Chroma Green Sample')}</span>
+            <span>{p2c.sampleGreen}</span>
           </button>
         </div>
       </div>
@@ -419,7 +417,7 @@ export function SolidBgRemoverWorkbench() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
                 <Pipette className="h-4 w-4 text-[var(--accent-text)]" />
-                <span>{t('انقر فوق لون الخلفية على الصورة لتحديده وإزالته', 'Click background color on canvas to pick & remove')}</span>
+                <span>{p2c.clickToPick}</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -443,7 +441,7 @@ export function SolidBgRemoverWorkbench() {
                         : 'bg-[var(--bg-page)] text-[var(--text-primary)]'
                     }`}
                   >
-                    {t('النتيجة', 'Cutout')}
+                    {p2c.viewCutout}
                   </button>
                   <button
                     type="button"
@@ -454,7 +452,7 @@ export function SolidBgRemoverWorkbench() {
                         : 'bg-[var(--bg-page)] text-[var(--text-primary)]'
                     }`}
                   >
-                    {t('الأصلية', 'Original')}
+                    {p2c.viewOriginal}
                   </button>
                 </div>
               </div>
@@ -478,7 +476,7 @@ export function SolidBgRemoverWorkbench() {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               {imageDims ? (
                 <p className="font-mono-tabular text-xs text-[var(--text-secondary)]">
-                  {imageName} · {imageDims.w}×{imageDims.h} px · {t(`مزال: ${removedPercent}%`, `Removed: ${removedPercent}%`)}
+                  {imageName} · {imageDims.w}×{imageDims.h} px · {p2c.removedLabel(removedPercent)}
                 </p>
               ) : (
                 <span />
@@ -489,9 +487,9 @@ export function SolidBgRemoverWorkbench() {
                   <Eye className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                   {(
                     [
-                      { id: 'checker', ar: 'شفاف', en: 'Checker' },
-                      { id: 'light', ar: 'أبيض', en: 'White' },
-                      { id: 'dark', ar: 'داكن', en: 'Dark' },
+                      { id: 'checker', label: p2c.backdropChecker },
+                      { id: 'light', label: p2c.backdropWhite },
+                      { id: 'dark', label: p2c.backdropDark },
                     ] as const
                   ).map((bg) => (
                     <button
@@ -504,7 +502,7 @@ export function SolidBgRemoverWorkbench() {
                           : 'border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)]'
                       }`}
                     >
-                      {t(bg.ar, bg.en)}
+                      {bg.label}
                     </button>
                   ))}
                 </div>
@@ -530,7 +528,7 @@ export function SolidBgRemoverWorkbench() {
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="h-4 w-4 text-[var(--accent-text)]" />
                 <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                  {t('ضبط لون الإزالة وتنعيم الحواف', 'Removal Mode, Tolerance & Feathering')}
+                  {p2c.panelHeading}
                 </h3>
               </div>
               <button
@@ -539,19 +537,19 @@ export function SolidBgRemoverWorkbench() {
                 className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
               >
                 <RotateCcw className="h-3 w-3 text-[var(--accent-text)]" />
-                <span>{t('تلقائي من الحواف', 'Auto Edge Color')}</span>
+                <span>{p2c.autoEdgeColor}</span>
               </button>
             </div>
 
             {/* Selected Color + Quick Swatches */}
             <div>
               <label className="mb-2 block text-xs font-bold text-[var(--text-primary)]">
-                {t('اللون المستهدف للإزالة', 'Target Color to Remove')}
+                {p2c.targetColor}
               </label>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
-                  aria-label={t('اللون المستهدف', 'Target background color')}
+                  aria-label={p2c.targetColor}
                   value={rgbToHex(targetColor.r, targetColor.g, targetColor.b)}
                   onChange={(e) => {
                     const parsed = parseHexToRgb(e.target.value);
@@ -576,10 +574,10 @@ export function SolidBgRemoverWorkbench() {
 
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {[
-                  { hex: '#FFFFFF', ar: 'أبيض', en: 'White' },
-                  { hex: '#00B140', ar: 'أخضر كروما', en: 'Green Screen' },
-                  { hex: '#0047BB', ar: 'أزرق كروما', en: 'Blue Screen' },
-                  { hex: '#000000', ar: 'أسود', en: 'Black' },
+                  { hex: '#FFFFFF', label: p2c.presetWhite },
+                  { hex: '#00B140', label: p2c.presetGreen },
+                  { hex: '#0047BB', label: p2c.presetBlue },
+                  { hex: '#000000', label: p2c.presetBlack },
                 ].map((preset) => (
                   <button
                     key={preset.hex}
@@ -597,7 +595,7 @@ export function SolidBgRemoverWorkbench() {
                       className="h-3 w-3 rounded-sm border border-white/25"
                       style={{ backgroundColor: preset.hex }}
                     />
-                    <span>{t(preset.ar, preset.en)}</span>
+                    <span>{preset.label}</span>
                   </button>
                 ))}
               </div>
@@ -606,7 +604,7 @@ export function SolidBgRemoverWorkbench() {
             {/* Detection Mode */}
             <div>
               <label className="mb-2 block text-xs font-bold text-[var(--text-primary)]">
-                {t('نطاق الإزالة', 'Removal Algorithm')}
+                {p2c.modeLabel}
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -618,7 +616,7 @@ export function SolidBgRemoverWorkbench() {
                       : 'border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                   }`}
                 >
-                  {t('عصا سحرية (متصل)', 'Magic Wand (Contiguous)')}
+                  {p2c.modeContiguous}
                 </button>
                 <button
                   type="button"
@@ -629,19 +627,11 @@ export function SolidBgRemoverWorkbench() {
                       : 'border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                   }`}
                 >
-                  {t('كروما شاملة (كل الصورة)', 'Chroma Key (Global)')}
+                  {p2c.modeGlobal}
                 </button>
               </div>
               <p className="mt-1.5 text-[11px] text-[var(--text-secondary)]">
-                {contiguousOnly
-                  ? t(
-                      'يزيل الخلفية المتصلة بالحواف أو بنقطة النقر فقط دون المساس بالأجزاء البيضاء داخل العنصر.',
-                      'Flood-fills connected backdrop pixels from borders or your click point—keeping matching inner details safe.'
-                    )
-                  : t(
-                      'يزيل كل بكسلات هذا اللون في كامل الصورة، مثالي للشاشة الخضراء والفراغات المغلقة داخل الحروف.',
-                      'Removes all matching color pixels anywhere in the image—ideal for green screens and enclosed letter loops.'
-                    )}
+                {contiguousOnly ? p2c.modeContiguousHint : p2c.modeGlobalHint}
               </p>
             </div>
 
@@ -650,7 +640,7 @@ export function SolidBgRemoverWorkbench() {
               <div>
                 <div className="mb-1 flex items-center justify-between text-xs">
                   <span className="font-bold text-[var(--text-primary)]">
-                    {t('درجة التسامح (Tolerance)', 'Color Tolerance')}
+                    {p2c.tolerance}
                   </span>
                   <span className="font-mono-tabular font-bold text-[var(--accent-text)]">
                     {tolerance}
@@ -669,7 +659,7 @@ export function SolidBgRemoverWorkbench() {
               <div>
                 <div className="mb-1 flex items-center justify-between text-xs">
                   <span className="font-bold text-[var(--text-primary)]">
-                    {t('تنعيم الحواف (Feathering)', 'Edge Feathering')}
+                    {p2c.feather}
                   </span>
                   <span className="font-mono-tabular font-bold text-[var(--accent-text)]">
                     {feather}
@@ -688,7 +678,7 @@ export function SolidBgRemoverWorkbench() {
               <div>
                 <div className="mb-1 flex items-center justify-between text-xs">
                   <span className="font-bold text-[var(--text-primary)]">
-                    {t('تخفيف هالة الحواف (Edge Defringe)', 'Edge Halo Defringe')}
+                    {p2c.defringe}
                   </span>
                   <span className="font-mono-tabular font-bold text-[var(--accent-text)]">
                     {defringe}%
@@ -713,7 +703,7 @@ export function SolidBgRemoverWorkbench() {
                 className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl brand-gradient px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
               >
                 <Download className="h-4 w-4" />
-                <span>{t('تنزيل صورة PNG شفافة', 'Download Transparent PNG')}</span>
+                <span>{p2c.downloadPng}</span>
               </button>
 
               <button
@@ -722,7 +712,7 @@ export function SolidBgRemoverWorkbench() {
                 className="flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
               >
                 <Download className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-                <span>{t('تنزيل WebP شفاف خفيف الحجم', 'Download Transparent WebP')}</span>
+                <span>{p2c.downloadWebp}</span>
               </button>
 
               {imageDims && (

@@ -132,6 +132,7 @@ import { TransformOverlay } from './TransformOverlay.tsx';
 import { DrosteCenterOverlay, DrosteSpiralPanel } from './DrosteSpiralPanel.tsx';
 import { DEFAULT_DROSTE_CONFIG } from '../../lib/drosteSpiralEngine.ts';
 import { FloatingZoomBar, useCanvasPanZoom } from './ZoomPanViewport.tsx';
+import { TargetSizeCompressPanel } from './TargetSizeCompressPanel.tsx';
 
 export type WorkbenchTab =
   | 'design'
@@ -3460,9 +3461,9 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                     </div>
                     <input
                       type="range"
-                      min={0.15}
+                      min={0.05}
                       max={1}
-                      step={0.02}
+                      step={0.01}
                       value={state.exportQuality}
                       onChange={(e) => commit((prev) => ({ ...prev, exportQuality: Number(e.target.value) }))}
                       className="w-full accent-[#C209C1]"
@@ -3496,6 +3497,24 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                       )}
                     </p>
                   </div>
+                )}
+
+                {activeTab === 'compress' && sourceEl && (
+                  <TargetSizeCompressPanel
+                    exportFormat={state.exportFormat}
+                    sourceName={sourceName}
+                    renderCanvas={() =>
+                      renderEditedImageToCanvas(sourceEl, state, undefined, overlayAssetsRef.current)
+                    }
+                    onFormatAutoSwitch={(fmt) =>
+                      commit((prev) => ({ ...prev, exportFormat: fmt }))
+                    }
+                    onQualityMatched={(quality, actualBytes) => {
+                      setEstimatedBytes(actualBytes);
+                      commit((prev) => ({ ...prev, exportQuality: Math.max(0.05, Math.min(1, quality)) }));
+                    }}
+                    invalidateKey={`${sourceName}-${originalDims.w}x${originalDims.h}-${state.targetWidth}x${state.targetHeight}`}
+                  />
                 )}
               </div>
             )}

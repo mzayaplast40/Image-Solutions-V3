@@ -21,6 +21,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
+import { PHASE2_STRINGS } from '../../i18n/phase2FormatsAndChromaStrings.ts';
+import { isHeicFile, loadImageOrHeicFromFile } from '../../lib/heicDecoder.ts';
 import {
   computeBatchDimensions,
   deduplicateBatchFilenames,
@@ -35,7 +38,6 @@ import {
   createInitialEditState,
   createWatermarkDesignElement,
   formatBytes,
-  loadImageFromFile,
   renderEditedImageToCanvas,
   sampleAutoColorFromSource,
 } from '../../lib/imageEngine.ts';
@@ -68,6 +70,9 @@ interface BatchItem {
   outputBlob?: Blob;
   outputName?: string;
   outputDims?: { w: number; h: number };
+  actualFormat?: BatchOutputFormat;
+  fellBackToWebp?: boolean;
+  isHeic?: boolean;
   errorMsg?: string;
 }
 
@@ -83,7 +88,9 @@ const SAMPLE_BATCH_FILES = [
 ];
 
 export function BatchWorkbench() {
-  const { t } = useApp();
+  const { lang, t } = useApp();
+  const isRtl = isRtlLanguage(lang);
+  const p2 = PHASE2_STRINGS[lang]?.batch ?? PHASE2_STRINGS.en.batch;
   const dropZoneRef = useRef<HTMLDivElement>(null);
   const cancelFlagRef = useRef(false);
 
@@ -162,10 +169,33 @@ export function BatchWorkbench() {
     if (compareModal?.originalUrl) {
       URL.revokeObjectURL(compareModal.originalUrl);
     }
+    const labelName = revokeEditedOnClose ? `${fileName} (Preview)` : fileName;
+    if (isHeicFile(originalFile)) {
+      loadImageOrHeicFromFile(originalFile)
+        .then((loaded) => {
+          setCompareModal({
+            originalUrl: loaded.objectUrl,
+            editedUrl,
+            fileName: labelName,
+            originalBytes,
+            outputBytes,
+          });
+        })
+        .catch(() => {
+          setCompareModal({
+            originalUrl: editedUrl,
+            editedUrl,
+            fileName: labelName,
+            originalBytes,
+            outputBytes,
+          });
+        });
+      return;
+    }
     setCompareModal({
       originalUrl: URL.createObjectURL(originalFile),
       editedUrl,
-      fileName: revokeEditedOnClose ? `${fileName} (Preview)` : fileName,
+      fileName: labelName,
       originalBytes,
       outputBytes,
     });
@@ -196,6 +226,7 @@ export function BatchWorkbench() {
       file,
       status: 'pending',
       originalBytes: file.size,
+      isHeic: isHeicFile(file),
     }));
     setItems((prev) => [...prev, ...next]);
   }, []);
@@ -414,8 +445,13 @@ export function BatchWorkbench() {
 
   const processSingleBatchFile = async (
     file: File
-  ): Promise<{ blob: Blob; dims: { w: number; h: number } }> => {
-    const loaded = await loadImageFromFile(file);
+  ): Promise<{
+    blob: Blob;
+    dims: { w: number; h: number };
+    actualFormat: BatchOutputFormat;
+    fellBackToWebp: boolean;
+  }> => {
+    const loaded = await loadImageOrHeicFromFile(file);
     try {
       const dims = computeBatchDimensions(loaded.width, loaded.height, {
         mode: resizeMode,
@@ -486,6 +522,8 @@ export function BatchWorkbench() {
 
       const rendered = renderEditedImageToCanvas(loaded.image, editState);
       let blob: Blob;
+      let actualFormat: BatchOutputFormat = format;
+      let fellBackToWebp = false;
 
       if (format === 'bmp') {
         const ctx = rendered.getContext('2d')!;
@@ -500,13 +538,16 @@ export function BatchWorkbench() {
       } else if (format === 'avif') {
         blob = await canvasToBlob(rendered, 'image/avif' as unknown as 'image/webp', quality);
         if (blob.type !== 'image/avif') {
-          throw new Error(t('تشفير AVIF غير مدعوم في هذا المتصفح', 'AVIF encoding unavailable here'));
+          // Graceful browser-native fallback to WebP with accurate extension
+          blob = await canvasToBlob(rendered, 'image/webp', quality);
+          actualFormat = 'webp';
+          fellBackToWebp = true;
         }
       } else {
         blob = await canvasToBlob(rendered, canvasFmt, quality);
       }
 
-      return { blob, dims: { w: rendered.width, h: rendered.height } };
+      return { blob, dims: { w: rendered.width, h: rendered.height }, actualFormat, fellBackToWebp };
     } finally {
       URL.revokeObjectURL(loaded.objectUrl);
     }
@@ -518,7 +559,7 @@ export function BatchWorkbench() {
     setIsPreviewingSettings(true);
     setBatchError(null);
     try {
-      const { blob, dims } = await processSingleBatchFile(sampleTarget.file);
+      const { blob, dims, actualFormat } = await processSingleBatchFile(sampleTarget.file);
       const previewUrl = URL.createObjectURL(blob);
       const previewName = formatBatchFilename({
         template: renameTemplate,
@@ -527,7 +568,7 @@ export function BatchWorkbench() {
         totalCount: items.length,
         width: dims.w,
         height: dims.h,
-        ext: format,
+        ext: actualFormat,
       });
       openCompareModal(
         sampleTarget.file,
@@ -571,7 +612,7 @@ export function BatchWorkbench() {
           totalCount,
           width: res.dims.w,
           height: res.dims.h,
-          ext: format,
+          ext: res.actualFormat,
         });
         plannedOutputs.push({ globalIdx, name, blob: res.blob });
         return { ...res, name };
@@ -599,6 +640,8 @@ export function BatchWorkbench() {
                     outputBlob: value.blob,
                     outputName: value.name,
                     outputDims: value.dims,
+                    actualFormat: value.actualFormat,
+                    fellBackToWebp: value.fellBackToWebp,
                   }
                 : it
             )
@@ -693,8 +736,13 @@ export function BatchWorkbench() {
     [format, items, renameTemplate, resizeH, resizeMode, resizeW]
   );
 
+  const heicCount = useMemo(
+    () => items.filter((i) => i.isHeic || isHeicFile(i.file)).length,
+    [items]
+  );
+
   return (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 md:p-6">
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 md:p-6">
       {/* Header Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
         <div className="flex items-center gap-3">
@@ -709,6 +757,11 @@ export function BatchWorkbench() {
                 'Controlled concurrency, renaming templates, auto-enhance, watermark/frame, error log, and ZIP bundle.'
               )}
             </p>
+            {heicCount > 0 && (
+              <p className="mt-1 inline-flex items-center gap-1 rounded bg-fuchsia-500/15 px-2 py-0.5 text-[11px] font-semibold text-fuchsia-300">
+                {p2.heicCountNote(heicCount)}
+              </p>
+            )}
           </div>
         </div>
 
@@ -766,31 +819,71 @@ export function BatchWorkbench() {
       <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {/* Card 1: Format, Quality & Alpha Fallback */}
         <div className="space-y-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
-          <div className="text-sm font-bold text-[var(--text-primary)]">
-            {t('1. الصيغة والجودة', '1. Output Format & Quality')}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-sm font-bold text-[var(--text-primary)]">
+              {t('1. الصيغة والجودة', '1. Output Format & Quality')}
+            </div>
+            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-500">
+              {p2.localOnlyBadge}
+            </span>
           </div>
+
+          {/* 1-Click HEIC / WebP / AVIF Presets */}
+          <div className="flex flex-wrap items-center gap-1">
+            {[
+              { id: 'heic-jpg', label: p2.presetHeicJpg, fmt: 'jpg' as BatchOutputFormat, q: 0.9 },
+              { id: 'heic-png', label: p2.presetHeicPng, fmt: 'png' as BatchOutputFormat, q: 1 },
+              { id: 'seo-webp', label: p2.presetSeoWebp, fmt: 'webp' as BatchOutputFormat, q: 0.8 },
+              { id: 'next-avif', label: p2.presetNextGenAvif, fmt: 'avif' as BatchOutputFormat, q: 0.7 },
+            ].map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => {
+                  setFormat(preset.fmt);
+                  setQuality(preset.q);
+                }}
+                className={`rounded border px-1.5 py-0.5 text-[10px] font-bold transition-colors ${
+                  format === preset.fmt && Math.abs(quality - preset.q) < 0.03
+                    ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--btn-primary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
           <div className="grid grid-cols-3 gap-1.5">
             {(['webp', 'jpg', 'png', 'avif', 'bmp', 'tiff'] as BatchOutputFormat[]).map((fmt) => {
-              const disabled = fmt === 'avif' && !capabilities.avifEncode;
+              const isAvifFallback = fmt === 'avif' && !capabilities.avifEncode;
               return (
                 <button
                   key={fmt}
                   type="button"
-                  disabled={disabled}
+                  title={isAvifFallback ? p2.codecAvifFallback : undefined}
                   onClick={() => setFormat(fmt)}
                   className={`min-h-[36px] rounded-md text-xs font-bold uppercase transition-colors ${
                     format === fmt
                       ? 'brand-gradient text-white'
-                      : disabled
-                        ? 'cursor-not-allowed border border-[var(--border-subtle)] bg-[var(--bg-surface)] opacity-40 text-[var(--text-secondary)]'
-                        : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                      : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--btn-primary)]'
                   }`}
                 >
-                  {fmt}
+                  <span>{fmt}</span>
+                  {isAvifFallback && (
+                    <span className="block text-[8px] font-semibold normal-case opacity-85">
+                      {p2.avifFallbackBadge}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
+          {format === 'avif' && !capabilities.avifEncode && (
+            <p className="rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[10px] leading-snug text-amber-400">
+              {p2.avifFallbackNote}
+            </p>
+          )}
           {(format === 'webp' || format === 'jpg' || format === 'avif') && (
             <div>
               <div className="mb-1 flex justify-between text-xs">
@@ -1174,8 +1267,15 @@ export function BatchWorkbench() {
               {t('اسحب وأفلت عشرات الصور هنا أو اضغط «إضافة صور من الجهاز»', 'Drag & drop dozens of images here or click Add Images')}
             </p>
             <p className="mt-2 text-sm text-[var(--text-secondary)]">
-              {t('تعمل كافة العمليات محليًا داخل متصفحك بذاكرة مضبوطة ودون رفع أي ملف.', 'All operations execute strictly in your browser with controlled memory concurrency.')}
+              {p2.heicDropHint}
             </p>
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold">
+              <span className="text-emerald-500">{p2.codecWebpReady}</span>
+              <span aria-hidden="true" className="text-[var(--text-secondary)]">·</span>
+              <span className={capabilities.avifEncode ? 'text-emerald-500' : 'text-amber-500'}>
+                {capabilities.avifEncode ? p2.codecAvifNative : p2.codecAvifFallback}
+              </span>
+            </div>
             <button
               type="button"
               onClick={loadSampleBatch}
@@ -1211,11 +1311,21 @@ export function BatchWorkbench() {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                      {item.file.name}
+                    <p className="truncate text-sm font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 max-w-full">
+                      {(item.isHeic || isHeicFile(item.file)) && (
+                        <span className="shrink-0 rounded bg-fuchsia-500/20 px-1.5 py-0.5 text-[10px] font-bold text-fuchsia-300">
+                          {p2.heicBadge}
+                        </span>
+                      )}
+                      <span className="truncate">{item.file.name}</span>
                       {item.outputName && item.outputName !== item.file.name && (
-                        <span className="ms-2 font-mono-tabular text-xs font-normal text-[var(--accent-text)]">
+                        <span className="ms-1 shrink-0 font-mono-tabular text-xs font-normal text-[var(--accent-text)]">
                           → {item.outputName}
+                        </span>
+                      )}
+                      {item.fellBackToWebp && (
+                        <span className="shrink-0 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
+                          {p2.avifFallbackBadge}
                         </span>
                       )}
                     </p>
@@ -1404,9 +1514,7 @@ export function BatchWorkbench() {
                   className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--btn-primary)] bg-[var(--purple-panel)]/35 px-4 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--purple-panel)] disabled:opacity-50"
                 >
                   <Archive className="h-4 w-4 text-[var(--accent-text)]" />
-                  {isZipping
-                    ? t('جارٍ التجميع...', 'Zipping...')
-                    : t(`تحميل الكل في ملف ZIP (${doneItems.length})`, `Download All as ZIP (${doneItems.length})`)}
+                  {isZipping ? p2.zipping : p2.downloadAllZip(doneItems.length)}
                 </button>
               </div>
             )}
