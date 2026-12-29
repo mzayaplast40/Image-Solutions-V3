@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Film,
   GitCompare,
   Hand,
   ImagePlus,
@@ -17,6 +18,8 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
+import { BEFORE_AFTER_REVEAL_UI } from '../../i18n/beforeAfterRevealStrings.ts';
 import { formatBytes, loadImageFromFile, loadImageFromSrc } from '../../lib/imageEngine.ts';
 import {
   computeImageComparisonMetrics,
@@ -28,6 +31,7 @@ import {
   type RgbaDiffResult,
 } from '../../lib/imageCompareEngine.ts';
 import { UploadSourceMenu } from '../upload/UploadSourceMenu.tsx';
+import { BeforeAfterVideoStudio } from './BeforeAfterVideoStudio.tsx';
 
 interface LoadedSlot {
   src: string;
@@ -52,7 +56,9 @@ function sampleRgbaBuffer(img: HTMLImageElement, maxEdge = 256): Uint8ClampedArr
 }
 
 export function ImageCompareWorkbench() {
-  const { t } = useApp();
+  const { lang, t } = useApp();
+  const isRtl = isRtlLanguage(lang);
+  const revealUi = BEFORE_AFTER_REVEAL_UI[lang];
   const stageRef = useRef<HTMLDivElement | null>(null);
   const draggingSplitRef = useRef(false);
   const panningRef = useRef<{ active: boolean; startX: number; startY: number; origX: number; origY: number }>({
@@ -67,6 +73,7 @@ export function ImageCompareWorkbench() {
 
   const [slotA, setSlotA] = useState<LoadedSlot | null>(null);
   const [slotB, setSlotB] = useState<LoadedSlot | null>(null);
+  const [activeMode, setActiveMode] = useState<'slider' | 'video'>('slider');
   const [orientation, setOrientation] = useState<CompareOrientation>('horizontal');
   const [splitPercent, setSplitPercent] = useState(50);
   const [zoom, setZoom] = useState(1);
@@ -149,6 +156,24 @@ export function ImageCompareWorkbench() {
     },
     [t]
   );
+
+  // Support Ctrl+V clipboard image paste directly into slot A then slot B
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const files = Array.from(e.clipboardData?.files ?? []).filter((f) =>
+        f.type.startsWith('image/')
+      );
+      if (files.length === 0) return;
+      if (!slotARef.current) {
+        void assignSlotFromFile('A', [files[0]]);
+        if (files[1]) void assignSlotFromFile('B', [files[1]]);
+      } else {
+        void assignSlotFromFile('B', [files[0]]);
+      }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [assignSlotFromFile]);
 
   const loadComparisonSample = useCallback(async () => {
     setErrorMsg(null);
@@ -428,8 +453,51 @@ export function ImageCompareWorkbench() {
         </div>
       )}
 
+      {/* Mode Switcher Tabs: Interactive Slider vs Video Studio */}
+      {bothReady && slotA && slotB && (
+        <div
+          className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2"
+          dir={isRtl ? 'rtl' : 'ltr'}
+        >
+          <button
+            type="button"
+            onClick={() => setActiveMode('slider')}
+            className={`inline-flex flex-1 min-w-[180px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
+              activeMode === 'slider'
+                ? 'brand-gradient text-white shadow'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <GitCompare className="h-4 w-4" />
+            <span>{revealUi.tabSlider}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveMode('video')}
+            className={`inline-flex flex-1 min-w-[180px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
+              activeMode === 'video'
+                ? 'brand-gradient text-white shadow'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <Film className="h-4 w-4" />
+            <span>{revealUi.tabVideo}</span>
+          </button>
+        </div>
+      )}
+
+      {/* Before & After Video Reveal Studio */}
+      {bothReady && slotA && slotB && activeMode === 'video' && (
+        <BeforeAfterVideoStudio
+          imgBefore={slotA.image}
+          imgAfter={slotB.image}
+          nameBefore={slotA.meta.name}
+          nameAfter={slotB.meta.name}
+        />
+      )}
+
       {/* Interactive Slider & Technical Table */}
-      {bothReady && slotA && slotB && metrics && (
+      {bothReady && slotA && slotB && metrics && activeMode === 'slider' && (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 md:p-5 xl:sticky xl:top-[72px] xl:col-span-8 xl:self-start">
             {/* Toolbar: Orientation, Zoom, Drag Mode */}
