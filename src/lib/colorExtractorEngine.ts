@@ -3,9 +3,11 @@ export interface ExtractedColorSwatch {
   rgb: { r: number; g: number; b: number };
   hsl: { h: number; s: number; l: number };
   cmyk: { c: number; m: number; y: number; k: number };
+  oklch: { l: number; c: number; h: number };
   rgbString: string;
   hslString: string;
   cmykString: string;
+  oklchString: string;
   percentage: number;
   contrastWithWhite: number;
   contrastWithBlack: number;
@@ -83,6 +85,99 @@ export function rgbToCmyk(
   };
 }
 
+export function rgbToOklch(
+  r: number,
+  g: number,
+  b: number
+): { l: number; c: number; h: number } {
+  const toLinear = (v: number) => {
+    const s = Math.max(0, Math.min(255, v)) / 255;
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const lr = toLinear(r);
+  const lg = toLinear(g);
+  const lb = toLinear(b);
+
+  const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+  const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+  const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+
+  const l_ = Math.cbrt(l);
+  const m_ = Math.cbrt(m);
+  const s_ = Math.cbrt(s);
+
+  const L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_;
+  const a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_;
+  const b2 = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_;
+
+  const C = Math.sqrt(a * a + b2 * b2);
+  let H = (Math.atan2(b2, a) * 180) / Math.PI;
+  if (H < 0) H += 360;
+  if (C < 0.0005) H = 0;
+
+  return {
+    l: Number(Math.max(0, Math.min(1, L)).toFixed(4)),
+    c: Number(Math.max(0, C).toFixed(4)),
+    h: Number(H.toFixed(1)),
+  };
+}
+
+export function formatOklch(oklch: { l: number; c: number; h: number }): string {
+  const lPct = (oklch.l * 100).toFixed(1);
+  const chroma = oklch.c.toFixed(3);
+  const hue = oklch.c < 0.0005 ? '0' : oklch.h.toFixed(1);
+  return `oklch(${lPct}% ${chroma} ${hue})`;
+}
+
+export type WcagLevel = 'AAA' | 'AA' | 'AA-LARGE' | 'FAIL';
+
+export interface WcagEvaluation {
+  ratio: number;
+  level: WcagLevel;
+  normalAA: boolean;
+  normalAAA: boolean;
+  largeAA: boolean;
+  largeAAA: boolean;
+}
+
+export function evaluateWcagContrast(ratio: number): WcagEvaluation {
+  const safeRatio = Number(Math.max(1, ratio).toFixed(2));
+  const normalAAA = safeRatio >= 7;
+  const normalAA = safeRatio >= 4.5;
+  const largeAAA = safeRatio >= 4.5;
+  const largeAA = safeRatio >= 3;
+  const level: WcagLevel = normalAAA
+    ? 'AAA'
+    : normalAA
+    ? 'AA'
+    : largeAA
+    ? 'AA-LARGE'
+    : 'FAIL';
+  return { ratio: safeRatio, level, normalAA, normalAAA, largeAA, largeAAA };
+}
+
+export function pickBackgroundAndAccentIndices(
+  swatches: Array<{ rgb: { r: number; g: number; b: number } }>
+): { bgIdx: number; accentIdx: number; ratio: number } {
+  if (swatches.length === 0) {
+    return { bgIdx: 0, accentIdx: 0, ratio: 1 };
+  }
+  if (swatches.length === 1) {
+    return { bgIdx: 0, accentIdx: 0, ratio: 1 };
+  }
+  const bgIdx = 0;
+  let accentIdx = 1;
+  let bestRatio = -1;
+  for (let i = 1; i < swatches.length; i++) {
+    const r = computeWcagContrast(swatches[bgIdx].rgb, swatches[i].rgb);
+    if (r > bestRatio) {
+      bestRatio = r;
+      accentIdx = i;
+    }
+  }
+  return { bgIdx, accentIdx, ratio: bestRatio };
+}
+
 function relativeLuminance(r: number, g: number, b: number): number {
   const toLinear = (c: number) => {
     const s = c / 255;
@@ -114,6 +209,8 @@ export function buildColorSwatch(
   const hex = rgbToHex(cr, cg, cb);
   const hsl = rgbToHsl(cr, cg, cb);
   const cmyk = rgbToCmyk(cr, cg, cb);
+  const oklch = rgbToOklch(cr, cg, cb);
+  const oklchString = formatOklch(oklch);
   const contrastWithWhite = computeWcagContrast({ r: cr, g: cg, b: cb }, { r: 255, g: 255, b: 255 });
   const contrastWithBlack = computeWcagContrast({ r: cr, g: cg, b: cb }, { r: 0, g: 0, b: 0 });
 
@@ -122,9 +219,11 @@ export function buildColorSwatch(
     rgb: { r: cr, g: cg, b: cb },
     hsl,
     cmyk,
+    oklch,
     rgbString: `rgb(${cr}, ${cg}, ${cb})`,
     hslString: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`,
     cmykString: `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`,
+    oklchString,
     percentage: Number(percentage.toFixed(1)),
     contrastWithWhite,
     contrastWithBlack,
@@ -315,9 +414,48 @@ export function formatPaletteAsCssVariables(swatches: ExtractedColorSwatch[]): s
   return `:root {\n${lines.join('\n')}\n}`;
 }
 
+export function formatPaletteAsColorVarsCss(
+  swatches: Array<{ hex: string; oklchString: string }>,
+  mode: 'hex' | 'oklch' = 'hex'
+): string {
+  const lines = swatches.map((s, idx) => {
+    const val = mode === 'oklch' ? s.oklchString : s.hex;
+    const comment = mode === 'oklch' ? ` /* ${s.hex} */` : ` /* ${s.oklchString} */`;
+    return `  --color-${idx + 1}: ${val};${comment}`;
+  });
+  return `:root {\n${lines.join('\n')}\n}`;
+}
+
+export function formatPaletteAsOklchValues(
+  swatches: Array<{ oklchString: string }>
+): string {
+  return swatches.map((s) => s.oklchString).join('\n');
+}
+
 export function formatPaletteAsTailwindConfig(swatches: ExtractedColorSwatch[]): string {
   const entries = swatches.map((s, idx) => `        'brand-${idx + 1}': '${s.hex}',`).join('\n');
   return `// tailwind.config.js\nexport default {\n  theme: {\n    extend: {\n      colors: {\n${entries}\n      },\n    },\n  },\n};`;
+}
+
+export function formatPaletteAsTailwindThemeJson(
+  swatches: Array<{ hex: string; oklchString: string }>,
+  mode: 'hex' | 'oklch' = 'hex'
+): string {
+  const colors: Record<string, string> = {};
+  swatches.forEach((s, idx) => {
+    colors[`color-${idx + 1}`] = mode === 'oklch' ? s.oklchString : s.hex;
+  });
+  return JSON.stringify(
+    {
+      theme: {
+        extend: {
+          colors,
+        },
+      },
+    },
+    null,
+    2
+  );
 }
 
 export function formatPaletteAsJson(swatches: ExtractedColorSwatch[]): string {
@@ -328,6 +466,7 @@ export function formatPaletteAsJson(swatches: ExtractedColorSwatch[]): string {
       rgb: s.rgbString,
       hsl: s.hslString,
       cmyk: s.cmykString,
+      oklch: s.oklchString,
       percentage: s.percentage,
     })),
     null,

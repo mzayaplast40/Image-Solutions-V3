@@ -24,6 +24,8 @@ import {
 import { useApp } from '../../context/AppContext.tsx';
 import { AI_BG_REMOVER_UI } from '../../i18n/aiBgRemoverStrings.ts';
 import { PHASE2_STRINGS } from '../../i18n/phase2FormatsAndChromaStrings.ts';
+import { PHASE3_STRINGS } from '../../i18n/phase3ViralAndSeoStrings.ts';
+import { ShareResultCardButton } from './ShareResultCardModal.tsx';
 import { loadImageOrHeicFromFile } from '../../lib/heicDecoder.ts';
 import {
   detectCornerBackgroundColor,
@@ -617,6 +619,24 @@ export function AiBackgroundRemoverWorkbench() {
         }
         primaryActions={
           <>
+            <ShareResultCardButton
+              compact
+              disabled={!hasImage || !resultDataUrl}
+              buildPayload={() => {
+                const p3 = PHASE3_STRINGS[lang]?.shareCard ?? PHASE3_STRINGS.en.shareCard;
+                const dimsText = sourceDims ? `${sourceDims.w}×${sourceDims.h} · PNG` : 'PNG Cutout';
+                const removedPct = Math.max(0, Math.min(100, Math.round(100 - fgRatio)));
+                return {
+                  metricHeadline: dimsText,
+                  highlightBadge: removedPct > 0 ? p3.removedBadge(removedPct) : p3.cutoutBadge,
+                  toolTitle: ui.tabSegment,
+                  downloadName: (sourceName || 'cutout').replace(/\.[^.]+$/, ''),
+                  beforeSrc: originalDataUrl,
+                  afterSrc: resultDataUrl,
+                  checkerboardAfter: replaceOpts.mode === 'transparent',
+                };
+              }}
+            />
             <button
               type="button"
               disabled={!hasImage}

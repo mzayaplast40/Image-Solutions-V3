@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Archive,
+  ArrowLeftRight,
   Download,
   Grid3x3,
   Layers,
@@ -9,6 +10,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
+import { COLLAGE_AND_CAROUSEL_UPGRADE_UI } from '../../i18n/collageAndCarouselUpgradeStrings.ts';
 import {
   GRID_SPLIT_PRESETS,
   buildGridTilesZipPackage,
@@ -162,7 +165,8 @@ function drawGridCutOverlay(
 }
 
 export function GridSplitterWorkbench() {
-  const { t } = useApp();
+  const { lang, t } = useApp();
+  const cgUi = (COLLAGE_AND_CAROUSEL_UPGRADE_UI[lang] ?? COLLAGE_AND_CAROUSEL_UPGRADE_UI.en).carouselGrid;
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const currentObjectUrlRef = useRef<string | null>(null);
@@ -192,6 +196,11 @@ export function GridSplitterWorkbench() {
   const [busy, setBusy] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [rtlRowOrder, setRtlRowOrder] = useState<boolean>(() => isRtlLanguage(lang));
+
+  useEffect(() => {
+    setRtlRowOrder(isRtlLanguage(lang));
+  }, [lang]);
 
   const revokeTileUrls = useCallback(() => {
     for (const url of tilePreviewUrlsRef.current) {
@@ -612,6 +621,32 @@ export function GridSplitterWorkbench() {
                     'Reading Order (#1 = Top-Left to Bottom-Right)'
                   )}
                 </button>
+              </div>
+              <div className="mt-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !rtlRowOrder;
+                    setRtlRowOrder(next);
+                    setOrderMode(next ? 'instagram-upload' : 'reading-order');
+                  }}
+                  className="flex w-full items-center justify-between gap-2 text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <ArrowLeftRight className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                    <span>{cgUi.rtlToggleLabel}</span>
+                  </span>
+                  <span
+                    className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                      rtlRowOrder
+                        ? 'bg-[var(--btn-primary)] text-white'
+                        : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {rtlRowOrder ? cgUi.rtlOnLabel : cgUi.rtlOffLabel}
+                  </span>
+                </button>
+                <p className="mt-1 text-[10px] text-[var(--text-secondary)]">{cgUi.rtlHint}</p>
               </div>
             </div>
 

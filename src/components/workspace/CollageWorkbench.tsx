@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeftRight,
   Download,
+  GripVertical,
   ImagePlus,
   LayoutGrid,
   Shuffle,
@@ -11,10 +12,12 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { COLLAGE_AND_CAROUSEL_UPGRADE_UI } from '../../i18n/collageAndCarouselUpgradeStrings.ts';
 import {
   COLLAGE_LAYOUTS,
   computeCollageCells,
   renderCollageToCanvas,
+  type CollageLayoutCategory,
   type CollageLayoutId,
   type CollageSlotItem,
 } from '../../lib/collageEngine.ts';
@@ -106,7 +109,8 @@ function LayoutMiniSvg({ layoutId }: { layoutId: CollageLayoutId }) {
 }
 
 export function CollageWorkbench() {
-  const { t } = useApp();
+  const { lang, t } = useApp();
+  const cUi = (COLLAGE_AND_CAROUSEL_UPGRADE_UI[lang] ?? COLLAGE_AND_CAROUSEL_UPGRADE_UI.en).collage;
   const navigate = useNavigate();
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
   const loadedImagesRef = useRef<Map<string, HTMLImageElement>>(new Map());
@@ -156,9 +160,20 @@ export function CollageWorkbench() {
   const [slots, setSlots] = useState<Array<CollageSlotItem | null>>([null, null, null, null]);
   const [selectedSlotIdx, setSelectedSlotIdx] = useState<number | null>(null);
   const [swapSourceIdx, setSwapSourceIdx] = useState<number | null>(null);
+  const [layoutFilter, setLayoutFilter] = useState<'all' | CollageLayoutCategory>('all');
+  const [dragSwapFromIdx, setDragSwapFromIdx] = useState<number | null>(null);
+  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
   const [estimatedBytes, setEstimatedBytes] = useState<number>(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
+
+  const visibleLayouts = useMemo(
+    () =>
+      layoutFilter === 'all'
+        ? COLLAGE_LAYOUTS
+        : COLLAGE_LAYOUTS.filter((l) => l.category === layoutFilter),
+    [layoutFilter]
+  );
 
   const activeLayout = useMemo(
     () => COLLAGE_LAYOUTS.find((l) => l.id === layoutId) ?? COLLAGE_LAYOUTS[0],
@@ -329,17 +344,22 @@ export function CollageWorkbench() {
   const selectedSlot = selectedSlotIdx !== null ? slots[selectedSlotIdx] ?? null : null;
   const filledCount = slots.slice(0, activeLayout.slotCount).filter(Boolean).length;
 
+  const swapSlots = useCallback((a: number, b: number) => {
+    if (a === b || a < 0 || b < 0) return;
+    setSlots((prev) => {
+      const next = [...prev];
+      const tmp = next[a];
+      next[a] = next[b];
+      next[b] = tmp;
+      return next;
+    });
+    setSelectedSlotIdx(b);
+  }, []);
+
   const handleCellClick = (index: number) => {
     if (swapSourceIdx !== null && swapSourceIdx !== index) {
-      setSlots((prev) => {
-        const next = [...prev];
-        const tmp = next[swapSourceIdx];
-        next[swapSourceIdx] = next[index];
-        next[index] = tmp;
-        return next;
-      });
+      swapSlots(swapSourceIdx, index);
       setSwapSourceIdx(null);
-      setSelectedSlotIdx(index);
       return;
     }
     setSelectedSlotIdx(index);
@@ -649,16 +669,42 @@ export function CollageWorkbench() {
               {/* Interactive Slot Hitboxes Overlay */}
               <div className="absolute inset-0">
                 {cells.map((cell) => {
-                  const hasImg = Boolean(slots[cell.index]);
+                  const slotData = slots[cell.index];
+                  const hasImg = Boolean(slotData);
                   const isSel = selectedSlotIdx === cell.index;
                   const isSwapSource = swapSourceIdx === cell.index;
+                  const isDropTarget =
+                    dragOverIdx === cell.index &&
+                    dragSwapFromIdx !== null &&
+                    dragSwapFromIdx !== cell.index;
                   return (
                     <div
                       key={cell.index}
                       onClick={() => handleCellClick(cell.index)}
+                      onDragOver={(e) => {
+                        if (dragSwapFromIdx === null || dragSwapFromIdx === cell.index) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        e.dataTransfer.dropEffect = 'move';
+                        if (dragOverIdx !== cell.index) setDragOverIdx(cell.index);
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverIdx === cell.index) setDragOverIdx(null);
+                      }}
+                      onDrop={(e) => {
+                        if (dragSwapFromIdx === null) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (dragSwapFromIdx !== cell.index) {
+                          swapSlots(dragSwapFromIdx, cell.index);
+                        }
+                        setDragSwapFromIdx(null);
+                        setDragOverIdx(null);
+                      }}
                       onPointerDown={(e) => {
                         const s = slots[cell.index];
                         if (!s || swapSourceIdx !== null) return;
+                        if ((e.target as HTMLElement).closest('[data-drag-handle="true"]')) return;
                         setSelectedSlotIdx(cell.index);
                         dragSlotRef.current = {
                           slotIdx: cell.index,
@@ -675,20 +721,51 @@ export function CollageWorkbench() {
                         height: `${(cell.height / Math.max(1, canvasH)) * 100}%`,
                         borderRadius: `${cornerRadius}px`,
                       }}
-                      className={`absolute flex touch-none items-center justify-center transition-colors ${
+                      className={`absolute flex touch-none items-center justify-center transition-all ${
                         hasImg ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                       } ${
-                        isSwapSource
-                          ? 'border-2 border-dashed border-amber-400 bg-amber-400/15'
-                          : isSel
-                            ? 'border-2 border-[#FF47FF] shadow-[0_0_0_1px_rgba(0,0,0,0.5)]'
-                            : 'border border-white/10 hover:border-[#E541C9]/70'
+                        isDropTarget
+                          ? 'border-2 border-emerald-400 bg-emerald-400/20 shadow-[0_0_20px_rgba(16,185,129,0.45)]'
+                          : isSwapSource
+                            ? 'border-2 border-dashed border-amber-400 bg-amber-400/15'
+                            : isSel
+                              ? 'border-2 border-[#FF47FF] shadow-[0_0_0_1px_rgba(0,0,0,0.5)]'
+                              : 'border border-white/10 hover:border-[#E541C9]/70'
                       }`}
                     >
-                      {!hasImg && (
+                      {hasImg && (
+                        <button
+                          type="button"
+                          draggable
+                          data-drag-handle="true"
+                          title={cUi.dragToSwapHint}
+                          onDragStart={(e) => {
+                            e.stopPropagation();
+                            setDragSwapFromIdx(cell.index);
+                            dragSlotRef.current = null;
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', String(cell.index));
+                          }}
+                          onDragEnd={() => {
+                            setDragSwapFromIdx(null);
+                            setDragOverIdx(null);
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute start-1.5 top-1.5 z-10 inline-flex items-center gap-0.5 rounded-md bg-black/65 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-white backdrop-blur-xs transition hover:bg-[#C209C1] cursor-grab active:cursor-grabbing"
+                        >
+                          <GripVertical className="h-3 w-3 opacity-85" />
+                          <span>{cell.index + 1}</span>
+                        </button>
+                      )}
+                      {isDropTarget && (
+                        <span className="pointer-events-none rounded-lg bg-emerald-600/90 px-2.5 py-1 text-[11px] font-bold text-white shadow">
+                          {cUi.dropToSwapLabel}
+                        </span>
+                      )}
+                      {!hasImg && !isDropTarget && (
                         <label className="flex cursor-pointer flex-col items-center gap-1 rounded-lg bg-black/55 px-3 py-2 text-center text-[11px] font-semibold text-white hover:bg-black/75">
                           <ImagePlus className="h-4 w-4 text-[#FF47FF]" />
-                          <span>{t(`صورة ${cell.index + 1}`, `Photo ${cell.index + 1}`)}</span>
+                          <span>{cUi.emptySlotLabel(cell.index + 1)}</span>
                           <input
                             type="file"
                             accept="image/*"
@@ -707,6 +784,75 @@ export function CollageWorkbench() {
               </div>
             </div>
           </ZoomPanViewport>
+
+          {/* Draggable Cell-Order Strip (Drag-to-Swap across all layout slots) */}
+          <div className="mt-3 space-y-1.5 border-t border-[var(--border-subtle)] pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
+              <span className="font-semibold text-[var(--text-primary)]">{cUi.slotOrderStripLabel}</span>
+              <span>{cUi.dragToSwapHint}</span>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {cells.map((cell) => {
+                const s = slots[cell.index];
+                const isSel = selectedSlotIdx === cell.index;
+                const isTarget =
+                  dragOverIdx === cell.index &&
+                  dragSwapFromIdx !== null &&
+                  dragSwapFromIdx !== cell.index;
+                return (
+                  <div
+                    key={cell.index}
+                    draggable
+                    onDragStart={(e) => {
+                      setDragSwapFromIdx(cell.index);
+                      e.dataTransfer.effectAllowed = 'move';
+                      e.dataTransfer.setData('text/plain', String(cell.index));
+                    }}
+                    onDragOver={(e) => {
+                      if (dragSwapFromIdx === null || dragSwapFromIdx === cell.index) return;
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      if (dragOverIdx !== cell.index) setDragOverIdx(cell.index);
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverIdx === cell.index) setDragOverIdx(null);
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (dragSwapFromIdx !== null && dragSwapFromIdx !== cell.index) {
+                        swapSlots(dragSwapFromIdx, cell.index);
+                      }
+                      setDragSwapFromIdx(null);
+                      setDragOverIdx(null);
+                    }}
+                    onDragEnd={() => {
+                      setDragSwapFromIdx(null);
+                      setDragOverIdx(null);
+                    }}
+                    onClick={() => handleCellClick(cell.index)}
+                    className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition cursor-grab active:cursor-grabbing ${
+                      isTarget
+                        ? 'scale-105 border-emerald-400 ring-2 ring-emerald-400/50'
+                        : isSel
+                          ? 'border-[#FF47FF]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-page)] hover:border-[var(--btn-primary)]'
+                    }`}
+                  >
+                    {s ? (
+                      <img src={s.src} alt={s.name} draggable={false} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-[var(--text-secondary)]">
+                        {cell.index + 1}
+                      </div>
+                    )}
+                    <span className="absolute start-0.5 top-0.5 rounded bg-black/75 px-1 font-mono-tabular text-[9px] font-bold text-white">
+                      {cell.index + 1}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Bottom Metrics & Undo/Redo Bar */}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]">
@@ -734,25 +880,52 @@ export function CollageWorkbench() {
 
         {/* Right Controls Inspector */}
         <div className="space-y-5 p-4 md:p-5 lg:col-span-4">
-          {/* Layout Selector */}
+          {/* Layout Selector with Classic / Bento 12-Col Filter Tabs */}
           <div>
-            <h3 className="mb-2.5 text-sm font-bold text-[var(--text-primary)]">
-              {t('تخطيط الشبكة والكولاج', 'Grid Layout')}
+            <h3 className="mb-2 text-sm font-bold text-[var(--text-primary)]">
+              {cUi.layoutSectionTitle}
             </h3>
+            <div className="mb-2.5 grid grid-cols-3 gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-1">
+              {(
+                [
+                  { id: 'all', label: cUi.filterAll },
+                  { id: 'classic', label: cUi.filterClassic },
+                  { id: 'bento', label: cUi.filterBento },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setLayoutFilter(tab.id)}
+                  className={`rounded-md px-1.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                    layoutFilter === tab.id
+                      ? 'brand-gradient text-white shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
             <div className="grid grid-cols-3 gap-2">
-              {COLLAGE_LAYOUTS.map((def) => (
+              {visibleLayouts.map((def) => (
                 <button
                   key={def.id}
                   type="button"
                   onClick={() => setLayoutId(def.id)}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-lg border p-2 text-[11px] font-semibold transition-colors ${
+                  className={`relative flex flex-col items-center justify-center gap-1 rounded-lg border p-2 text-[11px] font-semibold transition-colors cursor-pointer ${
                     layoutId === def.id
                       ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--text-primary)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
                   }`}
                 >
+                  {def.isBento12Col && (
+                    <span className="absolute end-1 top-1 rounded bg-[#C209C1]/15 px-1 text-[8px] font-bold text-[#C209C1] dark:text-[#FF77FF]">
+                      {cUi.bentoBadge}
+                    </span>
+                  )}
                   <LayoutMiniSvg layoutId={def.id} />
-                  <span className="truncate">{t(def.nameAr, def.nameEn)}</span>
+                  <span className="w-full truncate text-center">{cUi.layoutNames[def.id]}</span>
                 </button>
               ))}
             </div>

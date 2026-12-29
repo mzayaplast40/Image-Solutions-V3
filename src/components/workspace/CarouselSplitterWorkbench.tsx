@@ -23,6 +23,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
+import { isRtlLanguage } from '../../i18n/languages.ts';
 import {
   CAROUSEL_UI,
   type BoardMode,
@@ -67,7 +68,7 @@ const WM_CORNER_ORDER: WatermarkCorner[] = ['top-left', 'top-right', 'bottom-lef
 export function CarouselSplitterWorkbench() {
   const { lang } = useApp();
   const ui = CAROUSEL_UI[lang] ?? CAROUSEL_UI.en;
-  const appIsRtl = lang === 'ar';
+  const appIsRtl = isRtlLanguage(lang);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const collageInputRef = useRef<HTMLInputElement | null>(null);
@@ -126,9 +127,9 @@ export function CarouselSplitterWorkbench() {
   const [isDraggingFile, setIsDraggingFile] = useState<boolean>(false);
   const [dragCollageIdx, setDragCollageIdx] = useState<number | null>(null);
 
-  // Keep default swipe direction aligned with app language switches
+  // Keep default swipe direction aligned with app language switches (Arabic & Urdu)
   useEffect(() => {
-    setSwipeRtl(lang === 'ar');
+    setSwipeRtl(isRtlLanguage(lang));
   }, [lang]);
 
   // Built-in panoramic demo canvas on mount
@@ -255,22 +256,24 @@ export function CarouselSplitterWorkbench() {
       const quality = format === 'jpg' ? jpgQuality / 100 : undefined;
 
       const generated: SlideOutput[] = [];
-      for (let i = 0; i < slideCount; i++) {
+      for (let seq = 0; seq < slideCount; seq++) {
         if (cancelled) return;
+        // When RTL slide order is active, slide #01 starts from the rightmost slice
+        const sliceIdx = swipeRtl ? slideCount - 1 - seq : seq;
         const sCanvas = document.createElement('canvas');
         sCanvas.width = slideW;
         sCanvas.height = slideH;
         const sCtx = sCanvas.getContext('2d');
         if (!sCtx) continue;
 
-        sCtx.drawImage(master, i * slideW, 0, slideW, slideH, 0, 0, slideW, slideH);
+        sCtx.drawImage(master, sliceIdx * slideW, 0, slideW, slideH, 0, 0, slideW, slideH);
 
         if (sharpness > 1) {
           applySharpnessToCanvas(sCanvas, sharpness);
         }
 
         if (swipeEnabled) {
-          drawSwipeIndicatorOnSlide(sCtx, slideW, slideH, i, slideCount, {
+          drawSwipeIndicatorOnSlide(sCtx, slideW, slideH, seq, slideCount, {
             enabled: swipeEnabled,
             style: swipeStyle,
             position: swipePosition,
@@ -295,10 +298,10 @@ export function CarouselSplitterWorkbench() {
         if (cancelled) return;
         const dataUrl = sCanvas.toDataURL(mime, quality);
         generated.push({
-          index: i + 1,
+          index: seq + 1,
           dataUrl,
           blob,
-          filename: `${sourceName}-slide-${String(i + 1).padStart(2, '0')}.${ext}`,
+          filename: `${sourceName}-slide-${String(seq + 1).padStart(2, '0')}.${ext}`,
           width: slideW,
           height: slideH,
         });
@@ -1001,19 +1004,22 @@ export function CarouselSplitterWorkbench() {
           <div className="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-black">
             <img src={masterPreviewUrl} alt="Panorama master" className="block h-auto w-full select-none" />
             {showGrid && (
-              <div className="pointer-events-none absolute inset-0 flex">
-                {Array.from({ length: slideCount }).map((_, i) => (
-                  <div
-                    key={i}
-                    className={`relative flex-1 ${
-                      i > 0 ? 'border-s-2 border-dashed border-cyan-300/90' : ''
-                    } ${activeSlide === i ? 'bg-fuchsia-500/12' : ''}`}
-                  >
-                    <span className="absolute start-2 top-2 rounded-md bg-black/75 px-1.5 py-0.5 font-mono-tabular text-[11px] font-bold text-white">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                  </div>
-                ))}
+              <div className="pointer-events-none absolute inset-0 flex" dir="ltr">
+                {Array.from({ length: slideCount }).map((_, i) => {
+                  const displayOrder = swipeRtl ? slideCount - i : i + 1;
+                  return (
+                    <div
+                      key={i}
+                      className={`relative flex-1 ${
+                        i > 0 ? 'border-s-2 border-dashed border-cyan-300/90' : ''
+                      } ${activeSlide === displayOrder - 1 ? 'bg-fuchsia-500/12' : ''}`}
+                    >
+                      <span className="absolute start-2 top-2 rounded-md bg-black/75 px-1.5 py-0.5 font-mono-tabular text-[11px] font-bold text-white">
+                        {String(displayOrder).padStart(2, '0')}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1228,7 +1234,7 @@ export function CarouselSplitterWorkbench() {
               <span>{ui.panoramicSeamsToggle}</span>
             </label>
             <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-black p-2">
-              <div className="flex w-max" dir="ltr">
+              <div className="flex w-max" dir={swipeRtl ? 'rtl' : 'ltr'}>
                 {slides.map((s, idx) => (
                   <div
                     key={s.index}

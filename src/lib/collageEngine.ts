@@ -5,27 +5,39 @@ export type CollageLayoutId =
   | 'hero-top-2'
   | 'three-cols'
   | 'grid-2x2'
+  | 'bento-4-mag'
   | 'bento-5'
+  | 'bento-5-focus'
+  | 'bento-6-mosaic'
+  | 'bento-7-showcase'
   | 'grid-3x2'
   | 'grid-3x3';
+
+export type CollageLayoutCategory = 'classic' | 'bento';
 
 export interface CollageLayoutDef {
   id: CollageLayoutId;
   nameAr: string;
   nameEn: string;
   slotCount: number;
+  category: CollageLayoutCategory;
+  isBento12Col?: boolean;
 }
 
 export const COLLAGE_LAYOUTS: CollageLayoutDef[] = [
-  { id: 'split-v', nameAr: '2 عمودي', nameEn: '2 Columns', slotCount: 2 },
-  { id: 'split-h', nameAr: '2 أفقي', nameEn: '2 Rows', slotCount: 2 },
-  { id: 'hero-left-2', nameAr: 'رئيسية + 2', nameEn: 'Hero + 2', slotCount: 3 },
-  { id: 'hero-top-2', nameAr: 'عريضة + 2', nameEn: 'Banner + 2', slotCount: 3 },
-  { id: 'three-cols', nameAr: '3 أعمدة', nameEn: '3 Columns', slotCount: 3 },
-  { id: 'grid-2x2', nameAr: 'شبكة 2×2', nameEn: '2×2 Grid', slotCount: 4 },
-  { id: 'bento-5', nameAr: 'بنتو 5 صور', nameEn: 'Bento 5', slotCount: 5 },
-  { id: 'grid-3x2', nameAr: 'شبكة 3×2', nameEn: '3×2 Grid', slotCount: 6 },
-  { id: 'grid-3x3', nameAr: 'شبكة 3×3', nameEn: '3×3 Grid', slotCount: 9 },
+  { id: 'split-v', nameAr: '2 عمودي', nameEn: '2 Columns', slotCount: 2, category: 'classic' },
+  { id: 'split-h', nameAr: '2 أفقي', nameEn: '2 Rows', slotCount: 2, category: 'classic' },
+  { id: 'hero-left-2', nameAr: 'رئيسية + 2', nameEn: 'Hero + 2', slotCount: 3, category: 'classic' },
+  { id: 'hero-top-2', nameAr: 'عريضة + 2', nameEn: 'Banner + 2', slotCount: 3, category: 'classic' },
+  { id: 'three-cols', nameAr: '3 أعمدة', nameEn: '3 Columns', slotCount: 3, category: 'classic' },
+  { id: 'grid-2x2', nameAr: 'شبكة 2×2', nameEn: '2×2 Grid', slotCount: 4, category: 'classic' },
+  { id: 'bento-4-mag', nameAr: 'مجلة بنتو 4', nameEn: 'Bento Mag 4', slotCount: 4, category: 'bento', isBento12Col: true },
+  { id: 'bento-5', nameAr: 'بنتو 5 صور', nameEn: 'Bento 5', slotCount: 5, category: 'bento', isBento12Col: true },
+  { id: 'bento-5-focus', nameAr: 'تركيز بنتو 5', nameEn: 'Bento Focus 5', slotCount: 5, category: 'bento', isBento12Col: true },
+  { id: 'bento-6-mosaic', nameAr: 'فسيفساء بنتو 6', nameEn: 'Bento Mosaic 6', slotCount: 6, category: 'bento', isBento12Col: true },
+  { id: 'bento-7-showcase', nameAr: 'عرض بنتو 7', nameEn: 'Bento Showcase 7', slotCount: 7, category: 'bento', isBento12Col: true },
+  { id: 'grid-3x2', nameAr: 'شبكة 3×2', nameEn: '3×2 Grid', slotCount: 6, category: 'classic' },
+  { id: 'grid-3x3', nameAr: 'شبكة 3×3', nameEn: '3×3 Grid', slotCount: 9, category: 'classic' },
 ];
 
 export interface CollageCellRect {
@@ -95,6 +107,14 @@ function getLayoutNormBoxes(layoutId: CollageLayoutId): NormBox[] {
         { nx: 0, ny: 0.5, nw: 0.5, nh: 0.5 },
         { nx: 0.5, ny: 0.5, nw: 0.5, nh: 0.5 },
       ];
+    case 'bento-4-mag':
+      // Asymmetric 12-column Bento Magazine: 7-col tall hero + 5-col top-right + two 2.5-col bottom-right cards
+      return [
+        { nx: 0, ny: 0, nw: 7 / 12, nh: 1 },
+        { nx: 7 / 12, ny: 0, nw: 5 / 12, nh: 0.52 },
+        { nx: 7 / 12, ny: 0.52, nw: 2.5 / 12, nh: 0.48 },
+        { nx: 9.5 / 12, ny: 0.52, nw: 2.5 / 12, nh: 0.48 },
+      ];
     case 'bento-5':
       return [
         { nx: 0, ny: 0, nw: 0.5, nh: 0.56 },
@@ -102,6 +122,36 @@ function getLayoutNormBoxes(layoutId: CollageLayoutId): NormBox[] {
         { nx: 0, ny: 0.56, nw: 1 / 3, nh: 0.44 },
         { nx: 1 / 3, ny: 0.56, nw: 1 / 3, nh: 0.44 },
         { nx: 2 / 3, ny: 0.56, nw: 1 / 3, nh: 0.44 },
+      ];
+    case 'bento-5-focus':
+      // Asymmetric 12-column Bento Focus: 8-col hero + 4-col side + three 4-col bottom cards
+      return [
+        { nx: 0, ny: 0, nw: 8 / 12, nh: 0.58 },
+        { nx: 8 / 12, ny: 0, nw: 4 / 12, nh: 0.58 },
+        { nx: 0, ny: 0.58, nw: 4 / 12, nh: 0.42 },
+        { nx: 4 / 12, ny: 0.58, nw: 4 / 12, nh: 0.42 },
+        { nx: 8 / 12, ny: 0.58, nw: 4 / 12, nh: 0.42 },
+      ];
+    case 'bento-6-mosaic':
+      // Asymmetric 12-column Bento Mosaic: 6+3+3 top row + 3+6+3 bottom row
+      return [
+        { nx: 0, ny: 0, nw: 6 / 12, nh: 0.54 },
+        { nx: 6 / 12, ny: 0, nw: 3 / 12, nh: 0.54 },
+        { nx: 9 / 12, ny: 0, nw: 3 / 12, nh: 0.54 },
+        { nx: 0, ny: 0.54, nw: 3 / 12, nh: 0.46 },
+        { nx: 3 / 12, ny: 0.54, nw: 6 / 12, nh: 0.46 },
+        { nx: 9 / 12, ny: 0.54, nw: 3 / 12, nh: 0.46 },
+      ];
+    case 'bento-7-showcase':
+      // Asymmetric 12-column Bento Showcase: 5-col tall + 4+3 top-right + 7 mid-right + three 4-col bottom cards
+      return [
+        { nx: 0, ny: 0, nw: 5 / 12, nh: 0.6 },
+        { nx: 5 / 12, ny: 0, nw: 4 / 12, nh: 0.3 },
+        { nx: 9 / 12, ny: 0, nw: 3 / 12, nh: 0.3 },
+        { nx: 5 / 12, ny: 0.3, nw: 7 / 12, nh: 0.3 },
+        { nx: 0, ny: 0.6, nw: 4 / 12, nh: 0.4 },
+        { nx: 4 / 12, ny: 0.6, nw: 4 / 12, nh: 0.4 },
+        { nx: 8 / 12, ny: 0.6, nw: 4 / 12, nh: 0.4 },
       ];
     case 'grid-3x2':
       return [

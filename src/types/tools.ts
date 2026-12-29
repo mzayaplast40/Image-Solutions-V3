@@ -195,7 +195,8 @@ export interface ToolDefinition {
     | 'pdf-assets-extractor'
     | 'password-generator-analyzer'
     | 'favicon-app-icon-generator'
-    | 'color-blindness-simulator';
+    | 'color-blindness-simulator'
+    | 'text-behind-subject';
   stepsAr: string[];
   stepsEn: string[];
   featuresAr: string[];

@@ -14,6 +14,7 @@ import {
   stripLangPrefix,
 } from '../i18n/languages.ts';
 import { getLocalizedTool } from '../i18n/toolCatalogTranslations.ts';
+import { PHASE3_STRINGS } from '../i18n/phase3ViralAndSeoStrings.ts';
 import type { Language, SectionDefinition, ToolDefinition } from '../types/tools.ts';
 
 export type HreflangPaths = Record<Language, string> & {
@@ -223,17 +224,11 @@ export function buildToolStructuredData(
         url: `${baseUrl}/`,
       },
       browserRequirements:
-        lang === 'ar'
-          ? tool.engineLocation === 'browser'
-            ? 'يتطلب متصفحاً حديثاً يدعم HTML5 Canvas (معالجة محلية 100%)'
-            : tool.engineLocation === 'server'
-              ? 'يتطلب متصفحاً حديثاً واتصالاً آمناً بالخادم'
-              : 'أداة مجدولة ضمن خارطة الطريق'
-          : tool.engineLocation === 'browser'
-            ? 'Requires HTML5 Canvas in a modern browser'
-            : tool.engineLocation === 'server'
-              ? 'Requires modern web browser and server connectivity'
-              : 'Scheduled roadmap utility',
+        tool.engineLocation === 'browser'
+          ? (PHASE3_STRINGS[lang]?.seo.browserRequirementLocal ?? PHASE3_STRINGS.en.seo.browserRequirementLocal)
+          : tool.engineLocation === 'server'
+            ? (PHASE3_STRINGS[lang]?.seo.browserRequirementServer ?? PHASE3_STRINGS.en.seo.browserRequirementServer)
+            : (PHASE3_STRINGS[lang]?.seo.browserRequirementLocal ?? PHASE3_STRINGS.en.seo.browserRequirementLocal),
       description,
       ...(seoLocale ? { keywords: seoLocale.keywords.join(', ') } : {}),
       ...(lang === 'ar' || lang === 'en'
@@ -275,22 +270,31 @@ export function buildToolStructuredData(
     graph.push({
       '@type': 'FAQPage',
       '@id': `${toolUrl}#faq`,
+      inLanguage: lang,
       mainEntity: faqEntities,
     });
   }
 
-  // Emit HowTo schema matching the visible 3 numbered steps on SEO tool pages.
-  if (seoLocale && seoLocale.steps.length > 0) {
+  // Emit HowTo schema across all 16 languages matching the visible numbered steps.
+  const howToSteps =
+    seoLocale && seoLocale.steps.length > 0
+      ? seoLocale.steps
+      : lang === 'ar'
+        ? tool.stepsAr
+        : lang === 'en'
+          ? tool.stepsEn
+          : [];
+  if (howToSteps.length > 0) {
+    const howToTitle =
+      PHASE3_STRINGS[lang]?.seo.howToName(seoLocale ? seoLocale.name : locTool.name) ??
+      `How to use ${locTool.name}`;
     graph.push({
       '@type': 'HowTo',
       '@id': `${toolUrl}#howto`,
-      name:
-        lang === 'ar'
-          ? `طريقة استخدام ${seoLocale.name} في ${seoLocale.steps.length} خطوات`
-          : `How to Use ${seoLocale.name} in ${seoLocale.steps.length} Steps`,
-      description: seoLocale.intro,
-      inLanguage: lang === 'ar' ? 'ar' : 'en',
-      step: seoLocale.steps.map((stepText, idx) => ({
+      name: howToTitle,
+      description,
+      inLanguage: lang,
+      step: howToSteps.map((stepText, idx) => ({
         '@type': 'HowToStep',
         position: idx + 1,
         text: stepText,

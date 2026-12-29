@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ChevronDown, HelpCircle, Layers, Sparkles, Tag } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, HelpCircle, Layers, ShieldCheck, Sparkles, Tag } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import {
   SEO_TOOLS_CONFIG,
@@ -11,6 +11,7 @@ import { AdSlot } from '../ads/AdSlot.tsx';
 import { isAdExcludedTool } from '../../config/adsConfig.ts';
 import { buildLocalizedToolFaqs, isRtlLanguage } from '../../i18n/languages.ts';
 import { getLocalizedTool } from '../../i18n/toolCatalogTranslations.ts';
+import { PHASE3_STRINGS } from '../../i18n/phase3ViralAndSeoStrings.ts';
 import { TOOLS } from '../../registry/tools.ts';
 import type { Language, ToolDefinition } from '../../types/tools.ts';
 
@@ -272,6 +273,27 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
             </div>
           ))}
         </div>
+
+        {tool.engineLocation === 'browser' && (
+          <div className="mt-5 flex flex-col gap-3 rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                <ShieldCheck className="h-5 w-5" />
+              </span>
+              <div>
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                  {(PHASE3_STRINGS[lang]?.seo ?? PHASE3_STRINGS.en.seo).howItWorksPrivateTitle}
+                </h3>
+                <p className="mt-1 max-w-3xl text-xs md:text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {(PHASE3_STRINGS[lang]?.seo ?? PHASE3_STRINGS.en.seo).howItWorksPrivateDesc}
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 items-center self-start rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+              {(PHASE3_STRINGS[lang]?.seo ?? PHASE3_STRINGS.en.seo).zeroUploadBadge}
+            </span>
+          </div>
+        )}
       </section>
 
       {/* FAQ Accordion */}

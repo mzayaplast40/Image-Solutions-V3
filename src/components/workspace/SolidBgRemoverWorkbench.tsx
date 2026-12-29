@@ -12,6 +12,8 @@ import {
 import { useApp } from '../../context/AppContext.tsx';
 import { isRtlLanguage } from '../../i18n/languages.ts';
 import { PHASE2_STRINGS } from '../../i18n/phase2FormatsAndChromaStrings.ts';
+import { PHASE3_STRINGS } from '../../i18n/phase3ViralAndSeoStrings.ts';
+import { ShareResultCardButton } from './ShareResultCardModal.tsx';
 import { loadImageOrHeicFromFile } from '../../lib/heicDecoder.ts';
 import { loadImageFromSrc } from '../../lib/imageEngine.ts';
 import {
@@ -714,6 +716,29 @@ export function SolidBgRemoverWorkbench() {
                 <Download className="h-3.5 w-3.5 text-[var(--accent-text)]" />
                 <span>{p2c.downloadWebp}</span>
               </button>
+
+              {imageDims && (
+                <ShareResultCardButton
+                  buildPayload={() => {
+                    const p3 = PHASE3_STRINGS[lang]?.shareCard ?? PHASE3_STRINGS.en.shareCard;
+                    return {
+                      metricHeadline: `${imageDims.w}×${imageDims.h} · PNG`,
+                      highlightBadge: p3.removedBadge(Math.round(removedPercent)),
+                      toolTitle: p2c.title,
+                      downloadName: (imageName || 'cutout').replace(/\.[^.]+$/, ''),
+                      checkerboardAfter: true,
+                      getBeforeSrc: () => sourceImageRef.current?.src ?? null,
+                      getAfterSrc: () => {
+                        try {
+                          return canvasRef.current?.toDataURL('image/png') ?? null;
+                        } catch {
+                          return null;
+                        }
+                      },
+                    };
+                  }}
+                />
+              )}
 
               {imageDims && (
                 <WorkflowHandoffBar

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Check,
+  Code2,
   Copy,
   Download,
+  FileJson2,
   Pipette,
   Sparkles,
   Trash2,
@@ -18,7 +20,16 @@ import {
   renderPalettePngDataUrl,
   type ColorSwatchInfo,
 } from '../../lib/colorDesignEngine.ts';
+import {
+  formatOklch,
+  formatPaletteAsColorVarsCss,
+  formatPaletteAsOklchValues,
+  formatPaletteAsTailwindThemeJson,
+  rgbToOklch,
+} from '../../lib/colorExtractorEngine.ts';
+import { COLOR_EXTRACTOR_UPGRADE_UI } from '../../i18n/colorExtractorUpgradeStrings.ts';
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
+import { WcagPairContrastCard } from './WcagPairContrastCard.tsx';
 import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 
 const SAMPLE_IMAGES = [
@@ -44,7 +55,8 @@ declare global {
 }
 
 export function ImageColorPickerWorkbench() {
-  const { t, theme } = useApp();
+  const { t, theme, lang } = useApp();
+  const ui = COLOR_EXTRACTOR_UPGRADE_UI[lang];
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const loupeCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -305,12 +317,37 @@ export function ImageColorPickerWorkbench() {
     link.remove();
   };
 
+  const activeOklchString = formatOklch(
+    rgbToOklch(activeColor.rgb.r, activeColor.rgb.g, activeColor.rgb.b)
+  );
+
   const formatRows = [
     { key: 'hex', label: 'HEX', value: activeColor.hex },
     { key: 'rgb', label: 'RGB', value: formatRgb(activeColor.rgb) },
     { key: 'hsl', label: 'HSL', value: formatHsl(activeColor.hsl) },
+    { key: 'oklch', label: 'OKLCH', value: activeOklchString },
     { key: 'cmyk', label: 'CMYK', value: formatCmyk(activeColor.cmyk) },
   ];
+
+  const dominantExportItems = dominantPalette.map((c) => ({
+    hex: c.hex,
+    rgb: c.rgb,
+    oklchString: formatOklch(rgbToOklch(c.rgb.r, c.rgb.g, c.rgb.b)),
+  }));
+
+  const handleDownloadTailwindJson = () => {
+    if (dominantExportItems.length === 0) return;
+    const json = formatPaletteAsTailwindThemeJson(dominantExportItems, 'hex');
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${imageName}-tailwind-colors.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   const exportableColors = dominantPalette.length > 0 ? dominantPalette : pickedHistory;
   const hasNativeEyeDropper = typeof window !== 'undefined' && Boolean(window.EyeDropper);
@@ -625,15 +662,40 @@ export function ImageColorPickerWorkbench() {
               <button
                 type="button"
                 onClick={() =>
-                  handleCopy(
-                    'all-css',
-                    dominantPalette.map((c, idx) => `--palette-${idx + 1}: ${c.hex};`).join('\n')
-                  )
+                  handleCopy('all-oklch', formatPaletteAsOklchValues(dominantExportItems))
                 }
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--btn-primary)] cursor-pointer"
               >
-                {copiedKey === 'all-css' ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copiedKey === 'all-css' ? t('تم النسخ!', 'Copied!') : t('نسخ CSS Variables', 'Copy CSS Vars')}</span>
+                {copiedKey === 'all-oklch' ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Code2 className="h-3.5 w-3.5 text-fuchsia-400" />}
+                <span>{copiedKey === 'all-oklch' ? ui.oklchCopied : ui.copyOklchAll}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleCopy('all-css', formatPaletteAsColorVarsCss(dominantExportItems, 'hex'))
+                }
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--btn-primary)] cursor-pointer"
+              >
+                {copiedKey === 'all-css' ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Code2 className="h-3.5 w-3.5 text-[var(--accent-text)]" />}
+                <span>{copiedKey === 'all-css' ? ui.cssVarsCopied : ui.copyCssColorVars}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleCopy('all-tw-json', formatPaletteAsTailwindThemeJson(dominantExportItems, 'hex'))
+                }
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--btn-primary)] cursor-pointer"
+              >
+                {copiedKey === 'all-tw-json' ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <FileJson2 className="h-3.5 w-3.5 text-sky-400" />}
+                <span>{copiedKey === 'all-tw-json' ? ui.tailwindJsonCopied : ui.copyTailwindJson}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadTailwindJson}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--btn-primary)] cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5 text-sky-400" />
+                <span>{ui.downloadTailwindJson}</span>
               </button>
               <button
                 type="button"
@@ -645,6 +707,9 @@ export function ImageColorPickerWorkbench() {
               </button>
             </div>
           </div>
+
+          {/* WCAG AA/AAA Contrast Badge: Dominant Background vs Accent */}
+          <WcagPairContrastCard swatches={dominantPalette} />
 
           {/* Proportional Coverage Bar */}
           <div className="mt-4 flex h-5 w-full overflow-hidden rounded-full border border-[var(--border-subtle)]">
@@ -661,52 +726,59 @@ export function ImageColorPickerWorkbench() {
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {dominantPalette.map((swatch) => (
-              <div
-                key={swatch.hex}
-                className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] transition-colors hover:border-[var(--btn-primary)]"
-              >
-                <button
-                  type="button"
-                  onClick={() => setActiveColor(swatch)}
-                  className="flex h-20 w-full items-end justify-between p-2.5 cursor-pointer"
-                  style={{ backgroundColor: swatch.hex }}
-                  aria-label={swatch.hex}
+            {dominantPalette.map((swatch, idx) => {
+              const oklchText = dominantExportItems[idx]?.oklchString ?? formatOklch(rgbToOklch(swatch.rgb.r, swatch.rgb.g, swatch.rgb.b));
+              return (
+                <div
+                  key={swatch.hex}
+                  className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] transition-colors hover:border-[var(--btn-primary)]"
                 >
-                  <span className="rounded-md bg-black/55 px-2 py-0.5 font-mono-tabular text-[11px] font-bold text-white">
-                    {swatch.hex}
-                  </span>
-                  <span className="rounded-md bg-black/55 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-white/90">
-                    {swatch.share.toFixed(1)}%
-                  </span>
-                </button>
-                <div className="grid grid-cols-2 gap-1.5 p-2.5 text-[11px] font-mono-tabular">
-                  {[
-                    { code: 'hex', text: swatch.hex },
-                    { code: 'rgb', text: formatRgb(swatch.rgb) },
-                    { code: 'hsl', text: formatHsl(swatch.hsl) },
-                    { code: 'cmyk', text: formatCmyk(swatch.cmyk) },
-                  ].map((fmt) => {
-                    const copyId = `${swatch.hex}-${fmt.code}`;
-                    return (
-                      <button
-                        key={fmt.code}
-                        type="button"
-                        onClick={() => handleCopy(copyId, fmt.text)}
-                        className="inline-flex items-center justify-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-1 text-[10px] font-bold uppercase text-[var(--text-primary)] hover:border-[var(--btn-primary)] cursor-pointer"
-                      >
-                        {copiedKey === copyId ? (
-                          <Check className="h-3 w-3 text-emerald-500" />
-                        ) : (
-                          <Copy className="h-2.5 w-2.5 text-[var(--text-secondary)]" />
-                        )}
-                        <span>{fmt.code}</span>
-                      </button>
-                    );
-                  })}
+                  <button
+                    type="button"
+                    onClick={() => setActiveColor(swatch)}
+                    className="flex h-20 w-full items-end justify-between p-2.5 cursor-pointer"
+                    style={{ backgroundColor: swatch.hex }}
+                    aria-label={swatch.hex}
+                  >
+                    <span className="rounded-md bg-black/55 px-2 py-0.5 font-mono-tabular text-[11px] font-bold text-white">
+                      {swatch.hex}
+                    </span>
+                    <span className="rounded-md bg-black/55 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-white/90">
+                      {swatch.share.toFixed(1)}%
+                    </span>
+                  </button>
+                  <div className="grid grid-cols-2 gap-1.5 p-2.5 text-[11px] font-mono-tabular">
+                    {[
+                      { code: 'hex', text: swatch.hex },
+                      { code: 'rgb', text: formatRgb(swatch.rgb) },
+                      { code: 'hsl', text: formatHsl(swatch.hsl) },
+                      { code: 'cmyk', text: formatCmyk(swatch.cmyk) },
+                      { code: 'oklch', text: oklchText },
+                    ].map((fmt) => {
+                      const copyId = `${swatch.hex}-${fmt.code}`;
+                      return (
+                        <button
+                          key={fmt.code}
+                          type="button"
+                          onClick={() => handleCopy(copyId, fmt.text)}
+                          title={fmt.text}
+                          className={`inline-flex items-center justify-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-1 text-[10px] font-bold text-[var(--text-primary)] hover:border-[var(--btn-primary)] cursor-pointer ${
+                            fmt.code === 'oklch' ? 'col-span-2 normal-case' : 'uppercase'
+                          }`}
+                        >
+                          {copiedKey === copyId ? (
+                            <Check className="h-3 w-3 text-emerald-500 shrink-0" />
+                          ) : (
+                            <Copy className="h-2.5 w-2.5 text-[var(--text-secondary)] shrink-0" />
+                          )}
+                          <span dir="ltr" className="truncate">{fmt.code === 'oklch' ? oklchText : fmt.code}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

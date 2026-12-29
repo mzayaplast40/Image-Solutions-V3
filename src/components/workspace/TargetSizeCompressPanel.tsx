@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { CheckCircle2, AlertTriangle, Download, Loader2, Target, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, CheckCircle2, AlertTriangle, Download, Link2, Loader2, Target, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { formatBytes, type ExportFormat } from '../../lib/imageEngine.ts';
 import {
@@ -9,6 +9,13 @@ import {
   type TargetSizeCompressResult,
 } from '../../lib/targetSizeCompress.ts';
 import { TARGET_SIZE_COMPRESS_UI } from '../../i18n/targetSizeAndPassportStrings.ts';
+import { PHASE3_STRINGS } from '../../i18n/phase3ViralAndSeoStrings.ts';
+import {
+  buildPresetShareUrl,
+  parseTargetKbFromUrl,
+  setUrlQueryParams,
+} from '../../lib/presetRecipes.ts';
+import { ShareResultCardButton } from './ShareResultCardModal.tsx';
 
 interface TargetSizeCompressPanelProps {
   exportFormat: ExportFormat;
@@ -18,6 +25,8 @@ interface TargetSizeCompressPanelProps {
   onQualityMatched: (quality: number, actualBytes: number) => void;
   onClearTarget?: () => void;
   invalidateKey?: string;
+  originalBytes?: number;
+  getBeforeSrc?: () => string | null;
 }
 
 export function TargetSizeCompressPanel({
@@ -28,22 +37,33 @@ export function TargetSizeCompressPanel({
   onQualityMatched,
   onClearTarget,
   invalidateKey,
+  originalBytes = 0,
+  getBeforeSrc,
 }: TargetSizeCompressPanelProps) {
   const { lang } = useApp();
   const ui = TARGET_SIZE_COMPRESS_UI[lang];
+  const p3 = PHASE3_STRINGS[lang] ?? PHASE3_STRINGS.en;
 
-  const [selectedKb, setSelectedKb] = useState<number | null>(null);
-  const [customKb, setCustomKb] = useState<string>('100');
+  const [selectedKb, setSelectedKb] = useState<number | null>(() => parseTargetKbFromUrl());
+  const [customKb, setCustomKb] = useState<string>(() => {
+    const fromUrl = parseTargetKbFromUrl();
+    return fromUrl ? String(fromUrl) : '100';
+  });
   const [allowDownscale, setAllowDownscale] = useState<boolean>(true);
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [switchedFromPng, setSwitchedFromPng] = useState<boolean>(false);
   const [result, setResult] = useState<TargetSizeCompressResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState<boolean>(false);
+  const didAutoRunUrlPresetRef = useRef<boolean>(false);
 
   useEffect(() => {
     setResult(null);
-    setSelectedKb(null);
     setSwitchedFromPng(false);
+    const fromUrl = parseTargetKbFromUrl();
+    if (!fromUrl) {
+      setSelectedKb(null);
+    }
   }, [invalidateKey]);
 
   const runTargetCompression = async (targetKb: number) => {
@@ -63,6 +83,7 @@ export function TargetSizeCompressPanel({
 
     setSelectedKb(safeKb);
     setCustomKb(String(safeKb));
+    setUrlQueryParams({ preset: `${safeKb}kb`, target: null, kb: null });
     setErrorMsg(null);
     setIsRunning(true);
     try {
@@ -77,6 +98,30 @@ export function TargetSizeCompressPanel({
       setResult(null);
     } finally {
       setIsRunning(false);
+    }
+  };
+
+  useEffect(() => {
+    if (didAutoRunUrlPresetRef.current) return;
+    const urlKb = parseTargetKbFromUrl();
+    if (urlKb) {
+      didAutoRunUrlPresetRef.current = true;
+      void runTargetCompression(urlKb);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [invalidateKey]);
+
+  const handleCopyPresetLink = async () => {
+    const kb = selectedKb ?? Math.max(5, Math.min(20000, Math.round(Number(customKb) || 100)));
+    const url = buildPresetShareUrl({ preset: `${kb}kb` });
+    if (!url) return;
+    setUrlQueryParams({ preset: `${kb}kb`, target: null, kb: null });
+    try {
+      await navigator.clipboard?.writeText(url);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // Ignore clipboard failures in restricted frames
     }
   };
 
@@ -97,6 +142,7 @@ export function TargetSizeCompressPanel({
     setResult(null);
     setSwitchedFromPng(false);
     setErrorMsg(null);
+    setUrlQueryParams({ preset: null, target: null, kb: null });
     onClearTarget?.();
   };
 
@@ -112,16 +158,27 @@ export function TargetSizeCompressPanel({
             <p className="text-[11px] leading-snug text-[var(--text-secondary)]">{ui.subtitle}</p>
           </div>
         </div>
-        {(result || selectedKb !== null) && (
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
-            onClick={handleClear}
-            title={ui.clearTargetBtn}
-            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+            onClick={() => void handleCopyPresetLink()}
+            title={p3.recipe.copyLink}
+            className="inline-flex h-6 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 text-[10px] font-bold text-[var(--text-secondary)] hover:border-[var(--btn-primary)] hover:text-[var(--accent-text)] cursor-pointer"
           >
-            <X className="h-3.5 w-3.5" />
+            {copiedLink ? <Check className="h-3 w-3 text-emerald-500" /> : <Link2 className="h-3 w-3" />}
+            <span className="hidden sm:inline">{copiedLink ? p3.recipe.linkCopied : p3.recipe.copyLink}</span>
           </button>
-        )}
+          {(result || selectedKb !== null) && (
+            <button
+              type="button"
+              onClick={handleClear}
+              title={ui.clearTargetBtn}
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* One-click KB presets */}
@@ -261,6 +318,38 @@ export function TargetSizeCompressPanel({
               {ui.downloadExactBtn} ({formatBytes(result.bytes)})
             </span>
           </button>
+
+          <ShareResultCardButton
+            buildPayload={() => {
+              const savedPct =
+                originalBytes > 0
+                  ? Math.max(0, Math.round(((originalBytes - result.bytes) / originalBytes) * 100))
+                  : 0;
+              const headline =
+                originalBytes > 0
+                  ? `${formatBytes(originalBytes)} → ${formatBytes(result.bytes)}`
+                  : `${formatBytes(result.bytes)} · ${result.width}×${result.height}`;
+              const badge =
+                savedPct > 0
+                  ? p3.shareCard.savedLabel(savedPct)
+                  : `${Math.round(result.targetBytes / 1024)} ${ui.kbUnit}`;
+              return {
+                metricHeadline: headline,
+                highlightBadge: badge,
+                toolTitle: ui.heading,
+                downloadName: `${sourceName || 'compressed'}-${Math.round(result.targetBytes / 1024)}kb`,
+                getBeforeSrc,
+                getAfterSrc: async () => {
+                  return new Promise<string | null>((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+                    reader.onerror = () => resolve(null);
+                    reader.readAsDataURL(result.blob);
+                  });
+                },
+              };
+            }}
+          />
         </div>
       )}
     </div>

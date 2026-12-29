@@ -17,12 +17,15 @@ import {
   buildColorSwatch,
   buildPaletteSvgCard,
   extractDominantColorsFromRgba,
-  formatPaletteAsCssVariables,
+  formatPaletteAsColorVarsCss,
   formatPaletteAsJson,
-  formatPaletteAsTailwindConfig,
+  formatPaletteAsOklchValues,
+  formatPaletteAsTailwindThemeJson,
   type ExtractedColorSwatch,
 } from '../../lib/colorExtractorEngine.ts';
+import { COLOR_EXTRACTOR_UPGRADE_UI } from '../../i18n/colorExtractorUpgradeStrings.ts';
 import { UploadSourceMenu } from '../upload/UploadSourceMenu.tsx';
+import { WcagPairContrastCard } from './WcagPairContrastCard.tsx';
 
 const SAMPLE_COLOR_IMAGES = [
   {
@@ -52,7 +55,8 @@ function triggerTextDownload(text: string, mimeType: string, filename: string) {
 }
 
 export function ColorExtractorWorkbench() {
-  const { t } = useApp();
+  const { t, lang } = useApp();
+  const ui = COLOR_EXTRACTOR_UPGRADE_UI[lang];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const loupeCanvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -599,6 +603,9 @@ export function ColorExtractorWorkbench() {
               </div>
             )}
 
+            {/* WCAG AA/AAA Contrast Badge: Dominant Background vs Accent */}
+            <WcagPairContrastCard swatches={swatches} />
+
             {/* Swatch Cards */}
             <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {swatches.map((swatch, idx) => (
@@ -621,6 +628,7 @@ export function ColorExtractorWorkbench() {
                       { label: 'HEX', val: swatch.hex },
                       { label: 'RGB', val: swatch.rgbString },
                       { label: 'HSL', val: swatch.hslString },
+                      { label: 'OKLCH', val: swatch.oklchString },
                       { label: 'CMYK', val: swatch.cmykString },
                     ].map((row) => {
                       const key = `${swatch.hex}-${row.label}`;
@@ -660,31 +668,80 @@ export function ColorExtractorWorkbench() {
             {swatches.length > 0 && (
               <div className="mt-6 border-t border-[var(--border-subtle)] pt-4">
                 <p className="mb-3 text-xs font-bold text-[var(--text-primary)]">
-                  {t('تصدير ونسخ لوحة الألوان للمطورين والمصممين', 'Export Palette for Developers & Designers')}
+                  {ui.developerExportsTitle}
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   <button
                     type="button"
-                    onClick={() => copyText(formatPaletteAsCssVariables(swatches), 'export-css')}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                    onClick={() => copyText(formatPaletteAsOklchValues(swatches), 'export-oklch')}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
                   >
-                    <Code2 className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-                    <span>{copiedKey === 'export-css' ? t('تم نسخ CSS!', 'CSS Copied!') : t('نسخ متغيرات CSS', 'Copy CSS Variables')}</span>
+                    {copiedKey === 'export-oklch' ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    ) : (
+                      <Code2 className="h-3.5 w-3.5 text-fuchsia-400" />
+                    )}
+                    <span>{copiedKey === 'export-oklch' ? ui.oklchCopied : ui.copyOklchAll}</span>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => copyText(formatPaletteAsTailwindConfig(swatches), 'export-tw')}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                    onClick={() => copyText(formatPaletteAsColorVarsCss(swatches, 'hex'), 'export-css')}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
                   >
-                    <Code2 className="h-3.5 w-3.5 text-sky-400" />
-                    <span>{copiedKey === 'export-tw' ? t('تم نسخ Tailwind!', 'Tailwind Copied!') : t('نسخ ألوان Tailwind', 'Copy Tailwind Config')}</span>
+                    {copiedKey === 'export-css' ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    ) : (
+                      <Code2 className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                    )}
+                    <span>{copiedKey === 'export-css' ? ui.cssVarsCopied : ui.copyCssColorVars}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => copyText(formatPaletteAsColorVarsCss(swatches, 'oklch'), 'export-css-oklch')}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                  >
+                    {copiedKey === 'export-css-oklch' ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    ) : (
+                      <Code2 className="h-3.5 w-3.5 text-violet-400" />
+                    )}
+                    <span>{copiedKey === 'export-css-oklch' ? ui.oklchCssCopied : ui.copyOklchCssVars}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => copyText(formatPaletteAsTailwindThemeJson(swatches, 'hex'), 'export-tw')}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                  >
+                    {copiedKey === 'export-tw' ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    ) : (
+                      <FileJson2 className="h-3.5 w-3.5 text-sky-400" />
+                    )}
+                    <span>{copiedKey === 'export-tw' ? ui.tailwindJsonCopied : ui.copyTailwindJson}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerTextDownload(
+                        formatPaletteAsTailwindThemeJson(swatches, 'hex'),
+                        'application/json',
+                        'tailwind-colors.json'
+                      )
+                    }
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5 text-sky-400" />
+                    <span>{ui.downloadTailwindJson}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => triggerTextDownload(formatPaletteAsJson(swatches), 'application/json', 'color-palette.json')}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
                   >
                     <FileJson2 className="h-3.5 w-3.5 text-amber-400" />
                     <span>{t('تنزيل JSON', 'Download JSON')}</span>

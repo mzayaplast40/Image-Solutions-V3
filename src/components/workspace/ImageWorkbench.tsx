@@ -54,6 +54,8 @@ import { useApp } from '../../context/AppContext.tsx';
 import { useEditHistory } from '../../hooks/useEditHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
+import { SocialCarouselSplitPanel } from './SocialCarouselSplitPanel.tsx';
+import { COLLAGE_AND_CAROUSEL_UPGRADE_UI } from '../../i18n/collageAndCarouselUpgradeStrings.ts';
 import {
   BACKGROUND_PRESETS,
   DESIGN_TEMPLATES,
@@ -170,7 +172,7 @@ const SAMPLE_IMAGES = [
 const ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.5, 2] as const;
 
 export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
-  const { t } = useApp();
+  const { lang, t } = useApp();
   const dropZoneRef = useRef<HTMLDivElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
   const originalCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -192,6 +194,7 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
   const [isBlankDesign, setIsBlankDesign] = useState(false);
   const [projectNotice, setProjectNotice] = useState<string | null>(null);
   const [drosteDragging, setDrosteDragging] = useState(false);
+  const [cropSubMode, setCropSubMode] = useState<'crop' | 'carousel'>('crop');
 
   // GPU-accelerated 60fps Pan & Zoom viewport (shared across 14+ image/design/draw tools)
   const [zoomMode, setZoomMode] = useState<'fit' | number>('fit');
@@ -2231,52 +2234,86 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
               </div>
             )}
 
-            {activeTab === 'crop' && (
-              <div className="space-y-4">
-                <h3 className="text-base font-bold text-[var(--text-primary)]">{t('إعدادات القص', 'Crop Controls')}</h3>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  {t(
-                    'اسحب المقابض الثمانية فوق الصورة لتحديد الجزء المطلوب ثم اضغط تطبيق القص.',
-                    'Drag the 8 handles directly over the image preview, then click Apply Crop.'
-                  )}
-                </p>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { label: t('حر', 'Free'), val: null },
-                    { label: '1:1', val: 1 },
-                    { label: '4:3', val: 4 / 3 },
-                    { label: '16:9', val: 16 / 9 },
-                    { label: '9:16', val: 9 / 16 },
-                  ].map((r) => (
+            {activeTab === 'crop' && (() => {
+              const cgUi = (COLLAGE_AND_CAROUSEL_UPGRADE_UI[lang] ?? COLLAGE_AND_CAROUSEL_UPGRADE_UI.en).carouselGrid;
+              return (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-1">
                     <button
-                      key={r.label}
                       type="button"
-                      onClick={() => applyAspectPreset(r.val)}
-                      className={`min-h-[38px] rounded-md text-xs font-semibold ${
-                        cropRatio === r.val
-                          ? 'bg-[var(--btn-primary)] text-white'
-                          : 'border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)]'
+                      onClick={() => setCropSubMode('crop')}
+                      className={`min-h-[34px] rounded-md px-2 text-xs font-bold transition cursor-pointer ${
+                        cropSubMode === 'crop'
+                          ? 'brand-gradient text-white shadow-sm'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      {r.label}
+                      {cgUi.cropModeStandard}
                     </button>
-                  ))}
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => setCropSubMode('carousel')}
+                      className={`min-h-[34px] rounded-md px-2 text-xs font-bold transition cursor-pointer ${
+                        cropSubMode === 'carousel'
+                          ? 'brand-gradient text-white shadow-sm'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {cgUi.cropModeCarouselGrid}
+                    </button>
+                  </div>
 
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3 text-xs font-mono-tabular text-[var(--text-secondary)]">
-                  {t('المساحة المحددة:', 'Selection:')}{' '}
-                  {Math.round(cropRect.width * originalDims.w)} × {Math.round(cropRect.height * originalDims.h)} px
-                </div>
+                  {cropSubMode === 'carousel' && sourceEl ? (
+                    <SocialCarouselSplitPanel sourceEl={sourceEl} sourceName={sourceName} />
+                  ) : (
+                    <>
+                      <h3 className="text-base font-bold text-[var(--text-primary)]">{t('إعدادات القص', 'Crop Controls')}</h3>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        {t(
+                          'اسحب المقابض الثمانية فوق الصورة لتحديد الجزء المطلوب ثم اضغط تطبيق القص.',
+                          'Drag the 8 handles directly over the image preview, then click Apply Crop.'
+                        )}
+                      </p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          { label: t('حر', 'Free'), val: null },
+                          { label: '1:1', val: 1 },
+                          { label: '4:3', val: 4 / 3 },
+                          { label: '16:9', val: 16 / 9 },
+                          { label: '9:16', val: 9 / 16 },
+                        ].map((r) => (
+                          <button
+                            key={r.label}
+                            type="button"
+                            onClick={() => applyAspectPreset(r.val)}
+                            className={`min-h-[38px] rounded-md text-xs font-semibold ${
+                              cropRatio === r.val
+                                ? 'bg-[var(--btn-primary)] text-white'
+                                : 'border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)]'
+                            }`}
+                          >
+                            {r.label}
+                          </button>
+                        ))}
+                      </div>
 
-                <button
-                  type="button"
-                  onClick={applyCrop}
-                  className="min-h-[42px] w-full rounded-lg brand-gradient px-4 py-2 text-sm font-bold text-white hover:opacity-90"
-                >
-                  {t('تطبيق القص', 'Apply Crop')}
-                </button>
-              </div>
-            )}
+                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3 text-xs font-mono-tabular text-[var(--text-secondary)]">
+                        {t('المساحة المحددة:', 'Selection:')}{' '}
+                        {Math.round(cropRect.width * originalDims.w)} × {Math.round(cropRect.height * originalDims.h)} px
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={applyCrop}
+                        className="min-h-[42px] w-full rounded-lg brand-gradient px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+                      >
+                        {t('تطبيق القص', 'Apply Crop')}
+                      </button>
+                    </>
+                  )}
+                </div>
+              );
+            })()}
 
             {activeTab === 'rotate' && (
               <div className="space-y-4">
@@ -3503,6 +3540,29 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                   <TargetSizeCompressPanel
                     exportFormat={state.exportFormat}
                     sourceName={sourceName}
+                    originalBytes={originalBytes}
+                    getBeforeSrc={() => {
+                      try {
+                        const rawW =
+                          sourceEl instanceof HTMLImageElement
+                            ? sourceEl.naturalWidth || sourceEl.width || 560
+                            : sourceEl.width || 560;
+                        const rawH =
+                          sourceEl instanceof HTMLImageElement
+                            ? sourceEl.naturalHeight || sourceEl.height || 400
+                            : sourceEl.height || 400;
+                        const tmp = document.createElement('canvas');
+                        const scale = Math.min(1, 560 / Math.max(1, rawW));
+                        tmp.width = Math.max(1, Math.round(rawW * scale));
+                        tmp.height = Math.max(1, Math.round(rawH * scale));
+                        const ctx = tmp.getContext('2d');
+                        if (!ctx) return null;
+                        ctx.drawImage(sourceEl, 0, 0, tmp.width, tmp.height);
+                        return tmp.toDataURL('image/jpeg', 0.8);
+                      } catch {
+                        return null;
+                      }
+                    }}
                     renderCanvas={() =>
                       renderEditedImageToCanvas(sourceEl, state, undefined, overlayAssetsRef.current)
                     }

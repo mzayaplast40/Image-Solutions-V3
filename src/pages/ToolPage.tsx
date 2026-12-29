@@ -22,6 +22,7 @@ import { PWA_STRINGS } from '../i18n/pwaStrings.ts';
 import { ECOSYSTEM_STRINGS } from '../i18n/ecosystemStrings.ts';
 import { POLISH_STRINGS } from '../i18n/polishStrings.ts';
 import { EXCELLENCE_STRINGS } from '../i18n/excellenceStrings.ts';
+import { PHASE3_STRINGS } from '../i18n/phase3ViralAndSeoStrings.ts';
 import { emitToast } from '../lib/toastBus.ts';
 import { detectSampleKind, generateSampleFileForTool } from '../lib/sampleFileGenerator.ts';
 import { ShareToolMenu } from '../components/workspace/ShareToolMenu.tsx';
@@ -213,6 +214,9 @@ const ProQrScannerWorkbench = lazy(() =>
 );
 const AiBackgroundRemoverWorkbench = lazy(() =>
   import('../components/workspace/AiBackgroundRemoverWorkbench.tsx').then((m) => ({ default: m.AiBackgroundRemoverWorkbench }))
+);
+const TextBehindSubjectWorkbench = lazy(() =>
+  import('../components/workspace/TextBehindSubjectWorkbench.tsx').then((m) => ({ default: m.TextBehindSubjectWorkbench }))
 );
 const BarcodeGenScannerWorkbench = lazy(() =>
   import('../components/workspace/BarcodeGenScannerWorkbench.tsx').then((m) => ({ default: m.BarcodeGenScannerWorkbench }))
@@ -1092,6 +1096,10 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
       return <AiBackgroundRemoverWorkbench />;
     }
 
+    if (tool.workbenchMode === 'text-behind-subject') {
+      return <TextBehindSubjectWorkbench />;
+    }
+
     if (tool.workbenchMode === 'screen-audio-webcam-recorder') {
       return <ScreenRecorderWorkbench />;
     }
@@ -1690,6 +1698,7 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
         <>
           {/* Legacy Steps, Features, Limitations (for tools pending Batch 2 & 3) */}
           {tool.status === 'available' ? (
+            <>
             <section className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
                 <h2 className="text-lg font-bold text-[var(--text-primary)]">
@@ -1738,6 +1747,27 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
                 </div>
               </div>
             </section>
+            {tool.engineLocation === 'browser' && (
+              <div className="mt-5 flex flex-col gap-3 rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-5 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <ShieldCheck className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                      {(PHASE3_STRINGS[lang]?.seo ?? PHASE3_STRINGS.en.seo).howItWorksPrivateTitle}
+                    </h3>
+                    <p className="mt-1 max-w-3xl text-xs md:text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {(PHASE3_STRINGS[lang]?.seo ?? PHASE3_STRINGS.en.seo).howItWorksPrivateDesc}
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex shrink-0 items-center self-start rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                  {(PHASE3_STRINGS[lang]?.seo ?? PHASE3_STRINGS.en.seo).zeroUploadBadge}
+                </span>
+              </div>
+            )}
+            </>
           ) : (
             <section className="mt-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
               <h2 className="text-lg font-bold text-[var(--text-primary)]">

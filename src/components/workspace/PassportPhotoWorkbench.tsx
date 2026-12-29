@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
+  Check,
   Download,
   Eye,
   EyeOff,
   Grid2x2,
+  Link2,
   RotateCcw,
   Sparkles,
   Upload,
@@ -15,6 +17,13 @@ import { useHistory } from '../../hooks/useHistory.ts';
 import { formatBytes } from '../../lib/imageEngine.ts';
 import { isRtlLanguage } from '../../i18n/languages.ts';
 import { PASSPORT_REGIONAL_UI } from '../../i18n/targetSizeAndPassportStrings.ts';
+import { PHASE3_STRINGS } from '../../i18n/phase3ViralAndSeoStrings.ts';
+import {
+  PRESET_ID_TO_COUNTRY_SLUG,
+  buildPresetShareUrl,
+  parsePassportRecipeFromUrl,
+  setUrlQueryParams,
+} from '../../lib/presetRecipes.ts';
 import { HistoryControls } from './HistoryControls.tsx';
 import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import {
@@ -135,21 +144,26 @@ export function PassportPhotoWorkbench() {
   const { lang } = useApp();
   const isRtl = isRtlLanguage(lang);
   const ui = PASSPORT_REGIONAL_UI[lang];
+  const p3 = PHASE3_STRINGS[lang] ?? PHASE3_STRINGS.en;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const singleCanvasRef = useRef<HTMLCanvasElement>(null);
   const sheetCanvasRef = useRef<HTMLCanvasElement>(null);
 
   const [sourceImg, setSourceImg] = useState<HTMLImageElement | null>(null);
   const [sourceName, setSourceName] = useState('passport-photo');
+  const [copiedPresetLink, setCopiedPresetLink] = useState(false);
+  const urlRecipe = useMemo(() => parsePassportRecipeFromUrl(), []);
+  const initialPresetId: PassportPresetId = urlRecipe.presetId ?? 'egypt-4x6';
+  const initialPresetObj = PASSPORT_PRESETS.find((p) => p.id === initialPresetId);
   const initialPassportState = {
-    presetId: 'egypt-4x6' as PassportPresetId,
+    presetId: initialPresetId,
     sheetId: '4x6' as PrintSheetId,
     drawCutGuides: true,
     zoom: 1.0,
     offsetX: 0,
     offsetY: 0,
-    replaceBg: false,
-    bgHex: '#FFFFFF',
+    replaceBg: urlRecipe.whiteBg,
+    bgHex: urlRecipe.whiteBg ? '#FFFFFF' : (initialPresetObj?.recommendedBgHex ?? '#FFFFFF'),
     bgTolerance: 34,
     brightness: 0,
     contrast: 0,
@@ -574,9 +588,37 @@ export function PassportPhotoWorkbench() {
         <div className="space-y-4 lg:col-span-5">
           {/* Official Size Preset */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
-            <label className="block text-xs font-bold text-[var(--text-primary)]">
-              {ui.quickPresetsLabel}
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label className="block text-xs font-bold text-[var(--text-primary)]">
+                {ui.quickPresetsLabel}
+              </label>
+              <button
+                type="button"
+                onClick={async () => {
+                  const slug = PRESET_ID_TO_COUNTRY_SLUG[presetId] ?? presetId;
+                  const params: Record<string, string | null> = {
+                    country: slug,
+                    preset: null,
+                    bg: replaceBg && bgHex.toUpperCase() === '#FFFFFF' ? 'white' : null,
+                  };
+                  setUrlQueryParams(params);
+                  const url = buildPresetShareUrl(params);
+                  if (!url) return;
+                  try {
+                    await navigator.clipboard?.writeText(url);
+                    setCopiedPresetLink(true);
+                    window.setTimeout(() => setCopiedPresetLink(false), 1800);
+                  } catch {
+                    // Ignore clipboard errors in restricted frames
+                  }
+                }}
+                title={p3.recipe.copyLink}
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[10px] font-bold text-[var(--text-secondary)] hover:border-[var(--btn-primary)] hover:text-[var(--accent-text)] cursor-pointer"
+              >
+                {copiedPresetLink ? <Check className="h-3 w-3 text-emerald-500" /> : <Link2 className="h-3 w-3" />}
+                <span>{copiedPresetLink ? p3.recipe.linkCopied : p3.recipe.copyLink}</span>
+              </button>
+            </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {PASSPORT_PRESETS.filter((p) => p.isQuickPreset).map((p) => {
                 const active = presetId === p.id;
@@ -585,12 +627,16 @@ export function PassportPhotoWorkbench() {
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
                       setPState(
                         (prev) => ({ ...prev, presetId: p.id, bgHex: p.recommendedBgHex }),
                         { immediate: true }
-                      )
-                    }
+                      );
+                      setUrlQueryParams({
+                        country: PRESET_ID_TO_COUNTRY_SLUG[p.id] ?? p.id,
+                        preset: null,
+                      });
+                    }}
                     className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                       active
                         ? 'border-transparent brand-gradient text-white shadow-sm'
@@ -612,6 +658,10 @@ export function PassportPhotoWorkbench() {
                 const next = e.target.value as PassportPresetId;
                 const found = PASSPORT_PRESETS.find((p) => p.id === next);
                 setPState((p) => ({ ...p, presetId: next, bgHex: found ? found.recommendedBgHex : p.bgHex }), { immediate: true });
+                setUrlQueryParams({
+                  country: PRESET_ID_TO_COUNTRY_SLUG[next] ?? next,
+                  preset: null,
+                });
               }}
               className="mt-2 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
             >

@@ -21,6 +21,8 @@ import {
   type UpscalePreset,
 } from '../../lib/imageUpscalerEngine.ts';
 import { CompareDividerOverlay } from './BeforeAfterCompare.tsx';
+import { ShareResultCardButton } from './ShareResultCardModal.tsx';
+import { PHASE3_STRINGS } from '../../i18n/phase3ViralAndSeoStrings.ts';
 
 type ExportFormat = 'png' | 'jpeg' | 'webp';
 
@@ -651,6 +653,23 @@ export function ImageUpscalerWorkbench() {
             <Download className="h-4 w-4" />
             {ui.downloadBtn}
           </button>
+
+          {resultDataUrl && srcDims && outMeta && (
+            <ShareResultCardButton
+              buildPayload={() => {
+                const p3 = PHASE3_STRINGS[lang]?.shareCard ?? PHASE3_STRINGS.en.shareCard;
+                const scaleLabel = `${Number(outMeta.scale.toFixed(1))}×`;
+                return {
+                  metricHeadline: `${srcDims.w}×${srcDims.h} → ${outMeta.w}×${outMeta.h}`,
+                  highlightBadge: p3.upscaledBadge(scaleLabel),
+                  toolTitle: ui.heading,
+                  downloadName: `${fileName}-${factor}x`,
+                  beforeSrc: origDataUrl,
+                  afterSrc: resultDataUrl,
+                };
+              }}
+            />
+          )}
         </div>
 
         <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">{ui.privacyNote}</p>
