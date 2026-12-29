@@ -538,7 +538,7 @@ const _INFINITE_ZOOM_UI_BASE: Record<Exclude<Language, 'ur'>, InfiniteZoomUiStri
   },
   ru: {
     uploadTitle: 'Загрузите фото для бесконечного зума',
-    uploadSubtitle: 'Бесшовный цикл Infinite Zoom в GIF, WebM или MP4 — 100% локально',
+    uploadSubtitle: 'Бесшовный цикл бесконечного зума в GIF, WebM или MP4 — 100% локально',
     selectImageBtn: 'Выбрать фото',
     demoTunnelBtn: 'Неоновый портал',
     demoFrameBtn: 'Рамка PNG',

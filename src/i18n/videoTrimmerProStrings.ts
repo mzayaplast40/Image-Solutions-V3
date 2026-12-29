@@ -353,7 +353,7 @@ const _VIDEO_TRIMMER_PRO_UI_BASE: Record<Exclude<Language, 'ur'>, VideoTrimmerPr
     fpsLabel: 'FPS',
     presetYoutube: 'YouTube',
     presetTiktok: 'TikTok / Reels / Shorts',
-    presetIgFeed: 'Instagram Post',
+    presetIgFeed: 'Пост Instagram',
     presetSquare: 'Квадрат',
     presetXLinkedin: 'X / LinkedIn',
     handoffLabel: 'Продолжить в другом инструменте',

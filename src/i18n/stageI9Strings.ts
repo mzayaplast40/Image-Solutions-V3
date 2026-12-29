@@ -947,7 +947,7 @@ const _IMAGE_UPSCALER_UI_BASE: Record<Exclude<Language, 'ur'>, ImageUpscalerUiSt
     denoiseLabel: 'Шумоподавление',
     clarityLabel: 'Чёткость',
     runLocalBtn: 'Увеличить (Локально)',
-    runAiBtn: 'ИИ Super-Resolution',
+    runAiBtn: 'ИИ-суперразрешение',
     processing: 'Увеличение и улучшение...',
     zoomLabel: 'Зум',
     beforeLabel: 'Оригинал',

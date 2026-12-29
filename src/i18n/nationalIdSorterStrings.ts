@@ -576,7 +576,7 @@ const _NATIONAL_ID_SORTER_UI_BASE: Record<Exclude<Language, 'ur'>, NationalIdSor
     },
     arabicNormTitle: 'Правила арабского алфавита',
     ignoreAlLabel: 'Игнорировать начальное «ال»',
-    normalizeHamzaLabel: 'Унифицировать хамзу (أ، إ، آ → ا)',
+    normalizeHamzaLabel: 'Унифицировать хамзу (أ, إ, آ → ا)',
     normalizeTaMarbutaLabel: 'Унифицировать ة → ه',
     cleanOptionsTitle: 'Очистка и подготовка',
     trimSpacesLabel: 'Убрать лишние пробелы',
@@ -1256,7 +1256,7 @@ export const NATIONAL_ID_FAQS_BY_LANG: Partial<
     {
       question: 'Как работает умная сортировка арабских имён?',
       answer:
-        'Она может игнорировать приставку «ال» и унифицировать хамзы (أ، إ، آ → ا) и ة → ه для точного официального порядка в школах и компаниях.',
+        'Она может игнорировать приставку «ال» и унифицировать хамзы (أ, إ, آ → ا) и ة → ه для точного официального порядка в школах и компаниях.',
     },
     {
       question: 'Какие данные извлекаются из 14-значного египетского ID?',

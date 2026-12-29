@@ -941,7 +941,7 @@ const _ECOMMERCE_STUDIO_UI_BASE: Record<Exclude<Language, 'ur'>, EcommerceStudio
     useCasesHeading: 'Сценарии использования',
     useCasesSub: 'Нажмите на карточку, чтобы применить рекомендуемый шаблон',
     categoriesHeading: 'Товарные категории',
-    categoriesSub: 'Стандарты для любых ниш e-commerce и DTC',
+    categoriesSub: 'Стандарты для любых ниш электронной коммерции и DTC',
     applyPresetCta: 'Применить',
     removeItemTitle: 'Удалить',
     moveUpTitle: 'Выше',

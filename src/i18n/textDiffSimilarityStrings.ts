@@ -335,7 +335,7 @@ const _TEXT_DIFF_SIMILARITY_UI_BASE: Record<Exclude<Language, 'ur'>, TextDiffSim
     localBadge: '100% локально',
     privacyNote: 'Сравнение выполняется в браузере без отправки данных на сервер.',
     quickLabel: 'Игнорировать',
-    inlineMode: 'Встроенный diff',
+    inlineMode: 'Встроенное сравнение',
     sideBySideMode: 'Рядом по строкам',
     wordLevel: 'По словам',
     charLevel: 'По символам',

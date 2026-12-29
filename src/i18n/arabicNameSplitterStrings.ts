@@ -449,12 +449,12 @@ const _ARABIC_NAME_SPLITTER_UI_BASE: Record<Exclude<Language, 'ur'>, ArabicNameS
     pastePlaceholder: 'Вставьте имена из Excel или Word...',
     parsePasteBtn: 'Загрузить список',
     optionsTitle: 'Очистка и нормализация арабского текста',
-    smartCompoundsLabel: 'Защищать составные имена (عبد الله، أبو بكر، نور الدين...)',
+    smartCompoundsLabel: 'Защищать составные имена (عبد الله, أبو بكر, نور الدين...)',
     trimSpacesLabel: 'Убрать лишние пробелы',
     removeTashkeelLabel: 'Удалить огласовки (ташкиль) и татвиль',
     stripSymbolsLabel: 'Удалить лишние символы',
-    stripHonorificsLabel: 'Удалить титулы (أ/، د/، م/، السيد/، Dr. ...)',
-    normalizeHamzaLabel: 'Унифицировать хамзу (أ، إ، آ → ا)',
+    stripHonorificsLabel: 'Удалить титулы (أ/, د/, م/, السيد/, Dr. ...)',
+    normalizeHamzaLabel: 'Унифицировать хамзу (أ, إ, آ → ا)',
     normalizeTaMarbutaLabel: 'Унифицировать ة → ه',
     normalizeYaaLabel: 'Унифицировать ى → ي',
     statsTotal: 'Всего имён',
@@ -478,8 +478,8 @@ const _ARABIC_NAME_SPLITTER_UI_BASE: Record<Exclude<Language, 'ur'>, ArabicNameS
     emptyState: 'Загрузите Excel/CSV, вставьте имена или откройте пример.',
     noRowsMatch: 'Нет имён по вашему запросу.',
     importError: 'Не удалось прочитать файл (.xlsx / .csv).',
-    sheetNameSplit: 'Split_Names',
-    sheetNameMerge: 'Clean_Names',
+    sheetNameSplit: 'Разделённые_имена',
+    sheetNameMerge: 'Очищенные_имена',
   },
   zh: {
     studioTag: '100% 浏览器本地处理',
@@ -1002,12 +1002,12 @@ export const ARABIC_NAME_SPLITTER_FAQS_BY_LANG: Partial<
     {
       question: 'Как инструмент защищает составные арабские имена при разделении?',
       answer:
-        'Алгоритм автоматически распознаёт выражения вроде عبد الله، عبد الرحمن، أبو بكر، نور الدين، صلاح الدين، سيف الإسلام и آل ..., сохраняя их в одном столбце.',
+        'Алгоритм автоматически распознаёт выражения вроде عبد الله, عبد الرحمن, أبو بكر, نور الدين, صلاح الدين, سيف الإسلام и آل ..., сохраняя их в одном столбце.',
     },
     {
       question: 'Можно ли убрать титулы и унифицировать хамзы?',
       answer:
-        'Да: одним кликом удаляются титулы (أ/، د/، م/، السيد/، Dr.), пробелы, огласовки и символы, а хамзы, ة/ه и ى/ي унифицируются.',
+        'Да: одним кликом удаляются титулы (أ/, د/, م/, السيد/, Dr.), пробелы, огласовки и символы, а хамзы, ة/ه и ى/ي унифицируются.',
     },
     {
       question: 'Остаются ли мои файлы Excel приватными?',

@@ -494,7 +494,7 @@ const _PRO_QR_SCANNER_UI_BASE: Record<Exclude<Language, 'ur'>, ProQrScannerUi> =
     fieldLastName: 'Фамилия',
     fieldOrg: 'Компания',
     fieldTitle: 'Должность',
-    fieldEmail: 'Email',
+    fieldEmail: 'Эл. почта',
     fieldWebsite: 'Сайт',
     exportSize: 'Размер PNG',
   },
