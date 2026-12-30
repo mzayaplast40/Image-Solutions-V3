@@ -20,7 +20,7 @@ export interface SeoToolLocaleData {
   h1: string;
   intro: string;
   steps: [string, string, string];
-  faqs: [SeoFaqEntry, SeoFaqEntry, SeoFaqEntry];
+  faqs: [SeoFaqEntry, SeoFaqEntry, SeoFaqEntry, ...SeoFaqEntry[]];
 }
 
 export interface SeoWorkbenchPreset {
@@ -2812,78 +2812,98 @@ export const SEO_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     toolId: 'whatsapp-sticker-maker',
     relatedSlugs: ['remove-solid-background', 'favicon-generator', 'add-text-to-image'],
     ar: {
-      name: 'صانع ملصقات واتساب وتيليجرام',
-      title: 'صانع ملصقات واتساب وتيليجرام 512×512 مجاناً – محلي بالمتصفح | حلول الصور',
+      name: 'صانع ملصقات واتساب وتيليجرام وإيموجي ديسكورد',
+      title: 'صانع ملصقات واتساب وتيليجرام وإيموجي ديسكورد مجاناً (AI & ZIP) | حلول الصور',
       description:
-        'حوّل أي صورة إلى ملصق واتساب أو تيليجرام جاهز بمقاس 512×512 بصيغة WebP أو PNG مع حدود بيضاء وعزل الخلفية ونص مخصص محلياً داخل المتصفح.',
+        'حوّل أي صورة إلى ملصق واتساب وتيليجرام أو إيموجي ديسكورد بالذكاء الاصطناعي لعزل الخلفية، أنماط هولوجرافية وY2K، ضغط تلقائي، تصدير APNG وحزم ZIP حتى 30 ملصقاً.',
       keywords: [
         'صانع ملصقات واتساب',
-        'تحويل صورة إلى ملصق تيليجرام',
-        'ملصقات WebP مقاس 512×512',
-        'ملصق واتساب بحدود بيضاء',
-        'إنشاء ستيكرات واتساب مجاناً',
+        'ملصقات تيليجرام',
+        'إيموجي ديسكورد',
+        'تحويل صورة إلى ملصق متحرك APNG',
+        'حزمة ملصقات واتساب ZIP',
       ],
-      h1: 'صانع ملصقات واتساب وتيليجرام بمقاس 512×512 مع حدود ونصوص مخصصة',
+      h1: 'صانع ملصقات واتساب وتيليجرام وإيموجي ديسكورد بالذكاء الاصطناعي وحزم ZIP',
       intro:
-        'صمّم ملصقات واتساب وتيليجرام جاهزة للنشر فوراً داخل متصفحك: قصّ ذكي بالأشكال (مربع/دائرة/قلب/نجمة)، عزل تلقائي للخلفية الصلبة، حدود بيضاء أو ملونة (Outline)، ونص عربي أو إنجليزي مع مراقبة فورية لحدود الحجم.',
+        'صمّم ملصقات واتساب وتيليجرام وديسكورد محلياً 100% داخل متصفحك: قص ذكي للخلفية بالذكاء الاصطناعي مع العصا السحرية والتحديد الحر، أنماط حدود هولوجرافية وY2K وكوميدي، معاينة داخل فقاعات الدردشة الفاتحة والداكنة، وتصدير WebP وPNG وAPNG أو حزمة ZIP كاملة حتى 30 ملصقاً.',
       steps: [
         'ارفع صورة أو الصقها مباشرة (Ctrl+V) أو اختر قالب الملصق التجريبي.',
-        'فعّل إزالة الخلفية الصلبة عند الحاجة، واختر الشكل ولون وسُمك الحد الخارجي وأضف نصك المخصص.',
-        'اختر صيغة WebP أو PNG واضبط الجودة لتحقيق حجم أقل من 100 KB لواتساب أو 512 KB لتيليجرام ثم حمّل الملصق.',
+        'استخدم القص الذكي AI وفرشاة التنقيح أو العصا السحرية، واختر نمط الحدود (أبيض/هولوجرافي/كوميدي/Y2K) وأضف نصاً عربياً متصلاً أو إيموجي.',
+        'اختر قالب المنصة للضغط التلقائي تحت الحد المطلوب، ثم حمّل WebP/PNG/APNG أو صدّر حزمة ZIP كاملة حتى 30 ملصقاً.',
       ],
       faqs: [
         {
-          question: 'ما هي أبعاد وحجم الملصق المناسب لواتساب وتيليجرام؟',
+          question: 'ما هي أبعاد وحدود الحجم لكل منصة مدعومة؟',
           answer:
-            'يتطلب كل من واتساب وتيليجرام مقاس 512×512 بكسل بخلفية شفافة. يوصي واتساب بحجم أقل من 100 KB بصيغة WebP، وتيليجرام بأقل من 512 KB بصيغة WebP أو PNG.',
+            'تدعم الأداة تلقائياً: واتساب الثابت (512×512 حتى 100 KB)، واتساب المتحرك (512×512 حتى 500 KB)، تيليجرام (512×512 حتى 512 KB)، ملصق ديسكورد (320×320 حتى 512 KB)، وإيموجي ديسكورد (128×128 أقل من 256 KB).',
         },
         {
-          question: 'هل يمكنني إضافة حدود بيضاء خارجية (Die-Cut Outline) حول الملصق؟',
+          question: 'هل يتوفر قص ذكي للخلفية مع أدوات تعديل يدوية؟',
           answer:
-            'نعم، يمكنك ضبط سُمك ولون الحد الخارجي والظل الخفيف فورياً لإبراز الملصق على الخلفيات الفاتحة والداكنة في المحادثات.',
+            'نعم، يمكنك عزل العنصر تلقائياً ثم تنقيح الحواف بالعصا السحرية أو التحديد الحر Lasso وفرشاة الإبقاء والمسح.',
+        },
+        {
+          question: 'ماذا يحتوي ملف حزمة الملصقات ZIP؟',
+          answer:
+            'يحتوي الملف على حتى 30 ملصقاً بالترتيب المحدد، وأيقونة عرض بمقاس 96×96 بكسل، وملف manifest.json المهيأ للاستيراد.',
+        },
+        {
+          question: 'هل يمكن إضافة حدود هولوجرافية أو لمسة Y2K وتصدير APNG متحرك؟',
+          answer:
+            'بالتأكيد، توفر الأداة 4 أنماط فورية للحدود إضافة لتصدير ملصقات APNG متحركة بحركات مثل النبض والاهتزاز والطفو.',
         },
         {
           question: 'هل تُرفع صوري الشخصية إلى أي خادم أثناء إنشاء الملصق؟',
           answer:
-            'لا مطلقاً، جميع خطوات عزل الخلفية والرسم والتصدير تعمل محلياً 100% داخل متصفحك دون رفع أي ملف.',
+            'لا مطلقاً، جميع خطوات عزل الخلفية والرسم والضغط وتكوين ملفات ZIP تعمل محلياً 100% داخل متصفحك دون رفع أي ملف.',
         },
       ],
     },
     en: {
-      name: 'WhatsApp & Telegram Sticker Maker',
-      title: 'Free WhatsApp & Telegram Sticker Maker (512×512 WebP/PNG) | Image Solutions',
+      name: 'Sticker & Emoji Maker (WhatsApp, Telegram & Discord)',
+      title: 'Free WhatsApp, Telegram & Discord Sticker Maker (AI, APNG & ZIP) | Image Solutions',
       description:
-        'Convert any photo into a ready 512×512 WebP or PNG sticker for WhatsApp and Telegram with white die-cut outline, background removal, and custom text locally.',
+        'Create WhatsApp, Telegram & Discord stickers and emojis locally with AI subject cutout, Holo/Comic/Y2K outlines, auto-fit compression, APNG motion, and 30-sticker ZIP packs.',
       keywords: [
         'whatsapp sticker maker',
         'telegram sticker creator',
-        '512x512 webp sticker converter',
-        'white outline sticker maker',
-        'free custom sticker maker online',
+        'discord emoji maker',
+        'apng animated sticker maker',
+        'sticker pack zip builder',
       ],
-      h1: 'Create 512×512 WhatsApp & Telegram Stickers with Outlines & Text',
+      h1: 'Create WhatsApp, Telegram & Discord Stickers & Emojis with AI Cutout & ZIP Packs',
       intro:
-        'Turn any photo or illustration into a chat-ready 512×512 sticker 100% locally in your browser. Remove solid edges, pick shapes, add crisp white or colored die-cut outlines, layer bilingual captions, and monitor WhatsApp (100 KB) and Telegram (512 KB) size limits live.',
+        'Craft ready-to-import stickers and emojis 100% locally in your browser: AI foreground segmentation with Magic Wand, Lasso & Keep/Erase brush refinement, Holo/Comic/Y2K outline presets, Light & Dark chat bubble previews, auto-fit byte compression, APNG motion export, and 30-sticker ZIP pack building.',
       steps: [
         'Upload an image, paste from clipboard (Ctrl+V), or load the built-in sample icon.',
-        'Toggle edge background removal, choose a frame shape, tune outline width/color, and add optional caption text.',
-        'Export as WebP or PNG while checking the live WhatsApp and Telegram file-size indicators.',
+        'Isolate your subject with AI Cutout and refine with Magic Wand, Lasso, or brushes; pick an outline style and add RTL-safe text or emoji.',
+        'Choose your WhatsApp, Telegram, or Discord preset for auto-fit compression, then download WebP/PNG/APNG or export a 30-sticker ZIP pack.',
       ],
       faqs: [
         {
-          question: 'What dimensions and file size do WhatsApp and Telegram require?',
+          question: 'What dimensions and byte limits are automatically handled?',
           answer:
-            'Both platforms expect transparent 512×512 px stickers. WhatsApp recommends WebP under 100 KB, while Telegram accepts WebP or PNG under 512 KB.',
+            'Supports WhatsApp Static (512×512 ≤ 100 KB), WhatsApp Animated (512×512 ≤ 500 KB), Telegram (512×512 ≤ 512 KB), Discord Sticker (320×320 ≤ 512 KB), and Discord Emoji (128×128 < 256 KB).',
         },
         {
-          question: 'Can I add a classic white die-cut border around my sticker?',
+          question: 'Can I refine cutouts manually after AI background removal?',
           answer:
-            'Yes, adjust the outline thickness, color, and optional drop shadow in real time so your sticker stands out in dark and light chats.',
+            'Yes—use Magic Wand, Polygon Lasso, and Keep/Erase brushes directly on the live sticker canvas.',
+        },
+        {
+          question: 'What does the Sticker Pack ZIP archive contain?',
+          answer:
+            'Up to 30 ordered stickers, an auto-generated 96×96 PNG tray icon, and a structured manifest.json file.',
+        },
+        {
+          question: 'Are holographic, comic, and Y2K styles plus APNG supported?',
+          answer:
+            'Yes—4 stylized Web Worker outline presets plus multi-frame APNG animation with Pulse, Wiggle, Bounce, and Float presets.',
         },
         {
           question: 'Are my photos uploaded to a server when making stickers?',
           answer:
-            'Never. Background removal, outline rendering, captioning, and WebP/PNG encoding execute 100% locally inside your browser.',
+            'Never. AI segmentation, outline rendering, compression, and ZIP packaging run 100% locally inside your browser.',
         },
       ],
     },

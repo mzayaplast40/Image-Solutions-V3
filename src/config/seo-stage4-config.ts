@@ -2082,4 +2082,820 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
       ],
     },
   },
+  'retro-dither-halftone-glitch': {
+    slug: 'retro-dither-halftone-glitch',
+    category: 'images',
+    toolId: 'retro-dither-halftone-glitch',
+    relatedSlugs: ['ascii-braille-art', 'pixel-art-mosaic-studio', 'edge-detection-line-art'],
+    ar: {
+      name: 'استوديو الهافتون والديذر والغليتش للصور',
+      title: 'استوديو الهافتون والديذر والغليتش للصور – تأثير VHS وريزوجراف SVG مجاناً | حلول الصور',
+      description:
+        'استوديو مجاني داخل المتصفح لتطبيق تأثيرات الديذر الكلاسيكي، ونقاط الهافتون المتجهة SVG، وغليتش شرائط VHS وشاشات CRT عبر WebGL2، وطباعة Risograph بلونين مع قناع الذكاء الاصطناعي وتصدير WebM.',
+      keywords: [
+        'استوديو الهافتون والديذر والغليتش',
+        'تحويل الصورة إلى نقاط صحيفة هافتون',
+        'فلتر VHS و CRT وغليتش للصور أونلاين',
+        'طباعة ريزوجراف بلونين متراكبين',
+        'تأثير Game Boy و Bayer dithering',
+      ],
+      h1: 'استوديو الهافتون والديذر والغليتش وشرائط VHS للصور (WebGL2 + SVG)',
+      intro:
+        'حوّل صورك فوراً إلى لوحات مطبوعة بتقنيات الديذر الكلاسيكي (Floyd-Steinberg وAtkinson وBayer وBlue Noise) وشبكات الهافتون النقطية وCMYK المتجهة، مع مظللات WebGL2 حية لتشويش شرائط VHS وانحناء شاشات CRT وطباعة Risograph بلونين في متصفحك بالكامل.',
+      steps: [
+        'ارفع صورتك أو ألصقها عبر Ctrl+V أو جرّب أحد المظاهر الستة الجاهزة في معرض الأداة بنقرة واحدة.',
+        'ادمج تأثيرات الديذر والهافتون والغليتش والريزوجراف، واختر قناع العنصر أو الخلفية بالذكاء الاصطناعي أو الفرشاة اليدوية.',
+        'صدّر نتيجتك بصيغ PNG أو PNG شفاف أو JPG أو WebP أو متجه SVG صافي للهافتون أو حلقة WebM متحركة لنسب 1:1 و4:5 و9:16.',
+      ],
+      faqs: [
+        {
+          question: 'ما الخوارزميات ولوحات الألوان المتوفرة في قسم الديذر؟',
+          answer:
+            'يوفر الاستوديو 6 خوارزميات: Floyd-Steinberg وAtkinson وBayer 2×2 و4×4 و8×8 وBlue Noise، مع لوحات 1-Bit وGame Boy وCGA وCommodore 64 وشاشة كهرمانية وY2K ولوحة مخصصة حتى 16 لوناً.',
+        },
+        {
+          question: 'هل يدعم الهافتون تصدير ملفات SVG متجهية للطباعة؟',
+          answer:
+            'نعم، يمكنك التبديل بين نقاط الصحيفة والخطوط والمعينات وشبكة CMYK المائلة وتصدير شبكة الهافتون كملف SVG متجهي مع خيار ورق شفاف.',
+        },
+        {
+          question: 'كيف تعمل تأثيرات الغليتش وVHS المتحركة بمعدل 60 إطاراً في الثانية؟',
+          answer:
+            'يعمل محرك WebGL2 مدمج على بطاقة الرسومات لتشغيل انزياح RGB وتشويه خطوط المسح وانحناء CRT وتذبذب تتبع VHS مباشرةً مع احتياط تلقائي عبر Web Worker.',
+        },
+        {
+          question: 'هل يمكن تطبيق التأثير على الشخص فقط أو الخلفية فقط؟',
+          answer:
+            'نعم، يعيد الاستوديو استخدام محرك عزل العنصر بالذكاء الاصطناعي محلياً لتطبيق المؤثرات على العنصر أو الخلفية فقط، بالإضافة إلى فرشاة تلوين يدوية لقناع الطبقات.',
+        },
+        {
+          question: 'هل يمكن حفظ النتيجة كفيديو متحرك أو مشاركة الإعدادات؟',
+          answer:
+            'بالتأكيد؛ يمكنك ضبط النسبة على 1:1 أو 4:5 أو 9:16 وتسجيل حلقة فيديو WebM مباشرةً، أو نسخ رابط #retro لمشاركة نفس البذرة والإعدادات.',
+        },
+      ],
+    },
+    en: {
+      name: 'Retro Dither, Halftone & Glitch Studio',
+      title: 'Retro Dither, Halftone & Glitch Studio — WebGL2 VHS, CRT, SVG & WebM | Image Solutions',
+      description:
+        'Browser-local retro design studio combining 6 dithering algorithms, CMYK & newspaper vector SVG halftones, 60fps WebGL2 VHS/CRT glitches, and 2-color Risograph with AI masks & WebM loops.',
+      keywords: [
+        'retro dither halftone glitch studio',
+        'floyd steinberg bayer blue noise online',
+        'vector svg halftone generator free',
+        'vhs crt glitch photo editor webgl',
+        'risograph two color print effect',
+      ],
+      h1: 'Retro Dither, Halftone & Glitch Studio (WebGL2, Vector SVG & WebM)',
+      intro:
+        'Stack classic error-diffusion dithering, rotated newspaper and CMYK halftone screens, 60fps WebGL2 VHS/CRT signal glitches, and two-color Risograph misregistration 100% locally in your browser with AI subject masking and one-click looks.',
+      steps: [
+        'Upload, drag-drop, or paste an image (Ctrl+V), or preview instantly using one of the 6 one-click gallery looks.',
+        'Tune dithering palettes (up to 16 custom colors), halftone frequency/angle, VHS/CRT glitch sliders, or Subject/Background/Brush masks.',
+        'Export PNG, Transparent PNG, JPG, WebP, scalable Vector Halftone SVG, or looping 1:1 / 4:5 / 9:16 Animated WebM clips.',
+      ],
+      faqs: [
+        {
+          question: 'Which dithering modes and retro palettes are included?',
+          answer:
+            'Six engines—Floyd-Steinberg, Atkinson, Bayer 2×2/4×4/8×8, and Blue Noise—paired with 1-Bit, Game Boy, CGA, C64, Amber CRT, Y2K Neon, and custom palettes up to 16 colors.',
+        },
+        {
+          question: 'Can I export true scalable Vector SVG halftone dots?',
+          answer:
+            'Yes—switch between newspaper dots, line screens, diamond grids, or rotated 4-plate CMYK screens and download pure <svg> vector artwork with optional transparent paper.',
+        },
+        {
+          question: 'How does the live 60fps VHS & CRT preview work without lagging?',
+          answer:
+            'Heavy pixel quantization runs inside a non-blocking Web Worker while WebGL2 shaders animate RGB shifts, scanline tears, VHS tracking, CRT curvature, bloom, and grain at 60fps.',
+        },
+        {
+          question: 'Can I isolate effects to only the foreground subject or background?',
+          answer:
+            'Yes—choose Subject Only or Background Only to compute a local AI foreground mask, or select Brush Mask to paint areas interactively with apply/erase strokes.',
+        },
+        {
+          question: 'Are my photos or animated WebM exports processed on any server?',
+          answer:
+            'Never. Everything—AI segmentation, WebGL2 shaders, SVG tracing, and WebM capture—runs 100% privately inside your browser.',
+        },
+      ],
+    },
+  },
+  'steganography-invisible-watermark': {
+    slug: 'steganography-invisible-watermark',
+    category: 'images',
+    toolId: 'steganography-invisible-watermark',
+    relatedSlugs: ['watermark-image', 'image-metadata-viewer', 'encrypt-pdf'],
+    ar: {
+      name: 'إخفاء رسالة سرية داخل الصورة وعلامة مائية غير مرئية',
+      title: 'إخفاء رسالة سرية داخل الصورة وعلامة مائية غير مرئية (AES-GCM وDCT) | حلول الصور',
+      description:
+        'أداة مجانية لإخفاء النصوص والملفات والصور السرية داخل ملفات PNG محلياً بتشفير AES-GCM 256-bit، وتضمين علامة مائية غير مرئية بتقنية DCT تقاوم ضغط JPEG مع قياس PSNR.',
+      keywords: [
+        'إخفاء رسالة سرية داخل الصورة',
+        'علامة مائية غير مرئية للصور',
+        'ستيجانوغرافي تشفير رسالة في PNG',
+        'كشف الرسالة المخفية في الصورة',
+        'إخفاء صورة داخل صورة مجانا',
+      ],
+      h1: 'إخفاء رسالة سرية داخل الصورة وعلامة مائية غير مرئية لحماية الملكية (100% محلي)',
+      intro:
+        'أخفِ رسائلك وملفاتك وصوراً أخرى داخل بكسلات صور PNG بلا فقدان مع ترتيب عشوائي بكلمة مرور وتشفير Web Crypto AES-GCM، وأضف علامة مائية خفية في نطاق الترددات DCT تبقى قابلة للتحقق بعد إعادة الضغط مع خريطة الفروقات 36×.',
+      steps: [
+        'اختر صورة الغلاف أو ألصقها (Ctrl+V) لمشاهدة السعة المتاحة بالبايت والكيلوبايت.',
+        'أدخل النص السري أو الملف أو الصورة المخفية، واضبط عدد بتات التضمين وكلمة المرور وتشفير AES-GCM أو تبويب العلامة المائية DCT.',
+        'نزّل صورة PNG الناتجة بأبعادها الأصلية وأرسلها كـ«ملف / مستند» لضمان عدم ضغط البتات السرية.',
+      ],
+      faqs: [
+        {
+          question: 'كيف أحمي رسالتي داخل الصورة بكلمة مرور وتشفير قوي؟',
+          answer:
+            'تستخدم الأداة كلمة المرور لبعثرة أماكن البكسلات عشوائياً، ومع تفعيل خيار AES-GCM تُشفّر البيانات بمفتاح 256-bit عبر واجهة Web Crypto القياسية قبل التضمين.',
+        },
+        {
+          question: 'هل تصمد العلامة المائية غير المرئية (DCT) أمام إعادة الضغط أو تغيير الحجم؟',
+          answer:
+            'نعم، تُزرع علامة الملكية بتقنية الترددات الوسطى DCT مع تكرار موزّع، مما يتيح التحقق منها واستعادة معرّف المالك ونسبة الثقة حتى بعد ضغط JPEG خفيف أو تغيير طفيف في الأبعاد.',
+        },
+        {
+          question: 'ما هي ميزة إخفاء صورة داخل صورة وكيف تُكشف؟',
+          answer:
+            'تتيح لك ضغط وتضمين صورة سرية كاملة داخل صورة الغلاف، ثم الضغط على زر «كشف الصورة المخفية بنقرة» لمقارنتها فوراً بسلايدر قبل وبعد.',
+        },
+        {
+          question: 'لماذا تفقد الرسالة عند إرسال الصورة كصورة عادية عبر واتساب أو إنستغرام؟',
+          answer:
+            'تقوم تلك المنصات بإعادة ضغط الصور تلقائياً بصيغة JPEG مما يغيّر البتات الدنيا LSB؛ لذلك نوصي دائماً بمشاركة بطاقة اللغز أو ملف PNG كـ «ملف / مستند (Document)».',
+        },
+        {
+          question: 'هل يتم إرسال صوري أو كلماتي السرية إلى خادم خارجي؟',
+          answer:
+            'لا إطلاقاً؛ تعمل خوارزميات التشفير، ومعالج Web Worker، وفحص PSNR، وكشف العلامات المائية محلياً بالكامل داخل متصفحك.',
+        },
+      ],
+    },
+    en: {
+      name: 'Hidden Message & Invisible Watermark',
+      title: 'Hidden Message & Invisible Watermark — AES-GCM LSB PNG & DCT Free | Image Solutions',
+      description:
+        'Embed AES-GCM encrypted messages, small files, or secret images inside lossless PNG pixels (1–3 bpc LSB) plus JPEG-resilient DCT invisible ownership watermarks 100% locally.',
+      keywords: [
+        'hide message in image steganography',
+        'invisible watermark dct verify ownership',
+        'aes gcm lsb png encoder decoder',
+        'secret image in image stego tool',
+        'shareable steganography puzzle card png',
+      ],
+      h1: 'Hidden Message & Invisible Watermark Studio (AES-GCM LSB & DCT)',
+      intro:
+        'Conceal secret text, binary files, or an entire hidden photo inside lossless PNG pixels using password-seeded shuffling and Web Crypto AES-GCM, or embed a mid-band DCT ownership watermark that survives mild JPEG recompression.',
+      steps: [
+        'Upload, drop, or paste (Ctrl+V) a cover photo and check the live lossless capacity meter.',
+        'Hide UTF-8 text, a file, or a secret image with 1–3 LSB bits + optional AES-GCM password, or embed a 16-char DCT Owner ID.',
+        'Verify imperceptibility with PSNR & 36× diff view, export lossless PNG at native dimensions, and share as an uncompressed File/Document.',
+      ],
+      faqs: [
+        {
+          question: 'How does password security work for hidden LSB payloads?',
+          answer:
+            'Your password deterministically seeds the pseudo-random pixel permutation and optionally derives a 256-bit AES-GCM key via 120,000-iteration PBKDF2 in Web Crypto.',
+        },
+        {
+          question: 'Why does the DCT invisible watermark survive mild JPEG compression?',
+          answer:
+            'Unlike spatial LSB bits, the DCT watermark modulates mid-band 8×8 luminance frequencies with redundant block voting, surviving mild JPEG saves and slight resizing.',
+        },
+        {
+          question: 'How does Secret-Image-in-Image fit a second photo cleanly?',
+          answer:
+            'The studio adaptively sizes your secret photo inside the cover’s exact opaque-pixel byte budget and includes a one-click Reveal tool with a Before/After wipe preview.',
+        },
+        {
+          question: 'Why shouldn’t I send encoded LSB PNGs as regular photos on WhatsApp or X?',
+          answer:
+            'Social platforms recompress photo uploads to lossy JPEG, wiping LSB data. Always send the exported PNG or Shareable Puzzle Card as an uncompressed File/Document.',
+        },
+        {
+          question: 'Are any cover images, payloads, or passwords uploaded to a server?',
+          answer:
+            'Never. Every Web Crypto call, Worker pixel shuffle, DCT correlation, and PNG export executes 100% locally in your browser.',
+        },
+      ],
+    },
+  },
+  'audio-visualizer-audiogram': {
+    slug: 'audio-visualizer-audiogram',
+    category: 'files',
+    toolId: 'audio-visualizer-audiogram',
+    relatedSlugs: ['video-trimmer-aspect-resizer', 'audio-trimmer-ringtone-maker', '3d-ken-burns-motion-photo'],
+    ar: {
+      name: 'صانع فيديو موجات الصوت والبودكاست',
+      title: 'صانع فيديو موجات الصوت والبودكاست (MP4/WebM وكلمات متزامنة) | حلول الصور',
+      description:
+        'صمّم فيديوهات موجات صوتية احترافية للبودكاست والقرآن والريلز بمقاسات 9:16 و1:1 و16:9 مع نصوص عربية متزامنة كلمة بكلمة وتصدير MP4/WebM 1080p في متصفحك مجاناً.',
+      keywords: [
+        'صانع فيديو موجات الصوت والبودكاست',
+        'تحويل الصوت إلى فيديو للموبايل والريلز',
+        'أوديوجرام عربي كلمات متزامنة',
+        'فيديو تلاوة قرآن موجات صوتية',
+        'صانع موجات صوتية MP4 محلي',
+      ],
+      h1: 'صانع فيديو موجات الصوت والبودكاست والريلز بكلمات متزامنة (100% محلي)',
+      intro:
+        'حوّل حلقات البودكاست والتلاوات والملفات الصوتية أو تسجيلات الميكروفون إلى فيديوهات أوديوجرام جذابة بأبعاد 9:16 و1:1 و4:5 و16:9، مع 5 أنماط طيف صوتي ونبض تفاعلي للغلاف وكلمات عربية متصلة كلمة بكلمة.',
+      steps: [
+        'ارفع ملف MP3 أو WAV أو M4A أو OGG أو سجّل بالميكروفون، ثم اختر صورة الغلاف والشعار.',
+        'حدد مقتطف 15 أو 30 أو 60 ثانية من شريط الموجة، واختر القالب المناسب (تلاوة، نشيد، بودكاست، Lo-Fi) وأبعاد العرض.',
+        'ألصق الكلمات أو استورد ملف SRT/VTT (أو استعمل المزامنة بالضغط)، ثم صدّر فيديو MP4/WebM بدقة 720p أو 1080p محلياً.',
+      ],
+      faqs: [
+        {
+          question: 'كيف أحوّل مقطع بودكاست أو تلاوة إلى فيديو ريلز 9:16 بسهولة؟',
+          answer:
+            'ارفع الملف الصوتي واختر مدة 15 أو 30 أو 60 ثانية من مسطرة الموجة، ثم حدد نسبة 9:16 وفعّل المناطق الآمنة أثناء المعاينة لترتيب النصوص والغلاف بعيداً عن أزرار التطبيقات.',
+        },
+        {
+          question: 'هل تدعم الكلمات المتحركة اللغة العربية والأردية دون تقطيع للحروف؟',
+          answer:
+            'نعم، يضبط محرك Canvas اتجاه RTL الصحيح مع خطوط عربية واضحة لترسم الكلمات متصلة وتُميّز الكلمة المنطوقة لحظياً فوق الموجات.',
+        },
+        {
+          question: 'ماذا أفعل إذا لم يتوفر لدي ملف توقيت SRT أو VTT؟',
+          answer:
+            'يمكنك لصق الكلمات كأسطر عادية أو الضغط على «وضع المزامنة بالضغط (Tap-to-Sync)» لتحديد لحظة بداية كل جملة أثناء الاستماع وبناء ملف SRT تلقائياً.',
+        },
+        {
+          question: 'ما هي خيارات الجودة ومعدل الإطارات عند التصدير؟',
+          answer:
+            'يمكنك التصدير بصيغة MP4 (H.264 + AAC) أو WebM (VP9 + Opus) بدقة 720p أو 1080p وبمعدل 30 أو 60 إطاراً في الثانية، أو حفظ بوستر PNG ثابت فوراً.',
+        },
+        {
+          question: 'هل يتم إرسال ملفاتي الصوتية أو تسجيلاتي إلى خادم خارجي؟',
+          answer:
+            'لا؛ تجري جميع مراحل فك ترميز الصوت، ورسم الإطارات في Web Worker، وتجميع ملف الفيديو داخل متصفحك فقط دون رفع أي بيانات.',
+        },
+      ],
+    },
+    en: {
+      name: 'Audio Visualizer & Audiogram Video Maker',
+      title: 'Audio Visualizer & Audiogram Video Maker — MP4 Reels & Synced Captions | Image Solutions',
+      description:
+        'Create MP4/WebM audiogram videos from MP3/WAV/M4A/OGG audio or mic recordings with 5 spectrum styles, beat-reactive cover pulse, 15/30/60s clip scrubber & RTL captions 100% locally.',
+      keywords: [
+        'audio visualizer audiogram maker',
+        'podcast reel video waveform generator',
+        'synced word captions mp4 webm online',
+        'circular audio spectrum creator free',
+        'quran nasheed audiogram video maker',
+      ],
+      h1: 'Audio Visualizer & Audiogram Video Maker (MP4 / WebM & Synced Captions)',
+      intro:
+        'Turn podcasts, songs, voice memos, or recitations into social-ready 9:16, 1:1, 4:5, or 16:9 audiogram videos 100% locally using Web Audio API, OfflineAudioContext, Radix-2 FFT inside a Web Worker, and WebCodecs.',
+      steps: [
+        'Upload an MP3/WAV/M4A/OGG track, record from your microphone, or load the built-in synth demo and attach cover artwork.',
+        'Pick a 15s, 30s, or 60s highlight on the waveform scrubber, choose an aspect ratio & style preset (Quran, Nasheed, Podcast, Lo-Fi).',
+        'Import .SRT/.VTT captions or tap-to-sync plain lyrics, then render deterministic 720p/1080p MP4/WebM video or save a PNG poster.',
+      ],
+      faqs: [
+        {
+          question: 'What visualizers and presets are included in the Audiogram Studio?',
+          answer:
+            'You get 5 live-reactive Canvas visualizers—Bars, Mirrored Bars, Circular Spectrum, Waveform Line, and Particles—with smoothing/beat pulse sliders and 4 instant presets (Quran, Nasheed, Podcast, Lo-Fi).',
+        },
+        {
+          question: 'How does Manual Tap-to-Sync work for lyrics or speech?',
+          answer:
+            'Paste un-timed lines into the caption box, click Tap-to-Sync Mode, and tap on each phrase while listening to automatically generate accurate SRT word-level cues.',
+        },
+        {
+          question: 'Are social Reels/Shorts Safe-Zone guides included in the exported video?',
+          answer:
+            'No. Safe-Zone overlays are strictly preview-only guides so you can position your title, spectrum, and captions cleanly without appearing in your rendered MP4, WebM, or PNG.',
+        },
+        {
+          question: 'How is audio-video sync kept accurate during MP4 and WebM export?',
+          answer:
+            'Export renders the exact trimmed range deterministically through OfflineAudioContext (48kHz stereo) and computes per-frame Radix-2 FFT data inside an OffscreenCanvas Web Worker.',
+        },
+        {
+          question: 'Does any audio recording or track leave my device?',
+          answer:
+            'Never. Everything runs 100% client-side in your browser with zero backend uploads.',
+        },
+      ],
+    },
+  },
+  'lut-film-color-grader': {
+    slug: 'lut-film-color-grader',
+    category: 'images',
+    toolId: 'lut-film-color-grader',
+    relatedSlugs: ['image-filters', 'color-replacer-duotone', 'adjust-image'],
+    ar: {
+      name: 'محرر ألوان LUT ولوك الأفلام',
+      title: 'محرر ألوان LUT ولوك الأفلام (.cube / Hald CLUT ومطابقة الألوان) | حلول الصور',
+      description:
+        'محرر ألوان سينمائي بـ WebGL2 في متصفحك: استيراد .cube وHald CLUT، 8 لوكات أفلام، منحنيات RGB، خلاط HSL، مطابقة ألوان أي صورة مرجعية، وتصدير .cube (33³) وZIP محلياً مجاناً.',
+      keywords: [
+        'محرر ألوان LUT ولوك الأفلام',
+        'تلوين الصور مثل الأفلام .cube',
+        'مطابقة ألوان صورة مرجعية',
+        'تحويل Hald CLUT إلى LUT',
+        'منحنيات RGB وخلاط HSL للصور',
+      ],
+      h1: 'محرر ألوان LUT ولوك الأفلام السينمائية ومطابقة الألوان (100% محلي)',
+      intro:
+        'امنح صورك طابعاً سينمائياً فورياً عبر محرك WebGL2 الثلاثي الأبعاد: ركّب ملفات .cube (1D/3D) أو صور Hald CLUT، أو استخدم 8 لوكات أفلام جاهزة، أو انقل إضاءة وألوان أي صورة مرجعية تلقائياً مع مخططات Histogram وWaveform الحية.',
+      steps: [
+        'ارفع صورتك أو اسحبها أو الصقها عبر Ctrl+V، أو اختبر الإعدادات مباشرة على صورة المعايرة المدمجة.',
+        'اختر لوك فيلم جاهز أو ارفع ملف .cube / Hald CLUT، ثم اضبط التعريض والمنحنيات وخلاط HSL والتدرج اللوني أو طابق لوك صورة مرجعية.',
+        'صدّر الصورة بالدقة الكاملة (PNG/JPG/WebP)، أو صورة مقارنة قبل/بعد، أو ملف .cube (33³)، أو لون حتى 100 صورة في ZIP.',
+      ],
+      faqs: [
+        {
+          question: 'ما ملفات الـ LUT التي يمكنني استيرادها وتصديرها في المحرر؟',
+          answer:
+            'يمكنك استيراد ملفات .cube القياسية (ثلاثية الأبعاد 3D وأحادية 1D) وكذلك صور Hald CLUT المربعة بصيغة PNG، كما يمكنك حرق كامل تعديلاتك في ملف .cube (33³) جديد للاستخدام في DaVinci Resolve أو Premiere.',
+        },
+        {
+          question: 'كيف تعمل ميزة «مطابقة هذا اللوك» (Match This Look) من صورة مرجعية؟',
+          answer:
+            'يحلل المحرك إحصائيات اللون والإضاءة في فضاء CIE L*a*b* للصورة المرجعية وينقل توازنها وتباينها إلى صورتك عبر خوارزمية Reinhard الفورية مع إمكانية ضبط قوة التأثير.',
+        },
+        {
+          question: 'هل يعمل المحرر بسلاسة على الصور الكبيرة والأجهزة بدون WebGL2؟',
+          answer:
+            'نعم، يقسم المحرك الصور الكبيرة تلقائياً إلى بلاطات متداخلة لتفادي حدود الذاكرة، ويتعافى من فقدان السياق مع وجود محرك Canvas 2D احتياطي يطابق جميع التأثيرات.',
+        },
+        {
+          question: 'هل يمكنني تلوين دفعة صور كاملة ومشاركة الإعدادات؟',
+          answer:
+            'نعم، يدعم تبويب «مطابقة ودُفعات» تطبيق اللوك على ما يصل إلى 100 صورة بالدقة الكاملة وتنزيلها في ملف ZIP واحد، مع ميزة نسخ رابط الإعدادات #lut=... لمشاركة الوصفة بضغطة زر.',
+        },
+        {
+          question: 'هل تُرفع صوري أو ملفات .cube إلى أي خادم خارجي؟',
+          answer:
+            'لا إطلاقاً؛ جميع الحسابات الرسومية عبر WebGL2 ومطابقة الألوان وحزم ملفات ZIP تجري 100% محلياً داخل متصفحك.',
+        },
+      ],
+    },
+    en: {
+      name: 'LUT & Film Look Color Grader',
+      title: 'LUT & Film Look Color Grader — .cube, Hald CLUT & Look Match | Image Solutions',
+      description:
+        '100% client-side WebGL2 film color grading studio: apply 1D/3D .cube & Hald CLUTs, tone curves, 6-band HSL, CIE L*a*b* Match Look, live scopes, 33³ .cube bake & 100-image batch ZIP.',
+      keywords: [
+        'lut film color grader online',
+        'apply .cube lut to photo webgl2',
+        'match color look reference image lab',
+        'hald clut png to cube exporter',
+        'batch photo color grading zip',
+      ],
+      h1: 'LUT & Film Look Color Grader (.cube, Hald CLUT & Match Look)',
+      intro:
+        'Grade photos with cinema precision in real time via WebGL2 (with tiled high-res processing and Canvas 2D fallback): load .cube or Hald CLUTs, sculpt Fritsch-Carlson Tone Curves & 6-band HSL, match any reference image look in CIE L*a*b*, and export 33³ .cube LUTs or 100-photo ZIP batches.',
+      steps: [
+        'Upload, drag-drop, or paste (Ctrl+V) a photo—or explore immediately with the built-in calibration scene.',
+        'Apply one of 8 procedural film looks, import a .cube / Hald CLUT file, or drop a reference frame for automatic CIE L*a*b* Match Look.',
+        'Monitor RGB/Luma Histogram & Waveform scopes as you dial Curves, HSL, Split Toning & Halation, then export PNG/JPG/WebP, Before/After PNG, 33³ .cube, or Batch ZIP.',
+      ],
+      faqs: [
+        {
+          question: 'Which LUT formats are supported for import and export?',
+          answer:
+            'You can import 1D and 3D .cube LUTs plus square Hald CLUT PNGs, and bake your combined grade stack (including Match Look and Curves) into a standard 33³ .cube file.',
+        },
+        {
+          question: 'How does "Match This Look" transfer color from a reference photo?',
+          answer:
+            'It computes CIE L*a*b* mean and standard deviation across both your source image and reference frame using Reinhard color transfer, then lets you blend strength smoothly and even bake it into a .cube LUT.',
+        },
+        {
+          question: 'Are high-resolution photos and non-WebGL2 browsers handled safely?',
+          answer:
+            'Yes. Large images are automatically tiled on WebGL2 with overlap margin, context loss triggers safe restoration, and a full Canvas 2D fallback matches the pipeline identically.',
+        },
+        {
+          question: 'Can I batch grade multiple photos and share looks?',
+          answer:
+            'Yes. Batch mode processes up to 100 photos at full resolution into one downloadable ZIP, and Share Look URL encodes the entire grade into a shareable #lut=... URL hash.',
+        },
+        {
+          question: 'Do any photos, reference frames, or custom LUTs leave my device?',
+          answer:
+            'Never. All shaders, Lab color math, and ZIP compression run 100% locally in your browser.',
+        },
+      ],
+    },
+  },
+  'face-plate-anonymizer': {
+    slug: 'face-plate-anonymizer',
+    category: 'images',
+    toolId: 'face-plate-anonymizer',
+    relatedSlugs: ['draw-blur-image', 'remove-exif', 'smart-image-ocr-docx'],
+    ar: {
+      name: 'إخفاء الوجوه ولوحات السيارات تلقائيًا',
+      title: 'إخفاء الوجوه ولوحات السيارات تلقائيًا وحذف GPS (100% محلي) | حلول الصور',
+      description:
+        'اكتشف وأخفِ الوجوه ولوحات السيارات وأرقام الهواتف والإيميلات داخل متصفحك بدون رفع: حرق نهائي للبيكسلات، استثناء الجمهور، لقطات الفيديو، دفعة 50 صورة ZIP وتقرير أعداد فقط.',
+      keywords: [
+        'إخفاء الوجوه ولوحات السيارات تلقائيا',
+        'تمويه الوجوه في الصور',
+        'طمس لوحة السيارة محليا',
+        'حذف موقع GPS من الصورة',
+        'إخفاء رقم الهاتف والإيميل في لقطة الشاشة',
+      ],
+      h1: 'إخفاء الوجوه ولوحات السيارات تلقائيًا وحماية الخصوصية محليًا',
+      intro:
+        'احمِ خصوصية الأشخاص والمركبات والبيانات الشخصية في صورك ولقطات الفيديو مباشرة داخل متصفحك: كشف تلقائي للوجوه ولوحات السيارات مع OCR محلي اختياري للهواتف والإيميلات، وحرق نهائي للبيكسلات وإزالة GPS.',
+      steps: [
+        'ارفع صورة أو اسحبها أو الصقها عبر Ctrl+V، أو حمّل فيديو والتقط الإطار المناسب.',
+        'شغّل «فحص الخصوصية الذكي» واضغط على أي وجه لإبقائه ظاهرًا عند الحاجة، أو ارسم مربعات يدوية.',
+        'اختر نمط الإخفاء (الشريط الأسود هو الأقوى) ثم صدّر الصورة أو دفعة ZIP حتى 50 صورة أو تقرير الأعداد JSON/HTML.',
+      ],
+      faqs: [
+        {
+          question: 'هل تعمل أداة إخفاء الوجوه ولوحات السيارات بدون إنترنت أو رفع للصور؟',
+          answer:
+            'نعم، تعمل بالكامل داخل جهازك باستخدام FaceDetector المدمج أو Web Worker محلي مع حرق نهائي للبيكسلات وإزالة GPS دون إرسال أي ملف إلى أي خادم.',
+        },
+        {
+          question: 'هل يمكنني كشف أرقام الهواتف والإيميلات في لقطات الشاشة؟',
+          answer:
+            'نعم، فعّل خيار OCR المحلي ضمن «فحص الخصوصية الذكي» ليتم تحديد أرقام الهواتف والإيميلات وأكواد اللوحات بالاعتماد على ملفات Tesseract المحلية فقط.',
+        },
+        {
+          question: 'كيف أُبقي وجهًا واحدًا ظاهرًا وأخفي باقي وجوه الجمهور؟',
+          answer:
+            'بعد انتهاء الفحص، اضغط مباشرة على المربع الذي تريد إبقاءه ظاهرًا ليتحول إلى «مستثنى»، بينما تُخفى جميع الوجوه والعناصر الأخرى تلقائيًا.',
+        },
+        {
+          question: 'ما الفرق الأمني بين الشريط الأسود والتمويه أو البكسل؟',
+          answer:
+            'الشريط الأسود أو اللون المصمت يستبدلان البيكسلات بالكامل وهو الخيار الأقوى لإخفاء الأسرار، بينما التمويه الخفيف أو البكسل قد يبقي بعض القرائن البصرية.',
+        },
+        {
+          question: 'هل يحتوي تقرير JSON/HTML على أي صور أو نصوص حساسة؟',
+          answer:
+            'لا مطلقاً؛ يضم التقرير الأعداد والإحصاءات فقط حسب النوع وحالة إزالة EXIF/GPS دون تخزين أي صورة أو بيانات شخصية.',
+        },
+      ],
+    },
+    en: {
+      name: 'Face & Plate Anonymizer',
+      title: 'Face & Plate Anonymizer — Auto Redact, Crowd Protect & GPS Scrub | Image Solutions',
+      description:
+        '100% client-side tool to auto-detect and permanently redact faces, license plates, phones & emails with video-frame capture, 50-image batch ZIP, EXIF GPS stripping & counts-only reports.',
+      keywords: [
+        'face and plate anonymizer offline',
+        'auto blur faces license plates browser',
+        'redact phone email screenshot locally',
+        'batch anonymize photos zip exif gps',
+        'protect the crowd face redaction',
+      ],
+      h1: 'Face & Plate Anonymizer (100% On-Device Privacy Redaction)',
+      intro:
+        'Detect and permanently burn out faces, license plates, phone numbers, and emails locally inside your browser—with native FaceDetector or Web Worker fallback, video-frame capture, 50-image batch ZIP, and lossless EXIF GPS stripping.',
+      steps: [
+        'Upload, drag-drop, or paste (Ctrl+V) an image, or load an MP4/WebM/MOV video to capture a still frame.',
+        'Run Smart Privacy Sweep (optionally enabling local OCR for phones, emails & plates), click any box to protect/keep visible, or draw manual boxes.',
+        'Choose a style (Black Bar recommended for secrets), then download burned-in PNG/JPG/WebP, Before/After PNG, 50-photo Batch ZIP, or counts-only JSON/HTML report.',
+      ],
+      faqs: [
+        {
+          question: 'Do my images or videos ever leave my device?',
+          answer:
+            'No. Detection, permanent pixel redaction, EXIF GPS stripping, and batch ZIP export run 100% locally in your browser with zero uploads and zero CDN calls.',
+        },
+        {
+          question: 'Can it find phone numbers and email addresses in screenshots?',
+          answer:
+            'Yes. Enable the optional local OCR checkbox before Smart Privacy Sweep to reuse bundled offline Tesseract assets and flag emails, phones, and plate-like codes.',
+        },
+        {
+          question: 'How does "protect the crowd" selective face toggle work?',
+          answer:
+            'Click any detected box on the canvas or in the region list to toggle it between Redacted and Visible while all other detected items remain hidden.',
+        },
+        {
+          question: 'Is blur or pixelate safe for hiding secrets?',
+          answer:
+            'The app explicitly warns that light blur and pixelation are weaker than an opaque Black Bar or Solid Color, which completely overwrite the original pixel values.',
+        },
+        {
+          question: 'What gets exported in the JSON/HTML redaction report?',
+          answer:
+            'Only aggregate counts (dimensions, style, GPS scrubbed status, and counts per category). Zero image data and zero raw personal text are ever written.',
+        },
+      ],
+    },
+  },
+  'long-screenshot-stitcher': {
+    slug: 'long-screenshot-stitcher',
+    category: 'images',
+    toolId: 'long-screenshot-stitcher',
+    relatedSlugs: ['collage-maker', 'seamless-carousel-splitter', 'merge-pdf'],
+    ar: {
+      name: 'دمج لقطات الشاشة في صورة طويلة تلقائيًا',
+      title: 'دمج لقطات الشاشة في صورة طويلة تلقائيًا بدون رفع (PDF / ZIP) | حلول الصور',
+      description:
+        'ادمج من 2 إلى 50 لقطة شاشة عموديًا أو أفقيًا أو بانوراما داخل متصفحك: كشف التداخل تلقائيًا، حذف الهيدر والكيبورد، معاينة وسحب الوصلات، وتصدير PNG أو PDF متعدد الصفحات أو ZIP.',
+      keywords: [
+        'دمج لقطات الشاشة في صورة طويلة',
+        'تجميع سكرين شوت المحادثات',
+        'دمج لقطات الشاشة تلقائيا بدون برامج',
+        'حذف لوحة المفاتيح والهيدر من لقطات الشاشة',
+        'تحويل عدة لقطات شاشة إلى PDF',
+      ],
+      h1: 'دمج لقطات الشاشة في صورة طويلة تلقائيًا (100% داخل متصفحك)',
+      intro:
+        'حوّل محادثاتك وإيصالاتك ولقطات التصفح المتتابعة إلى صورة طويلة واحدة متصلة بنقرة واحدة: كشف ذكي للتداخل داخل Web Worker، حذف الشرائط الثابتة والكيبورد، سحب يدوي لضبط الوصلات، وتصدير آمن بصيغة PNG/JPG/WebP أو PDF أو ZIP.',
+      steps: [
+        'أضف من 2 إلى 50 لقطة شاشة مرتبة بالسحب والإفلات أو Ctrl+V، أو اختبر فورًا على اللقطات التجريبية.',
+        'فعّل وضع المحادثة / الإيصال لحذف الهيدر الثابت ولوحة المفاتيح، وراجع الوصلات منخفضة الثقة بسحبها يدويًا.',
+        'أضف إطار عرض بسيط أو مربعات تمويه خصوصية عند الحاجة، ثم نزّل الصورة أو صفحات A4 أو ملف PDF أو ZIP.',
+      ],
+      faqs: [
+        {
+          question: 'هل تُرفع لقطات الشاشة الخاصة بي إلى أي خادم خارجي؟',
+          answer:
+            'لا إطلاقاً؛ يجري كشف التداخل وحذف الشرائط الثابتة والرسم بالتقسيم وتوليد PDF أو ZIP بنسبة 100% داخل متصفحك دون رفع أي صورة.',
+        },
+        {
+          question: 'كيف تزيل الأداة الهيدر العلوي ولوحة المفاتيح المتكررة في المحادثات؟',
+          answer:
+            'يحلل وضع «المحادثة / الإيصال التلقائي» تشابه الصفوف العلوية والسفلية عبر جميع اللقطات، فيقص شريط الحالة والعنوان والكيبورد والأشرطة السفلية الثابتة قبل حساب التداخل.',
+        },
+        {
+          question: 'هل يمكنني تعديل مكان الوصلة يدويًا إذا كان التداخل غير دقيق؟',
+          answer:
+            'نعم، كل وصلة تعرض شارة ثقة، وعند الضغط عليها تظهر معاينة مكبّرة يمكنك سحبها مباشرة أو تحريك منزلق التداخل لضبطها بدقة البكسل.',
+        },
+        {
+          question: 'ماذا يحدث عندما تكون الصورة المدمجة طويلة جدًا وتتجاوز حد المتصفح؟',
+          answer:
+            'يقوم المحرك تلقائيًا بالتقسيم إلى أجزاء آمنة تحترم حد Canvas بالمتصفح (~16,000 بكسل)، ويمكنك أيضًا اختيار تقسيم A4 أو 1080×1920 وتنزيل الكل في ملف ZIP أو PDF متعدد الصفحات.',
+        },
+        {
+          question: 'هل تدعم الأداة إخفاء الأسماء والأرقام وحذف بيانات EXIF؟',
+          answer:
+            'نعم، يضم تبويب «الخصوصية» أداة لرسم مربعات تمويه يدوية على الأسماء والصور الشخصية والأرقام، مع خيار إزالة بيانات EXIF/GPS تلقائيًا عند التصدير.',
+        },
+      ],
+    },
+    en: {
+      name: 'Long Screenshot Stitcher',
+      title: 'Long Screenshot Stitcher — Auto Merge Scrolling Chats & Receipts | Image Solutions',
+      description:
+        '100% client-side tool to stitch 2–50 screenshots vertically, horizontally, or as a panorama: remove sticky headers/keyboards, drag-adjust seams, blur PII & export PNG/PDF/ZIP.',
+      keywords: [
+        'long screenshot stitcher online',
+        'merge scrolling screenshots automatically',
+        'stitch chat screenshots remove keyboard',
+        'combine screenshots to multi page pdf',
+        'panorama screenshot stitcher browser',
+      ],
+      h1: 'Long Screenshot Stitcher (Auto-Overlap & Scrolling Chat Merger)',
+      intro:
+        'Merge 2–50 ordered screenshots seamlessly inside your browser with Web Worker overlap detection, automatic sticky header and keyboard trimming, draggable seam inspection, simple Canvas frames, privacy blur, and tiled PNG/JPG/WebP, PDF, or ZIP export.',
+      steps: [
+        'Add 2–50 screenshots via file picker, drag-drop, or Ctrl+V paste (or explore immediately with the built-in Demo Chat).',
+        'Use Scrolling Chat/Receipt mode to trim repeating top/bottom bars, check confidence badges, and drag any seam preview to adjust overlap precisely.',
+        'Optionally add a simple device frame, max-width preset (1080px), or manual privacy blur boxes, then download PNG/JPG/WebP, multi-page PDF, or ZIP parts.',
+      ],
+      faqs: [
+        {
+          question: 'Are my screenshots ever uploaded to a server?',
+          answer:
+            'Never. Overlap detection runs inside a local Web Worker, and rendering, EXIF stripping, PDF generation, and ZIP packaging happen 100% on your device.',
+        },
+        {
+          question: 'How does Scrolling Chat / Receipt mode remove keyboards and sticky headers?',
+          answer:
+            'It detects repeating top and bottom luminance bands across all frames and trims status bars, sticky headers, on-screen keyboards, and bottom composer bars before matching overlaps.',
+        },
+        {
+          question: 'Can I fix a low-confidence seam manually?',
+          answer:
+            'Yes. Every seam displays a confidence badge, and clicking it opens a zoomed seam preview you can drag directly or fine-tune with a pixel slider.',
+        },
+        {
+          question: 'How are ultra-tall screenshots handled safely in the browser?',
+          answer:
+            'Tiled rendering honors a ~16,000 px canvas edge limit and automatically splits oversized outputs into numbered parts for ZIP or multi-page PDF export.',
+        },
+        {
+          question: 'Does it support horizontal stitching, panorama shift, and privacy blurring?',
+          answer:
+            'Yes. Switch between Vertical, Horizontal, and feature-based Panorama shift modes, draw manual blur boxes over names or avatars, and strip EXIF metadata on export.',
+        },
+      ],
+    },
+  },
+  'image-to-svg-vectorizer': {
+    slug: 'image-to-svg-vectorizer',
+    category: 'images',
+    toolId: 'image-to-svg-vectorizer',
+    relatedSlugs: ['edge-detection-line-art', 'convert-image', 'pixel-art-mosaic-studio'],
+    ar: {
+      name: 'محوّل الصورة إلى SVG – تحويل الشعار إلى متجه',
+      title: 'محوّل الصورة إلى SVG – تحويل الشعار إلى متجه نظيف (Potrace & DXF) | حلول الصور',
+      description:
+        'حوّل الصور والشعارات (PNG/JPG/WebP) إلى SVG متجه نظيف داخل متصفحك بدون رفع: تتبع Potrace ومنحنيات Bezier، ألوان OKLab حتى 32، وضع تنظيف الشعارات، تصدير DXF/PDF ومقارنة حية 1600%.',
+      keywords: [
+        'تحويل الصورة إلى SVG',
+        'تحويل الشعار إلى متجه',
+        'تحويل PNG إلى SVG بدون رفع',
+        'تحويل صورة إلى DXF للكريكت والليزر',
+        'تتبع الشعارات Potrace اونلاين',
+      ],
+      h1: 'محوّل الصورة إلى SVG – تحويل الشعار إلى متجه (100% محليًا)',
+      intro:
+        'حوّل الشعارات والرسوميات النقطية إلى مسارات SVG نقية عالية الدقة عبر محرك Potrace مع منحنيات Bezier وتكميم OKLab متعدد الألوان (2–32)، ومحاذاة تلقائية للشعارات، وقوالب Cricut والليزر، ومقارنة حية حتى تكبير 1600%.',
+      steps: [
+        'ارفع صورة الشعار أو اسحبها أو الصقها عبر Ctrl+V، أو ابدأ مباشرة بالشعار التجريبي المدمج.',
+        'اختر بين الوضع أحادي اللون (Potrace) أو متعدد الألوان (OKLab من 2 إلى 32) وفعّل تنظيف الشعارات أو قوالب القص.',
+        'قارن الأصل بالمتجه عند تكبير حتى 1600% مع متابعة نسبة التطابق، ثم نزّل SVG أو DXF أو PDF متجه حقيقي.',
+      ],
+      faqs: [
+        {
+          question: 'هل تُرفع صوري أو شعاراتي إلى أي خادم خارجي عند التحويل إلى SVG؟',
+          answer:
+            'لا إطلاقًا؛ تتم جميع مراحل تتبع الحواف وتكميم OKLab وحساب نسبة التطابق وتوليد ملفات SVG وDXF وPDF داخل متصفحك عبر Web Worker.',
+        },
+        {
+          question: 'ما الفرق بين التتبع أحادي اللون Potrace ومتعدد الألوان OKLab؟',
+          answer:
+            'وضع Potrace مثالي للشعارات أحادية اللون والخطوط والأختام والقص بالليزر عبر عتبة Otsu التلقائية، بينما يوزع وضع OKLab الصورة إلى 2–32 طبقة لونية إدراكية متراكبة.',
+        },
+        {
+          question: 'هل تدعم الأداة التصدير المباشر لآلات Cricut والقص بالليزر؟',
+          answer:
+            'نعم، تتضمن قوالب جاهزة «Cricut / فينيل» و«قص بالليزر (خطوط)» مع تصدير DXF R12 بمقياس المليمتر وطبقات مفصولة لكل لون، وملف PDF متجه حقيقي.',
+        },
+        {
+          question: 'كيف تعمل ميزة تنظيف الشعارات ومحاذاة الزوايا تلقائيًا؟',
+          answer:
+            'تقوم ميزة Logo-Clean Auto-Snap بتصحيح الحواف شبه الأفقية وشبه الرأسية الناتجة عن تعرّج البكسلات وإزالة العقد الزائدة لجعل الشعار حادًا ومناسبًا للطباعة والويب.',
+        },
+        {
+          question: 'كيف أتحقق من دقة النتيجة قبل التنزيل؟',
+          answer:
+            'استخدم وضع منزلق المقارنة أو التراكب أو جنبًا إلى جنب عند تكبير يصل إلى 1600%، وراقب نسبة التطابق الحية (Fidelity Score) وعدد المسارات والعقد في الشريط العلوي.',
+        },
+      ],
+    },
+    en: {
+      name: 'Image to SVG Vectorizer',
+      title: 'Image to SVG Vectorizer — Logo Tracer, OKLab Multi-Color & DXF | Image Solutions',
+      description:
+        '100% client-side raster-to-SVG vectorizer: Potrace contour tracing, cubic Bezier curves, OKLab k-means (2–32 colors), Logo-Clean Auto-Snap, Cricut/Laser DXF & Vector PDF, and live 1600% diff view.',
+      keywords: [
+        'image to svg vectorizer online',
+        'convert png logo to clean svg',
+        'potrace oklab multi color svg tracer',
+        'png to dxf cricut laser cutter',
+        'svg diff view fidelity score',
+      ],
+      h1: 'Image to SVG Vectorizer (Potrace, OKLab Multi-Color & DXF Export)',
+      intro:
+        'Trace PNG, JPG, and WebP logos into crisp, scalable SVG paths entirely inside your browser using a Web Worker Potrace engine, OKLab k-means color quantization (2–32 layers), Logo-Clean Auto-Snap, Cricut/Laser cutting presets, and a live 1600% fidelity diff view.',
+      steps: [
+        'Upload a logo or image via picker, drag-drop, or Ctrl+V paste (or test immediately with the built-in geometric emblem).',
+        'Select Monochrome Potrace or Multi-Color OKLab (2–32 colors), adjust curve tolerance and speckle removal, and toggle Logo-Clean Auto-Snap or a cutting preset.',
+        'Inspect razor-sharp edges at up to 1600% zoom with live fidelity scoring, then copy SVG or download SVG, DXF R12, or true Vector PDF.',
+      ],
+      faqs: [
+        {
+          question: 'Are my logos or images ever uploaded to a server?',
+          answer:
+            'Never. Every stage—preprocessing, OKLab quantization, Potrace contour tracing, fidelity scoring, and SVG/DXF/PDF export—runs 100% locally in your browser.',
+        },
+        {
+          question: 'How does Multi-Color OKLab differ from Monochrome Potrace?',
+          answer:
+            'Monochrome Potrace traces a single crisp ink layer using Otsu or manual thresholding for stamps and laser cuts. Multi-Color OKLab perceptually clusters 2–32 colors into clean stacked layers.',
+        },
+        {
+          question: 'What is Logo-Clean Auto-Snap?',
+          answer:
+            'It snaps near-horizontal and near-vertical polygon segments caused by pixel stair-stepping onto true orthogonal axes and merges redundant collinear vertices.',
+        },
+        {
+          question: 'Can I cut these vector files on Cricut, Silhouette, or laser cutters?',
+          answer:
+            'Yes. Choose the Cricut / Vinyl or Laser Cut preset and export millimeter-scaled DXF R12 files with per-color layers, clean SVG, or true vector PDF.',
+        },
+        {
+          question: 'How does the live 1600% diff view calculate fidelity?',
+          answer:
+            'It re-rasterizes the generated SVG offscreen at matching dimensions and compares every pixel against the original raster to display MAE, PSNR, and exact Fidelity Score %.',
+        },
+      ],
+    },
+  },
+  'photo-3d-parallax-depth': {
+    slug: 'photo-3d-parallax-depth',
+    category: 'images',
+    toolId: 'photo-3d-parallax-depth',
+    relatedSlugs: ['3d-ken-burns-motion-photo', 'infinite-zoom-animation', 'remove-background'],
+    ar: {
+      name: 'صانع فيديو 3D بعمق من الصورة – تأثير بارالاكس',
+      title: 'حوّل صورتك إلى فيديو ثلاثي الأبعاد بعمق مجانًا – بارالاكس بدون رفع | حلول الصور',
+      description:
+        'حوّل أي صورة ثابتة إلى فيديو ثلاثي الأبعاد بعمق وتأثير بارالاكس سينمائي داخل متصفحك مجانًا بدون رفع: عمق AI محلي أو فرشاة يدوية، دولي زوم، وملء الفراغات، وتصدير MP4/WebM/GIF/WebP وHTML تفاعلي.',
+      keywords: [
+        'حوّل صورتك إلى فيديو ثلاثي الأبعاد بعمق مجانًا',
+        'تأثير بارالاكس للصور بدون برامج',
+        'صانع فيديو 3D بعمق من الصورة',
+        'تحويل صورة ثابتة إلى فيديو dolly zoom',
+        'إنشاء صورة 3D متحركة wigglegram',
+      ],
+      h1: 'حوّل صورتك إلى فيديو ثلاثي الأبعاد بعمق مجانًا – بارالاكس بدون رفع',
+      intro:
+        'امنح صورك عمقًا سينمائيًا ثلاثي الأبعاد وحركة كاميرا واقعية 100% داخل متصفحك: عارض WebGL2 مجسّم مع ملء ذكي للخلفيات المخفية، وعمق تلقائي محلي أو فرشاة وقناع عنصر، و7 حركات مثل Dolly Zoom وWigglegram، ومؤثرات التركيز والضباب وتصدير MP4 وWebM وGIF وWebP وHTML تفاعلي.',
+      steps: [
+        'ارفع صورتك أو اسحبها أو الصقها عبر Ctrl+V، أو ابدأ فورًا بالمشهد التجريبي ثلاثي الأبعاد.',
+        'اختر خريطة العمق (قناع العنصر، تدرج، فرشاة يدوية، أو عمق AI محلي) واضبط التنعيم الحافظ للحواف والتباين.',
+        'اختر حركة الكاميرا ومؤثرات Rack Focus والضباب، ثم صدّر فيديو MP4/WebM أو GIF أو WebP أو حزمة 3D ZIP أو ملف HTML تفاعلي.',
+      ],
+      faqs: [
+        {
+          question: 'هل يتم رفع صوري إلى أي خادم لتحويلها إلى فيديو 3D بارالاكس؟',
+          answer:
+            'لا إطلاقًا؛ يجري حساب خريطة العمق والتجسيم عبر WebGL2 وملء الفراغات وتصدير MP4 وWebM وGIF وWebP وHTML بنسبة 100% محليًا داخل متصفحك.',
+        },
+        {
+          question: 'كيف أستخدم العمق التلقائي (Depth Anything V2) بدون إنترنت أو CDN؟',
+          answer:
+            'تطلب الأداة موافقتك قبل تحميل النموذج المحلي (~100 MB) من نفس الخادم وتخزينه في Cache API. وإن لم تكن ملفات النموذج مضافة بعد، تعرض لك الأداة مساراتها وتواصل العمل فورًا بقناع العنصر والتدرجات وفرشاة العمق.',
+        },
+        {
+          question: 'ما هي حركة Dolly Zoom (Vertigo) المتوفرة في الأداة؟',
+          answer:
+            'تُحرّك الكاميرا للأمام أو الخلف مع تعديل مجال الرؤية (FOV) بالاتجاه المعاكس لإبقاء حجم العنصر الرئيسي ثابتًا بينما تتحرك الخلفية بتشويه سينمائي جذاب.',
+        },
+        {
+          question: 'هل تظهر تشوّهات أو ثقوب خلف العنصر الأمامي عند الدوران؟',
+          answer:
+            'لا؛ يولّد المحرك طبقة خلفية موسّعة (Disocclusion Fill) من وحدات الخلفية المجاورة ويقيّد تمدد الحواف الحادة للحصول على حركة سلسة ونظيفة.',
+        },
+        {
+          question: 'ما الصيغ التي يمكنني تصدير ومشاركة الفيديو ثلاثي الأبعاد بها؟',
+          answer:
+            'يمكنك التصدير بصيغ MP4 (H.264) وWebM (VP9) بدقة 30/60 إطارًا وبمقاسات 9:16 و4:5 و1:1 و16:9، بالإضافة إلى GIF متحرك وWebP متحرك وخريطة العمق PNG وحزمة ZIP وملف HTML تفاعلي يدعم الجيروسكوب.',
+        },
+      ],
+    },
+    en: {
+      name: 'Photo to 3D Parallax Depth Video Maker',
+      title: 'Photo to 3D Parallax Depth Video Maker — Free, Local & Offline | Image Solutions',
+      description:
+        '100% client-side Photo to 3D Parallax Depth Video Maker: WebGL2 displaced mesh, local Depth Anything V2 or manual/brush depth, Dolly Zoom (Vertigo), Rack Focus & MP4/WebM/GIF/WebP/HTML export.',
+      keywords: [
+        'photo to 3d parallax video maker',
+        'convert photo to 3d depth video free',
+        'dolly zoom vertigo photo animator online',
+        'depth anything v2 browser local',
+        'wigglegram 3d gif webp html embed',
+      ],
+      h1: 'Photo to 3D Parallax Depth Video Maker (WebGL2, Dolly Zoom & Offline PWA)',
+      intro:
+        'Transform any flat image into a smooth 3D parallax video directly in your browser. Features local zero-CDN Depth Anything V2 Small (WebGPU/WASM + Cache API) or instant subject-mask, gradient, and brush depth, disocclusion background fill, 7 cinematic camera presets, Rack Focus FX, and MP4/WebM/GIF/WebP/ZIP/HTML exports.',
+      steps: [
+        'Upload a photo via picker, drag-drop, or Ctrl+V paste (or test live with the built-in multi-depth demo scene).',
+        'Pick a depth source (Auto AI Depth, Subject Mask, Gradient, or Near/Far Brush) and refine it with edge-aware smoothing and levels.',
+        'Select a cinematic camera preset (Orbit, Dolly Zoom, Wigglegram, Loop-Perfect, or Custom Keyframes), add Depth FX, and export MP4/WebM/GIF/WebP/ZIP/HTML.',
+      ],
+      faqs: [
+        {
+          question: 'Are my photos ever uploaded to a server?',
+          answer:
+            'Never. Depth generation, WebGL2 rendering, disocclusion background fill, and MP4/WebM/GIF/WebP/HTML exports execute 100% locally in your browser.',
+        },
+        {
+          question: 'How does zero-CDN local Auto Depth work?',
+          answer:
+            'After showing a ~100 MB consent dialog, the Web Worker loads Depth Anything V2 Small ONNX strictly from this app’s own origin (public/models/depth-anything-v2-small/) and caches it via Cache API.',
+        },
+        {
+          question: 'What if the local model files are not yet added?',
+          answer:
+            'The workbench immediately shows the exact required file paths and seamlessly provides Subject Mask depth, Radial/Vertical/Linear gradients, and an interactive Near/Far depth brush.',
+        },
+        {
+          question: 'How does the renderer reduce stretching and holes around edges?',
+          answer:
+            'It uses vertex-shader edge-stretch clamping paired with a depth-dilated inpainted background texture layer placed behind the displaced mesh.',
+        },
+        {
+          question: 'Which export formats and aspect ratios are supported?',
+          answer:
+            'Export MP4 (H.264) and WebM (VP9) at 30/60 fps in 9:16, 4:5, 1:1, and 16:9, plus animated GIF, looping animated WebP, PNG depth map, 3D Photo Pack ZIP, and a self-contained gyro-enabled HTML embed.',
+        },
+      ],
+    },
+  },
 };

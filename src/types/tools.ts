@@ -198,7 +198,15 @@ export interface ToolDefinition {
     | 'color-blindness-simulator'
     | 'text-behind-subject'
     | 'rtl-meme-generator'
-    | 'ascii-braille-art';
+    | 'ascii-braille-art'
+    | 'retro-dither-halftone-glitch'
+    | 'steganography-invisible-watermark'
+    | 'audio-visualizer-audiogram'
+    | 'lut-film-color-grader'
+    | 'face-plate-anonymizer'
+    | 'long-screenshot-stitcher'
+    | 'image-to-svg-vectorizer'
+    | 'photo-3d-parallax-depth';
   stepsAr: string[];
   stepsEn: string[];
   featuresAr: string[];

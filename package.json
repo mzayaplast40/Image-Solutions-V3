@@ -17,6 +17,7 @@
     "@cantoo/pdf-lib": "^2.11.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@google/genai": "^2.4.0",
+    "@huggingface/transformers": "^4.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tesseract.js-data/ara": "^1.0.0",
     "@tesseract.js-data/eng": "^1.0.0",

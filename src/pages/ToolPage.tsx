@@ -57,6 +57,36 @@ const FaviconGeneratorWorkbench = lazy(() =>
 const GridSplitterWorkbench = lazy(() =>
   import('../components/workspace/GridSplitterWorkbench.tsx').then((m) => ({ default: m.GridSplitterWorkbench }))
 );
+const AudioVisualizerWorkbench = lazy(() =>
+  import('../components/workspace/AudioVisualizerWorkbench.tsx').then((m) => ({
+    default: m.AudioVisualizerWorkbench,
+  }))
+);
+const LutGraderWorkbench = lazy(() =>
+  import('../components/workspace/LutGraderWorkbench.tsx').then((m) => ({
+    default: m.LutGraderWorkbench,
+  }))
+);
+const FacePlateAnonymizerWorkbench = lazy(() =>
+  import('../components/workspace/FacePlateAnonymizerWorkbench.tsx').then((m) => ({
+    default: m.FacePlateAnonymizerWorkbench,
+  }))
+);
+const LongScreenshotStitcherWorkbench = lazy(() =>
+  import('../components/workspace/LongScreenshotStitcherWorkbench.tsx').then((m) => ({
+    default: m.LongScreenshotStitcherWorkbench,
+  }))
+);
+const SvgVectorizerWorkbench = lazy(() =>
+  import('../components/workspace/SvgVectorizerWorkbench.tsx').then((m) => ({
+    default: m.SvgVectorizerWorkbench,
+  }))
+);
+const Parallax3dWorkbench = lazy(() =>
+  import('../components/workspace/Parallax3dWorkbench.tsx').then((m) => ({
+    default: m.Parallax3dWorkbench,
+  }))
+);
 const ImageCompareWorkbench = lazy(() =>
   import('../components/workspace/ImageCompareWorkbench.tsx').then((m) => ({ default: m.ImageCompareWorkbench }))
 );
@@ -329,6 +359,16 @@ const RtlMemeGeneratorWorkbench = lazy(() =>
 const AsciiBrailleWorkbench = lazy(() =>
   import('../components/workspace/AsciiBrailleWorkbench.tsx').then((m) => ({
     default: m.AsciiBrailleWorkbench,
+  }))
+);
+const RetroDitherGlitchWorkbench = lazy(() =>
+  import('../components/workspace/RetroDitherGlitchWorkbench.tsx').then((m) => ({
+    default: m.RetroDitherGlitchWorkbench,
+  }))
+);
+const StegoWatermarkWorkbench = lazy(() =>
+  import('../components/workspace/StegoWatermarkWorkbench.tsx').then((m) => ({
+    default: m.StegoWatermarkWorkbench,
   }))
 );
 const OgPreviewGeneratorWorkbench = lazy(() =>
@@ -1178,6 +1218,38 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
       return <AsciiBrailleWorkbench />;
     }
 
+    if (tool.workbenchMode === 'retro-dither-halftone-glitch') {
+      return <RetroDitherGlitchWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'steganography-invisible-watermark') {
+      return <StegoWatermarkWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'audio-visualizer-audiogram') {
+      return <AudioVisualizerWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'lut-film-color-grader') {
+      return <LutGraderWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'face-plate-anonymizer') {
+      return <FacePlateAnonymizerWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'long-screenshot-stitcher') {
+      return <LongScreenshotStitcherWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'image-to-svg-vectorizer') {
+      return <SvgVectorizerWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'photo-3d-parallax-depth') {
+      return <Parallax3dWorkbench />;
+    }
+
     if (tool.workbenchMode === 'og-preview-generator') {
       return <OgPreviewGeneratorWorkbench />;
     }
@@ -1680,6 +1752,14 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
               tool.id === 'social-quote-maker' ||
               tool.id === 'rtl-meme-generator' ||
               tool.id === 'ascii-braille-art' ||
+              tool.id === 'retro-dither-halftone-glitch' ||
+              tool.id === 'steganography-invisible-watermark' ||
+              tool.id === 'audio-visualizer-audiogram' ||
+              tool.id === 'lut-film-color-grader' ||
+              tool.id === 'face-plate-anonymizer' ||
+              tool.id === 'long-screenshot-stitcher' ||
+              tool.id === 'image-to-svg-vectorizer' ||
+              tool.id === 'photo-3d-parallax-depth' ||
               tool.id === 'og-preview-generator' ||
               tool.id === 'id-card-a4-merger' ||
               tool.id === 'email-signature-generator' ||

@@ -1,10 +1,13 @@
+import { buildStylizedStickerBuffers } from './stickerStudio/stickerOutlineEngine.ts';
+import type { StickerEmojiOverlay, StickerStylePreset } from './stickerStudio/stickerTypes.ts';
+
 export const STICKER_CANVAS_SIZE = 512;
 export const WHATSAPP_MAX_STATIC_BYTES = 100 * 1024; // 100 KB static WebP guideline
 export const TELEGRAM_MAX_STATIC_BYTES = 512 * 1024; // 512 KB PNG/WebP guideline
 
 export type StickerShape = 'original' | 'circle' | 'rounded' | 'heart' | 'star';
 export type StickerFormat = 'webp' | 'png';
-export type StickerTextPosition = 'bottom' | 'top';
+export type StickerTextPosition = 'bottom' | 'top' | 'center';
 
 export interface StickerOptions {
   shape: StickerShape;
@@ -23,6 +26,9 @@ export interface StickerOptions {
   format: StickerFormat;
   webpQuality: number;
   shadowEnabled: boolean;
+  stylePreset?: StickerStylePreset;
+  captionDirection?: 'auto' | 'rtl' | 'ltr';
+  emojiOverlay?: StickerEmojiOverlay | null;
 }
 
 export interface StickerFitRect {
@@ -68,7 +74,6 @@ export function removeBorderBackgroundRgba(
   const out = new Uint8ClampedArray(rgba);
   if (width <= 0 || height <= 0 || tolerance <= 0) return out;
 
-  // Sample average color from the 4 corners
   const corners = [
     0,
     (width - 1) * 4,
@@ -160,6 +165,7 @@ export function removeBorderBackgroundRgba(
 
 /**
  * Generates a circular-dilated silhouette mask used to draw crisp die-cut sticker outlines.
+ * Preserved export consumed read-only by rtlMeme and sticker utilities.
  */
 export function buildDilatedOutlineMask(
   rgba: Uint8ClampedArray,
@@ -210,7 +216,8 @@ export function evaluateStickerFileLimits(byteSize: number, format: StickerForma
 export function drawStickerShapeClip(
   ctx: CanvasRenderingContext2D,
   shape: StickerShape,
-  rect: StickerFitRect
+  rect: StickerFitRect,
+  canvasSize = STICKER_CANVAS_SIZE
 ): void {
   const { dx, dy, dw, dh } = rect;
   const cx = dx + dw / 2;
@@ -242,34 +249,35 @@ export function drawStickerShapeClip(
       else ctx.lineTo(x, y);
     }
   } else {
-    ctx.rect(0, 0, STICKER_CANVAS_SIZE, STICKER_CANVAS_SIZE);
+    ctx.rect(0, 0, canvasSize, canvasSize);
   }
   ctx.closePath();
 }
 
-function parseHexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace('#', '');
-  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return [255, 255, 255];
-  return [
-    parseInt(clean.slice(0, 2), 16),
-    parseInt(clean.slice(2, 4), 16),
-    parseInt(clean.slice(4, 6), 16),
-  ];
+export interface StickerCompositeExtras {
+  preCutoutSource?: CanvasImageSource;
+  precomputedOutlineRgba?: Uint8ClampedArray;
+  precomputedGlossRgba?: Uint8ClampedArray;
 }
 
+/**
+ * Composites subject (raw or pre-cutout), stylized die-cut outline (sync or precomputed from Worker),
+ * optional glossy sheen, emoji overlay, and RTL-safe connected Arabic/Urdu/Latin caption onto the square canvas.
+ */
 export function renderStickerToCanvas(
   canvas: HTMLCanvasElement,
-  sourceImage: HTMLImageElement,
-  opts: StickerOptions
-): void {
+  sourceImage: CanvasImageSource,
+  opts: StickerOptions,
+  extras?: StickerCompositeExtras
+): { fgRgba: Uint8ClampedArray; width: number; height: number } {
   const size = STICKER_CANVAS_SIZE;
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return { fgRgba: new Uint8ClampedArray(0), width: size, height: size };
   ctx.clearRect(0, 0, size, size);
 
-  const outlineReserve = opts.outlineEnabled ? opts.outlineWidthPx + 4 : 0;
+  const outlineReserve = opts.outlineEnabled ? opts.outlineWidthPx + 6 : 0;
   const shadowReserve = opts.shadowEnabled ? 8 : 0;
   const textReserve = opts.captionText.trim() ? Math.round(opts.captionFontSize * 0.55) : 0;
   const margin = Math.max(8, opts.paddingPx + outlineReserve + shadowReserve);
@@ -278,92 +286,166 @@ export function renderStickerToCanvas(
   workCanvas.width = size;
   workCanvas.height = size;
   const wCtx = workCanvas.getContext('2d');
-  if (!wCtx) return;
+  if (!wCtx) return { fgRgba: new Uint8ClampedArray(0), width: size, height: size };
 
-  const fitRect = computeStickerFitRect(
-    sourceImage.naturalWidth || sourceImage.width,
-    sourceImage.naturalHeight || sourceImage.height,
-    size,
-    margin,
-    opts.fitMode
-  );
+  const activeSource = extras?.preCutoutSource ?? sourceImage;
+  const srcDim =
+    activeSource instanceof HTMLImageElement
+      ? { w: activeSource.naturalWidth || activeSource.width, h: activeSource.naturalHeight || activeSource.height }
+      : activeSource instanceof HTMLCanvasElement
+      ? { w: activeSource.width, h: activeSource.height }
+      : { w: size, h: size };
 
-  // Offset slightly away from caption text so caption doesn't crowd faces
+  const fitRect = computeStickerFitRect(srcDim.w, srcDim.h, size, margin, opts.fitMode);
   const yShift = textReserve
     ? opts.captionPosition === 'bottom'
       ? -Math.min(18, textReserve * 0.5)
-      : Math.min(18, textReserve * 0.5)
+      : opts.captionPosition === 'top'
+      ? Math.min(18, textReserve * 0.5)
+      : 0
     : 0;
   const shiftedRect: StickerFitRect = { ...fitRect, dy: fitRect.dy + yShift };
 
   wCtx.save();
   if (opts.shape !== 'original') {
-    drawStickerShapeClip(wCtx, opts.shape, shiftedRect);
+    drawStickerShapeClip(wCtx, opts.shape, shiftedRect, size);
     wCtx.clip();
   }
-  wCtx.drawImage(sourceImage, shiftedRect.dx, shiftedRect.dy, shiftedRect.dw, shiftedRect.dh);
+  wCtx.drawImage(activeSource, shiftedRect.dx, shiftedRect.dy, shiftedRect.dw, shiftedRect.dh);
   wCtx.restore();
 
   const imgData = wCtx.getImageData(0, 0, size, size);
-  const fgRgba = opts.removeEdgeBg
-    ? removeBorderBackgroundRgba(imgData.data, size, size, opts.bgTolerance)
-    : imgData.data;
+  const fgRgba =
+    !extras?.preCutoutSource && opts.removeEdgeBg
+      ? removeBorderBackgroundRgba(imgData.data, size, size, opts.bgTolerance)
+      : imgData.data;
 
-  // Draw dilated die-cut outline behind foreground
-  if (opts.outlineEnabled && opts.outlineWidthPx > 0) {
-    const mask = buildDilatedOutlineMask(fgRgba, size, size, opts.outlineWidthPx);
-    const [or, og, ob] = parseHexToRgb(opts.outlineColor);
+  const stylePreset: StickerStylePreset = opts.stylePreset ?? 'white-die-cut';
+
+  // Stylized outline & gloss layers (either worker-supplied or computed cleanly)
+  if ((opts.outlineEnabled && opts.outlineWidthPx > 0) || stylePreset === 'y2k-glossy' || stylePreset === 'comic-halftone') {
+    let outlineBuf = extras?.precomputedOutlineRgba;
+    let glossBuf = extras?.precomputedGlossRgba;
+    if (!outlineBuf || !glossBuf) {
+      const built = buildStylizedStickerBuffers({
+        width: size,
+        height: size,
+        rgba: fgRgba,
+        outlineWidthPx: opts.outlineEnabled ? opts.outlineWidthPx : 0,
+        outlineColor: opts.outlineColor,
+        stylePreset,
+        shadowEnabled: opts.shadowEnabled,
+      });
+      outlineBuf = built.outlineRgba;
+      glossBuf = built.glossRgba;
+    }
+
     const outlineCanvas = document.createElement('canvas');
     outlineCanvas.width = size;
     outlineCanvas.height = size;
     const oCtx = outlineCanvas.getContext('2d');
     if (oCtx) {
-      const oData = oCtx.createImageData(size, size);
-      for (let p = 0; p < mask.length; p++) {
-        if (mask[p] > 0) {
-          const i = p * 4;
-          oData.data[i] = or;
-          oData.data[i + 1] = og;
-          oData.data[i + 2] = ob;
-          oData.data[i + 3] = 255;
-        }
-      }
-      oCtx.putImageData(oData, 0, 0);
-
+      oCtx.putImageData(new ImageData(new Uint8ClampedArray(outlineBuf), size, size), 0, 0);
       ctx.save();
-      if (opts.shadowEnabled) {
-        ctx.shadowColor = 'rgba(0,0,0,0.28)';
+      if (opts.shadowEnabled && stylePreset !== 'comic-halftone') {
+        ctx.shadowColor = 'rgba(15,23,42,0.28)';
         ctx.shadowBlur = 10;
         ctx.shadowOffsetY = 4;
       }
       ctx.drawImage(outlineCanvas, 0, 0);
       ctx.restore();
     }
+
+    // Composite subject foreground
+    const fgCanvas = document.createElement('canvas');
+    fgCanvas.width = size;
+    fgCanvas.height = size;
+    const fgCtx = fgCanvas.getContext('2d');
+    if (fgCtx) {
+      fgCtx.putImageData(new ImageData(new Uint8ClampedArray(fgRgba), size, size), 0, 0);
+      ctx.drawImage(fgCanvas, 0, 0);
+    }
+
+    if (stylePreset === 'y2k-glossy' && glossBuf.length === size * size * 4) {
+      const glossCanvas = document.createElement('canvas');
+      glossCanvas.width = size;
+      glossCanvas.height = size;
+      const gCtx = glossCanvas.getContext('2d');
+      if (gCtx) {
+        gCtx.putImageData(new ImageData(new Uint8ClampedArray(glossBuf), size, size), 0, 0);
+        ctx.drawImage(glossCanvas, 0, 0);
+      }
+    }
+  } else {
+    // Plain subject without outline
+    const fgCanvas = document.createElement('canvas');
+    fgCanvas.width = size;
+    fgCanvas.height = size;
+    const fgCtx = fgCanvas.getContext('2d');
+    if (fgCtx) {
+      fgCtx.putImageData(new ImageData(new Uint8ClampedArray(fgRgba), size, size), 0, 0);
+      ctx.save();
+      if (opts.shadowEnabled) {
+        ctx.shadowColor = 'rgba(15,23,42,0.26)';
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 5;
+      }
+      ctx.drawImage(fgCanvas, 0, 0);
+      ctx.restore();
+    }
   }
 
-  // Composite foreground sticker image
-  const fgCanvas = document.createElement('canvas');
-  fgCanvas.width = size;
-  fgCanvas.height = size;
-  const fgCtx = fgCanvas.getContext('2d');
-  if (fgCtx) {
-    fgCtx.putImageData(new ImageData(new Uint8ClampedArray(fgRgba), size, size), 0, 0);
-    ctx.drawImage(fgCanvas, 0, 0);
-  }
-
-  // Custom caption text (Arabic RTL / English LTR aware)
-  const text = opts.captionText.trim();
-  if (text) {
-    const isArabic = /[\u0600-\u06FF]/.test(text);
-    const fSize = Math.max(20, Math.min(84, opts.captionFontSize));
+  // Optional Emoji Sticker Overlay
+  if (opts.emojiOverlay && opts.emojiOverlay.emoji) {
     ctx.save();
-    ctx.font = `800 ${fSize}px "Cairo", "IBM Plex Sans Arabic", "Inter", sans-serif`;
+    const emSize = Math.max(28, Math.min(128, opts.emojiOverlay.sizePx));
+    ctx.font = `${emSize}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.direction = isArabic ? 'rtl' : 'ltr';
-    const yPos = opts.captionPosition === 'top' ? Math.max(fSize * 0.72, 46) : size - Math.max(fSize * 0.72, 48);
+    ctx.shadowColor = 'rgba(15,23,42,0.32)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+    ctx.fillText(
+      opts.emojiOverlay.emoji,
+      size * opts.emojiOverlay.xRatio,
+      size * opts.emojiOverlay.yRatio
+    );
+    ctx.restore();
+  }
+
+  // Connected RTL-safe Arabic / Urdu / Latin caption text
+  const text = opts.captionText.trim();
+  if (text) {
+    const hasRtlScript = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text);
+    const hasUrdu = /[\u0679\u067E\u0686\u0688\u0691\u0698\u06BA\u06BE\u06C1\u06CC\u06D2]/.test(text);
+    const dir =
+      opts.captionDirection && opts.captionDirection !== 'auto'
+        ? opts.captionDirection
+        : hasRtlScript
+        ? 'rtl'
+        : 'ltr';
+
+    const fSize = Math.max(20, Math.min(84, opts.captionFontSize));
+    ctx.save();
+    const fontFamily = hasUrdu
+      ? '"Noto Nastaliq Urdu", "IBM Plex Sans Arabic", "Cairo", sans-serif'
+      : '"IBM Plex Sans Arabic", "Cairo", "Plus Jakarta Sans", sans-serif';
+    ctx.font = `800 ${fSize}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.direction = dir;
+    if ('letterSpacing' in ctx) {
+      (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px';
+    }
+    const yPos =
+      opts.captionPosition === 'top'
+        ? Math.max(fSize * 0.72, 46)
+        : opts.captionPosition === 'center'
+        ? size / 2
+        : size - Math.max(fSize * 0.72, 48);
 
     ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     ctx.miterLimit = 2;
     ctx.lineWidth = Math.max(6, Math.round(fSize * 0.22));
     ctx.strokeStyle = opts.captionStrokeColor;
@@ -373,6 +455,8 @@ export function renderStickerToCanvas(
     ctx.fillText(text, size / 2, yPos, size - 32);
     ctx.restore();
   }
+
+  return { fgRgba, width: size, height: size };
 }
 
 export async function exportStickerCanvasBlob(
@@ -381,7 +465,7 @@ export async function exportStickerCanvasBlob(
   webpQuality = 0.88
 ): Promise<Blob> {
   const mime = format === 'webp' ? 'image/webp' : 'image/png';
-  const quality = format === 'webp' ? Math.max(0.3, Math.min(1, webpQuality)) : undefined;
+  const quality = format === 'webp' ? Math.max(0.14, Math.min(1, webpQuality)) : undefined;
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (blob) => {

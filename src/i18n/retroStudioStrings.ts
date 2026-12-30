@@ -1,0 +1,652 @@
+import type { Language } from '../types/tools.ts';
+
+export interface RetroStudioStrings {
+  toolbarSummary: string;
+  loadSample: string;
+  resetAll: string;
+  dropTitle: string;
+  dropSubtitle: string;
+  changeImage: string;
+  looksTitle: string;
+  randomizeBtn: string;
+  copyShareUrl: string;
+  urlCopied: string;
+  intensityLabel: string;
+  animateLoopToggle: string;
+  compareBefore: string;
+  compareAfter: string;
+  maskTitle: string;
+  maskFull: string;
+  maskSubject: string;
+  maskBg: string;
+  maskBrush: string;
+  brushApply: string;
+  brushClear: string;
+  brushReset: string;
+  brushSize: string;
+  aspectLabel: string;
+  aspectOriginal: string;
+  tabDither: string;
+  tabHalftone: string;
+  tabGlitch: string;
+  tabRisoExport: string;
+  ditherEnable: string;
+  ditherAlgorithm: string;
+  ditherPalette: string;
+  ditherStrength: string;
+  ditherContrast: string;
+  customPaletteAdd: string;
+  halftoneEnable: string;
+  halftoneMode: string;
+  modeNewspaper: string;
+  modeLine: string;
+  modeCmyk: string;
+  modeDiamond: string;
+  halftoneFreq: string;
+  halftoneAngle: string;
+  halftoneGain: string;
+  halftoneTransparent: string;
+  inkColor: string;
+  paperColor: string;
+  glitchEnable: string;
+  rgbShift: string;
+  scanlineDisp: string;
+  blockShift: string;
+  jpegArtifact: string;
+  vhsTracking: string;
+  crtCurvature: string;
+  bloomLabel: string;
+  grainLabel: string;
+  risoEnable: string;
+  risoInk1: string;
+  risoInk2: string;
+  risoMisreg: string;
+  risoGrain: string;
+  exportPng: string;
+  exportTransparentPng: string;
+  exportJpg: string;
+  exportWebp: string;
+  exportSvgHalftone: string;
+  exportWebmLoop: string;
+  recordingWebm: string;
+  gpuActiveLabel: string;
+  workerActiveLabel: string;
+}
+
+const AR: RetroStudioStrings = {
+  toolbarSummary: 'استوديو محلي 100% للهافتون، الـ Dither الكلاسيكي، الغليتش، شرائط VHS، والريزوجراف — يعمل عبر WebGL2 وWeb Worker.',
+  loadSample: 'تجربة نموذج',
+  resetAll: 'صورة جديدة',
+  dropTitle: 'اسحب صورة أو الصقها بـ (Ctrl+V) لبدء التصميم',
+  dropSubtitle: 'يدعم PNG وJPG وWebP مع 6 قوالب جاهزة، تدرجات Game Boy/CGA/C64، شبكات CMYK المتجهة SVG، وتصدير WebM متحرك.',
+  changeImage: 'تغيير الصورة',
+  looksTitle: 'معرض المظاهر الجاهزة',
+  randomizeBtn: 'بذرة عشوائية',
+  copyShareUrl: 'نسخ رابط الإعدادات',
+  urlCopied: 'تم نسخ الرابط!',
+  intensityLabel: 'شدة التأثير الإجمالية',
+  animateLoopToggle: 'تشغيل الحركة الحية (60fps)',
+  compareBefore: 'الأصل',
+  compareAfter: 'النتيجة',
+  maskTitle: 'قناع تطبيق التأثير (Layer Mask)',
+  maskFull: 'كامل الصورة',
+  maskSubject: 'العنصر فقط (AI)',
+  maskBg: 'الخلفية فقط (AI)',
+  maskBrush: 'فرشاة يدوية',
+  brushApply: 'فرشاة تطبيق',
+  brushClear: 'فرشاة إزالة',
+  brushReset: 'مسح القناع',
+  brushSize: 'حجم الفرشاة',
+  aspectLabel: 'نسبة العرض',
+  aspectOriginal: 'أصلي',
+  tabDither: 'الديذر والألوان',
+  tabHalftone: 'الهافتون SVG',
+  tabGlitch: 'الغليتش وVHS',
+  tabRisoExport: 'ريزو والتصدير',
+  ditherEnable: 'تفعيل Dithering',
+  ditherAlgorithm: 'خوارزمية التوزيع',
+  ditherPalette: 'لوحة الألوان (حتى 16 لوناً)',
+  ditherStrength: 'قوة الديذر',
+  ditherContrast: 'التباين المسبق',
+  customPaletteAdd: 'إضافة لون مخصص',
+  halftoneEnable: 'تفعيل Halftone',
+  halftoneMode: 'نمط الشبكة النقطية',
+  modeNewspaper: 'نقاط صحيفة',
+  modeLine: 'خطوط مطبوعة',
+  modeCmyk: 'CMYK رباعي مائل',
+  modeDiamond: 'نقاط معينية',
+  halftoneFreq: 'حجم الخلية (التردد)',
+  halftoneAngle: 'زاوية الشبكة',
+  halftoneGain: 'امتلاء النقطة',
+  halftoneTransparent: 'ورق شفاف (للتصدير PNG/SVG)',
+  inkColor: 'لون الحبر',
+  paperColor: 'لون الورق',
+  glitchEnable: 'تفعيل Glitch / VHS / CRT',
+  rgbShift: 'انزياح قنوات RGB',
+  scanlineDisp: 'إزاحة خطوط المسح',
+  blockShift: 'تشويه الكتل (Datamosh)',
+  jpegArtifact: 'ضغط كتل JPEG 8×8',
+  vhsTracking: 'تتبع وضوضاء شريط VHS',
+  crtCurvature: 'انحناء شاشة CRT',
+  bloomLabel: 'توهج الفوسفور',
+  grainLabel: 'تحبب الفيلم',
+  risoEnable: 'طباعة Risograph بلونين',
+  risoInk1: 'الحبر الأول',
+  risoInk2: 'الحبر الثاني',
+  risoMisreg: 'إزاحة تراكب الألوان',
+  risoGrain: 'ملمس حبر الريزو',
+  exportPng: 'تنزيل PNG',
+  exportTransparentPng: 'PNG شفاف',
+  exportJpg: 'تنزيل JPG',
+  exportWebp: 'تنزيل WebP',
+  exportSvgHalftone: 'تصدير SVG متجهي',
+  exportWebmLoop: 'تصدير WebM متحرك',
+  recordingWebm: 'جارٍ تسجيل الحلقة...',
+  gpuActiveLabel: 'WebGL2 نشط',
+  workerActiveLabel: 'معالجة Worker',
+};
+
+const EN: RetroStudioStrings = {
+  toolbarSummary: '100% browser-local Halftone, Classic Dithering, Glitch, VHS & Risograph Studio powered by WebGL2 + Web Worker.',
+  loadSample: 'Load Sample',
+  resetAll: 'New Image',
+  dropTitle: 'Drop an image or paste (Ctrl+V) into the Retro Studio',
+  dropSubtitle: 'Supports PNG, JPG & WebP with 6 one-click looks, Game Boy/CGA/C64 palettes, vector SVG halftone, and animated WebM loops.',
+  changeImage: 'Change Image',
+  looksTitle: 'One-Click Looks Gallery',
+  randomizeBtn: 'Randomize',
+  copyShareUrl: 'Share Look URL',
+  urlCopied: 'Link Copied!',
+  intensityLabel: 'Master Look Intensity',
+  animateLoopToggle: 'Live Motion (60fps)',
+  compareBefore: 'Before',
+  compareAfter: 'After',
+  maskTitle: 'Effect Layer Mask',
+  maskFull: 'Full Image',
+  maskSubject: 'Subject Only (AI)',
+  maskBg: 'Background Only (AI)',
+  maskBrush: 'Paint Mask',
+  brushApply: 'Apply Effect',
+  brushClear: 'Erase Effect',
+  brushReset: 'Reset Brush',
+  brushSize: 'Brush Radius',
+  aspectLabel: 'Aspect Ratio',
+  aspectOriginal: 'Original',
+  tabDither: 'Dither',
+  tabHalftone: 'Halftone',
+  tabGlitch: 'Glitch / VHS',
+  tabRisoExport: 'Riso & Export',
+  ditherEnable: 'Enable Dithering',
+  ditherAlgorithm: 'Algorithm',
+  ditherPalette: 'Palette (up to 16 colors)',
+  ditherStrength: 'Dither Strength',
+  ditherContrast: 'Pre-Contrast',
+  customPaletteAdd: 'Add Custom Color',
+  halftoneEnable: 'Enable Halftone Screen',
+  halftoneMode: 'Screen Pattern',
+  modeNewspaper: 'Newspaper Dots',
+  modeLine: 'Line Screen',
+  modeCmyk: 'Rotated CMYK',
+  modeDiamond: 'Diamond Lattice',
+  halftoneFreq: 'Cell Size / Frequency',
+  halftoneAngle: 'Screen Angle',
+  halftoneGain: 'Dot Gain',
+  halftoneTransparent: 'Transparent Paper (PNG/SVG)',
+  inkColor: 'Ink',
+  paperColor: 'Paper',
+  glitchEnable: 'Enable Glitch / VHS / CRT',
+  rgbShift: 'RGB Channel Shift',
+  scanlineDisp: 'Scanline Displacement',
+  blockShift: 'Datamosh Block Shift',
+  jpegArtifact: 'JPEG 8×8 Artifacts',
+  vhsTracking: 'VHS Tracking & Snow',
+  crtCurvature: 'CRT Curvature & Scanlines',
+  bloomLabel: 'Phosphor Bloom',
+  grainLabel: 'Film Grain',
+  risoEnable: 'Enable Two-Color Risograph',
+  risoInk1: 'Plate 1 Ink',
+  risoInk2: 'Plate 2 Ink',
+  risoMisreg: 'Plate Misregistration',
+  risoGrain: 'Riso Ink Grain',
+  exportPng: 'Download PNG',
+  exportTransparentPng: 'Transparent PNG',
+  exportJpg: 'Download JPG',
+  exportWebp: 'Download WebP',
+  exportSvgHalftone: 'Vector Halftone SVG',
+  exportWebmLoop: 'Animated WebM Loop',
+  recordingWebm: 'Recording Loop...',
+  gpuActiveLabel: 'WebGL2 Active',
+  workerActiveLabel: 'Worker Pipeline',
+};
+
+const ES: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: 'Estudio 100% local de semitonos, Dither retro, Glitch, VHS y Risografía con WebGL2 y Web Worker.',
+  loadSample: 'Cargar ejemplo',
+  resetAll: 'Nueva imagen',
+  dropTitle: 'Arrastra o pega (Ctrl+V) una imagen para aplicar efectos retro',
+  changeImage: 'Cambiar imagen',
+  looksTitle: 'Galería de estilos rápidos',
+  randomizeBtn: 'Semilla aleatoria',
+  copyShareUrl: 'Compartir enlace',
+  urlCopied: '¡Copiado!',
+  maskTitle: 'Máscara de capa',
+  maskFull: 'Imagen completa',
+  maskSubject: 'Solo sujeto (IA)',
+  maskBg: 'Solo fondo (IA)',
+  maskBrush: 'Pincel manual',
+  tabDither: 'Dither',
+  tabHalftone: 'Semitono',
+  tabGlitch: 'Glitch / VHS',
+  tabRisoExport: 'Riso y Exportar',
+  exportPng: 'Descargar PNG',
+  exportTransparentPng: 'PNG Transparente',
+  exportJpg: 'Descargar JPG',
+  exportWebp: 'Descargar WebP',
+  exportSvgHalftone: 'SVG Semitono',
+  exportWebmLoop: 'WebM Animado',
+};
+
+const FR: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: 'Studio 100 % local : trame demi-teinte, Dithering rétro, Glitch, VHS et Risographie avec WebGL2 & Web Worker.',
+  loadSample: 'Charger un exemple',
+  resetAll: 'Nouvelle image',
+  dropTitle: 'Glissez ou collez (Ctrl+V) une image dans le studio rétro',
+  changeImage: 'Changer l’image',
+  looksTitle: 'Galerie de looks en un clic',
+  randomizeBtn: 'Aléatoire',
+  copyShareUrl: 'Partager le lien',
+  urlCopied: 'Lien copié !',
+  maskTitle: 'Masque de calque',
+  maskFull: 'Image entière',
+  maskSubject: 'Sujet uniquement (IA)',
+  maskBg: 'Arrière-plan (IA)',
+  maskBrush: 'Pinceau manuel',
+  tabDither: 'Tramage',
+  tabHalftone: 'Demi-teinte',
+  tabGlitch: 'Glitch / VHS',
+  tabRisoExport: 'Riso & Export',
+  exportPng: 'Télécharger PNG',
+  exportTransparentPng: 'PNG Transparent',
+  exportJpg: 'Télécharger JPG',
+  exportWebp: 'Télécharger WebP',
+  exportSvgHalftone: 'SVG Demi-teinte',
+  exportWebmLoop: 'WebM Animé',
+};
+
+const DE: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: '100 % lokales Raster-, Dither-, Glitch-, VHS- & Risografie-Studio mit WebGL2 & Web Worker.',
+  loadSample: 'Beispiel laden',
+  resetAll: 'Neues Bild',
+  dropTitle: 'Bild ablegen oder einfügen (Ctrl+V) für Retro-Effekte',
+  changeImage: 'Bild ändern',
+  looksTitle: 'Ein-Klick-Look-Galerie',
+  randomizeBtn: 'Zufall',
+  copyShareUrl: 'Link teilen',
+  urlCopied: 'Link kopiert!',
+  maskTitle: 'Ebenenmaske',
+  maskFull: 'Gesamtes Bild',
+  maskSubject: 'Nur Motiv (KI)',
+  maskBg: 'Nur Hintergrund (KI)',
+  maskBrush: 'Pinselmaske',
+  tabDither: 'Dither',
+  tabHalftone: 'Halbton',
+  tabGlitch: 'Glitch / VHS',
+  tabRisoExport: 'Riso & Export',
+  exportPng: 'PNG laden',
+  exportTransparentPng: 'Transparentes PNG',
+  exportJpg: 'JPG laden',
+  exportWebp: 'WebP laden',
+  exportSvgHalftone: 'Vektor-SVG Raster',
+  exportWebmLoop: 'Animiertes WebM',
+};
+
+const PT: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: 'Estúdio 100% local de Meio-tom, Dither retrô, Glitch, VHS e Risografia via WebGL2 e Web Worker.',
+  loadSample: 'Carregar exemplo',
+  resetAll: 'Nova imagem',
+  dropTitle: 'Solte ou cole (Ctrl+V) uma imagem no estúdio retrô',
+  changeImage: 'Trocar imagem',
+  looksTitle: 'Galeria de visuais rápidos',
+  randomizeBtn: 'Aleatório',
+  copyShareUrl: 'Copiar link',
+  urlCopied: 'Link copiado!',
+  maskTitle: 'Máscara de camada',
+  maskFull: 'Imagem inteira',
+  maskSubject: 'Apenas sujeito (IA)',
+  maskBg: 'Apenas fundo (IA)',
+  maskBrush: 'Pincel manual',
+  tabDither: 'Dither',
+  tabHalftone: 'Meio-tom',
+  tabGlitch: 'Glitch / VHS',
+  tabRisoExport: 'Riso e Exportar',
+  exportPng: 'Baixar PNG',
+  exportTransparentPng: 'PNG Transparente',
+  exportJpg: 'Baixar JPG',
+  exportWebp: 'Baixar WebP',
+  exportSvgHalftone: 'SVG Vetorial',
+  exportWebmLoop: 'WebM Animado',
+};
+
+const IT: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: 'Studio 100% locale per retino mezzatinta, Dither retrò, Glitch, VHS e Risograph con WebGL2 e Web Worker.',
+  loadSample: 'Carica esempio',
+  resetAll: 'Nuova immagine',
+  dropTitle: 'Trascina o incolla (Ctrl+V) un’immagine nello studio retrò',
+  changeImage: 'Cambia immagine',
+  looksTitle: 'Galleria look rapidi',
+  randomizeBtn: 'Casuale',
+  copyShareUrl: 'Condividi link',
+  urlCopied: 'Link copiato!',
+  maskTitle: 'Maschera livello',
+  maskFull: 'Intera immagine',
+  maskSubject: 'Solo soggetto (IA)',
+  maskBg: 'Solo sfondo (IA)',
+  maskBrush: 'Pennello manuale',
+  exportPng: 'Scarica PNG',
+  exportTransparentPng: 'PNG Trasparente',
+  exportJpg: 'Scarica JPG',
+  exportWebp: 'Scarica WebP',
+  exportSvgHalftone: 'SVG Mezzatinta',
+  exportWebmLoop: 'WebM Animato',
+};
+
+const RU: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: 'Локальная студия дитеринга, полутонового растра, глитча, VHS и ризографии на WebGL2 и Web Worker.',
+  loadSample: 'Загрузить пример',
+  resetAll: 'Новое фото',
+  dropTitle: 'Перетащите фото или вставьте (Ctrl+V) для ретро-обработки',
+  changeImage: 'Сменить фото',
+  looksTitle: 'Галерея готовых стилей',
+  randomizeBtn: 'Случайный стиль',
+  copyShareUrl: 'Копировать ссылку',
+  urlCopied: 'Ссылка скопирована!',
+  maskTitle: 'Маска слоя',
+  maskFull: 'Всё фото',
+  maskSubject: 'Только объект (ИИ)',
+  maskBg: 'Только фон (ИИ)',
+  maskBrush: 'Кисть маски',
+  tabDither: 'Дитеринг',
+  tabHalftone: 'Растр',
+  tabGlitch: 'Глитч / VHS',
+  tabRisoExport: 'Ризо и Экспорт',
+  exportPng: 'Скачать PNG',
+  exportTransparentPng: 'Прозрачный PNG',
+  exportJpg: 'Скачать JPG',
+  exportWebp: 'Скачать WebP',
+  exportSvgHalftone: 'Векторный SVG',
+  exportWebmLoop: 'Анимация WebM',
+};
+
+const ZH: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: '100% 本地复古抖动、半色调网点、故障 Glitch、VHS 录像带与孔版印刷工作室（WebGL2 + Web Worker）。',
+  loadSample: '加载示例',
+  resetAll: '新图片',
+  dropTitle: '拖放图片或按 Ctrl+V 粘贴开始复古特效创作',
+  changeImage: '更换图片',
+  looksTitle: '一键滤镜风格库',
+  randomizeBtn: '随机种子',
+  copyShareUrl: '分享参数链接',
+  urlCopied: '已复制链接!',
+  maskTitle: '效果蒙版',
+  maskFull: '整张图片',
+  maskSubject: '仅前景主体 (AI)',
+  maskBg: '仅背景 (AI)',
+  maskBrush: '画笔涂抹',
+  tabDither: '抖动算法',
+  tabHalftone: '半色调网点',
+  tabGlitch: '故障 / VHS',
+  tabRisoExport: '孔版与导出',
+  exportPng: '下载 PNG',
+  exportTransparentPng: '透明背景 PNG',
+  exportJpg: '下载 JPG',
+  exportWebp: '下载 WebP',
+  exportSvgHalftone: '矢量 SVG 网点',
+  exportWebmLoop: 'WebM 循环动画',
+};
+
+const JA: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: 'WebGL2 + Web Worker で動く100%ローカルのディザ・ハーフトーン・グリッチ・VHS・リソグラフ工房。',
+  loadSample: 'サンプル読込',
+  resetAll: '新規画像',
+  dropTitle: '画像をドロップまたは貼り付け (Ctrl+V) してレトロ加工',
+  changeImage: '画像変更',
+  looksTitle: 'ワンクリックスタイル',
+  randomizeBtn: 'ランダム生成',
+  copyShareUrl: '設定URLをコピー',
+  urlCopied: 'コピー完了!',
+  maskTitle: 'エフェクトマスク',
+  maskFull: '画像全体',
+  maskSubject: '被写体のみ (AI)',
+  maskBg: '背景のみ (AI)',
+  maskBrush: 'ブラシマスク',
+  exportPng: 'PNG 保存',
+  exportTransparentPng: '透過 PNG 保存',
+  exportJpg: 'JPG 保存',
+  exportWebp: 'WebP 保存',
+  exportSvgHalftone: 'ベクター SVG 網点',
+  exportWebmLoop: 'WebM ループ動画',
+};
+
+const KO: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: 'WebGL2 + Web Worker 기반 100% 로컬 레트로 디더링 · 하프톤 · 글리치 · VHS · 리소그래프 스튜디오.',
+  loadSample: '샘플 불러오기',
+  resetAll: '새 이미지',
+  dropTitle: '이미지를 끌어다 놓거나 붙여넣기(Ctrl+V) 하세요',
+  changeImage: '이미지 변경',
+  looksTitle: '원클릭 룩 갤러리',
+  randomizeBtn: '랜덤 시드',
+  copyShareUrl: '설정 링크 복사',
+  urlCopied: '링크 복사됨!',
+  maskTitle: '레이어 마스크',
+  maskFull: '전체 이미지',
+  maskSubject: '피사체만 (AI)',
+  maskBg: '배경만 (AI)',
+  maskBrush: '브러시 마스크',
+  exportPng: 'PNG 저장',
+  exportTransparentPng: '투명 PNG 저장',
+  exportJpg: 'JPG 저장',
+  exportWebp: 'WebP 저장',
+  exportSvgHalftone: '벡터 하프톤 SVG',
+  exportWebmLoop: 'WebM 루프 영상',
+};
+
+const HI: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: 'WebGL2 और Web Worker द्वारा संचालित 100% लोकल रेट्रो डिथर, हाफ़टोन, ग्लिच, VHS और रिसोग्राफ़ स्टूडियो।',
+  loadSample: 'सैंपल लोड करें',
+  resetAll: 'नई इमेज',
+  dropTitle: 'रेट्रो इफ़ेक्ट के लिए इमेज छोड़ें या पेस्ट करें (Ctrl+V)',
+  changeImage: 'इमेज बदलें',
+  looksTitle: 'वन-क्लिक लुक्स गैलरी',
+  randomizeBtn: 'रैंडमाइज़',
+  copyShareUrl: 'लिंक शेयर करें',
+  urlCopied: 'लिंक कॉपी हुआ!',
+  maskTitle: 'इफ़ेक्ट लेयर मास्क',
+  maskFull: 'पूरी इमेज',
+  maskSubject: 'केवल मुख्य विषय (AI)',
+  maskBg: 'केवल बैकग्राउंड (AI)',
+  maskBrush: 'ब्रश मास्क',
+  exportPng: 'PNG डाउनलोड',
+  exportTransparentPng: 'पारदर्शी PNG',
+  exportJpg: 'JPG डाउनलोड',
+  exportWebp: 'WebP डाउनलोड',
+  exportSvgHalftone: 'वेक्टर हाफ़टोन SVG',
+  exportWebmLoop: 'एनिमेटेड WebM',
+};
+
+const BN: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: 'WebGL2 ও Web Worker চালিত ১০০% লোকাল রেট্রো ডিথার, হাফটোন, গ্লিচ, VHS ও রিসোগ্রাফ স্টুডিও।',
+  loadSample: 'নমুনা দেখুন',
+  resetAll: 'নতুন ছবি',
+  dropTitle: 'রেট্রো এফেক্ট দিতে ছবি ছাড়ুন বা পেস্ট করুন (Ctrl+V)',
+  changeImage: 'ছবি বদলান',
+  looksTitle: 'ওয়ান-ক্লিক লুক গ্যালারি',
+  randomizeBtn: 'র‍্যান্ডমাইজ',
+  copyShareUrl: 'লিঙ্ক শেয়ার করুন',
+  urlCopied: 'লিঙ্ক কপি হয়েছে!',
+  maskTitle: 'লেয়ার মাস্ক',
+  maskFull: 'পুরো ছবি',
+  maskSubject: 'শুধু সাবজেক্ট (AI)',
+  maskBg: 'শুধু ব্যাকগ্রাউন্ড (AI)',
+  maskBrush: 'ব্রাশ মাস্ক',
+  exportPng: 'PNG ডাউনলোড',
+  exportTransparentPng: 'স্বচ্ছ PNG',
+  exportJpg: 'JPG ডাউনলোড',
+  exportWebp: 'WebP ডাউনলোড',
+  exportSvgHalftone: 'ভেক্টর হাফটোন SVG',
+  exportWebmLoop: 'অ্যানিমেটেড WebM',
+};
+
+const TR: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: 'WebGL2 ve Web Worker destekli %100 yerel Retro Dither, Halftone, Glitch, VHS ve Risografi Stüdyosu.',
+  loadSample: 'Örnek Yükle',
+  resetAll: 'Yeni Görsel',
+  dropTitle: 'Retro efektler için görsel bırakın veya yapıştırın (Ctrl+V)',
+  changeImage: 'Görseli Değiştir',
+  looksTitle: 'Tek Tıkla Görünüm Galerisi',
+  randomizeBtn: 'Rastgele Tohum',
+  copyShareUrl: 'Bağlantıyı Paylaş',
+  urlCopied: 'Kopyalandı!',
+  maskTitle: 'Katman Maskesi',
+  maskFull: 'Tüm Görsel',
+  maskSubject: 'Yalnızca Özne (AI)',
+  maskBg: 'Yalnızca Arka Plan (AI)',
+  maskBrush: 'Fırça Maskesi',
+  exportPng: 'PNG İndir',
+  exportTransparentPng: 'Şeffaf PNG',
+  exportJpg: 'JPG İndir',
+  exportWebp: 'WebP İndir',
+  exportSvgHalftone: 'Vektörel SVG',
+  exportWebmLoop: 'Hareketli WebM',
+};
+
+const ID: RetroStudioStrings = {
+  ...EN,
+  toolbarSummary: 'Studio 100% lokal untuk Dither Retro, Halftone, Glitch, VHS & Risograph dengan WebGL2 + Web Worker.',
+  loadSample: 'Muat Contoh',
+  resetAll: 'Gambar Baru',
+  dropTitle: 'Seret gambar atau tempel (Ctrl+V) ke Studio Retro',
+  changeImage: 'Ganti Gambar',
+  looksTitle: 'Galeri Tampilan Instan',
+  randomizeBtn: 'Acak Seed',
+  copyShareUrl: 'Salin Tautan',
+  urlCopied: 'Tautan Disalin!',
+  maskTitle: 'Masker Lapisan',
+  maskFull: 'Seluruh Gambar',
+  maskSubject: 'Hanya Subjek (AI)',
+  maskBg: 'Hanya Latar (AI)',
+  maskBrush: 'Kuas Manual',
+  exportPng: 'Unduh PNG',
+  exportTransparentPng: 'PNG Transparan',
+  exportJpg: 'Unduh JPG',
+  exportWebp: 'Unduh WebP',
+  exportSvgHalftone: 'SVG Halftone Vektor',
+  exportWebmLoop: 'Video Loop WebM',
+};
+
+const UR: RetroStudioStrings = {
+  toolbarSummary: 'WebGL2 اور Web Worker پر مبنی 100% مقامی ہاف ٹون، ڈیدر، گلیچ، VHS اور رسوگراف اسٹوڈیو۔',
+  loadSample: 'نمونہ لوڈ کریں',
+  resetAll: 'نئی تصویر',
+  dropTitle: 'ریٹرو ایفیکٹس کے لیے تصویر ڈراپ کریں یا (Ctrl+V) سے پیسٹ کریں',
+  dropSubtitle: 'PNG، JPG اور WebP کے ساتھ 6 فوری اسٹائلز، Game Boy/CGA/C64 پیلیٹس، ویکٹر SVG ہاف ٹون اور WebM اینیمیشن۔',
+  changeImage: 'تصویر بدلیں',
+  looksTitle: 'فوری اسٹائل گیلری',
+  randomizeBtn: 'بے ترتیب سیڈ',
+  copyShareUrl: 'سیٹنگز لنک شیئر کریں',
+  urlCopied: 'لنک کاپی ہوگیا!',
+  intensityLabel: 'مجموعی اثر کی شدت',
+  animateLoopToggle: 'لائیو موشن (60fps)',
+  compareBefore: 'پہلے',
+  compareAfter: 'بعد میں',
+  maskTitle: 'اثر کا ماسک (Layer Mask)',
+  maskFull: 'پوری تصویر',
+  maskSubject: 'صرف مرکزی موضوع (AI)',
+  maskBg: 'صرف پس منظر (AI)',
+  maskBrush: 'دستی برش ماسک',
+  brushApply: 'اثر لگائیں',
+  brushClear: 'اثر مٹائیں',
+  brushReset: 'ماسک صاف کریں',
+  brushSize: 'برش کا سائز',
+  aspectLabel: 'تناسب (Aspect Ratio)',
+  aspectOriginal: 'اصل',
+  tabDither: 'ڈیدر اور رنگ',
+  tabHalftone: 'ہاف ٹون SVG',
+  tabGlitch: 'گلیچ و VHS',
+  tabRisoExport: 'رسو اور ایکسپورٹ',
+  ditherEnable: 'ڈیدرنگ فعال کریں',
+  ditherAlgorithm: 'الگورتھم',
+  ditherPalette: 'رنگ پیلیٹ (16 تک)',
+  ditherStrength: 'ڈیدر کی طاقت',
+  ditherContrast: 'تضاد (Contrast)',
+  customPaletteAdd: 'اپنا رنگ شامل کریں',
+  halftoneEnable: 'ہاف ٹون اسکرین فعال کریں',
+  halftoneMode: 'نقطوں کا نمونہ',
+  modeNewspaper: 'اخباری نقطے',
+  modeLine: 'لائن اسکرین',
+  modeCmyk: 'گھوما ہوا CMYK',
+  modeDiamond: 'ہیرے کے نقطے',
+  halftoneFreq: 'خلیے کا سائز',
+  halftoneAngle: 'زاویہ',
+  halftoneGain: 'نقطے کا پھیلاؤ',
+  halftoneTransparent: 'شفاف کاغذ (PNG/SVG)',
+  inkColor: 'سیاہی',
+  paperColor: 'کاغذ',
+  glitchEnable: 'گلیچ / VHS / CRT فعال کریں',
+  rgbShift: 'RGB رنگوں کی منتقلی',
+  scanlineDisp: 'اسکین لائن ہٹاؤ',
+  blockShift: 'ڈیٹاموش بلاک شفٹ',
+  jpegArtifact: 'JPEG 8×8 بلاک اثر',
+  vhsTracking: 'VHS ٹریکنگ اور شور',
+  crtCurvature: 'CRT اسکرین کا خم',
+  bloomLabel: 'فاسفور چمک',
+  grainLabel: 'فلم گرین',
+  risoEnable: 'دو رنگوں کا Risograph پرنٹ',
+  risoInk1: 'پہلی سیاہی',
+  risoInk2: 'دوسری سیاہی',
+  risoMisreg: 'پلیٹوں کا فرق',
+  risoGrain: 'رسو دانہ دار',
+  exportPng: 'PNG ڈاؤن لوڈ',
+  exportTransparentPng: 'شفاف PNG',
+  exportJpg: 'JPG ڈاؤن لوڈ',
+  exportWebp: 'WebP ڈاؤن لوڈ',
+  exportSvgHalftone: 'ویکٹر ہاف ٹون SVG',
+  exportWebmLoop: 'متحرک WebM لوپ',
+  recordingWebm: 'لوپ ریکارڈ ہو رہا ہے...',
+  gpuActiveLabel: 'WebGL2 فعال',
+  workerActiveLabel: 'Worker انجن',
+};
+
+export const RETRO_STUDIO_STRINGS: Record<Language, RetroStudioStrings> = {
+  ar: AR,
+  en: EN,
+  es: ES,
+  fr: FR,
+  de: DE,
+  pt: PT,
+  it: IT,
+  ru: RU,
+  zh: ZH,
+  ja: JA,
+  ko: KO,
+  hi: HI,
+  bn: BN,
+  tr: TR,
+  id: ID,
+  ur: UR,
+};
+
+export function getRetroStudioStrings(lang: Language): RetroStudioStrings {
+  return RETRO_STUDIO_STRINGS[lang] ?? EN;
+}
