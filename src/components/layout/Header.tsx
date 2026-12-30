@@ -14,6 +14,7 @@ import { openQuickSearchModal } from '../search/QuickSearchModal.tsx';
 import { BrandLogoMark } from './BrandLogoMark.tsx';
 import { PWAInstallButton } from '../pwa/PWAInstallButton.tsx';
 import { EcosystemAppSwitcher } from './EcosystemAppSwitcher.tsx';
+import { prefetchRouteForPath } from '../../lib/routePrefetch.ts';
 
 export function Header() {
   const { lang, setLang, theme, toggleTheme, t, ui } = useApp();
@@ -100,6 +101,8 @@ export function Header() {
               <Link
                 key={item.to}
                 to={targetHref}
+                onPointerEnter={() => prefetchRouteForPath(item.to)}
+                onFocus={() => prefetchRouteForPath(item.to)}
                 className={`header-nav-link whitespace-nowrap shrink-0 underline-offset-4 ${
                   active ? 'header-nav-link--active' : ''
                 }`}
@@ -113,6 +116,8 @@ export function Header() {
         <div className="flex items-center shrink-0">
           <Link
             to={prefixHref('/resize-image')}
+            onPointerEnter={() => prefetchRouteForPath('/resize-image')}
+            onFocus={() => prefetchRouteForPath('/resize-image')}
             className="inline-flex min-h-[40px] items-center justify-center rounded-lg brand-gradient px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
           >
             {ui.openEditor}
@@ -133,6 +138,8 @@ export function Header() {
                 <Link
                   key={item.to}
                   to={prefixHref(item.to)}
+                  onPointerEnter={() => prefetchRouteForPath(item.to)}
+                  onFocus={() => prefetchRouteForPath(item.to)}
                   className={`header-nav-link whitespace-nowrap shrink-0 ${
                     active ? 'header-nav-link--active' : ''
                   }`}

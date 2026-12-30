@@ -16,6 +16,7 @@ import {
 import { useApp } from '../../context/AppContext.tsx';
 import { SVG_VECTORIZER_STRINGS } from '../../i18n/svgVectorizerStrings.ts';
 import { buildDxfFromVectorResult } from '../../lib/svgVectorizer/vectorizerCore.ts';
+import { sanitizePreviewSvg } from '../../lib/previewSanitizer.ts';
 import {
   DEFAULT_VECTORIZER_OPTIONS,
   applyCutPresetOptions,
@@ -117,7 +118,8 @@ export const SvgVectorizerWorkbench: React.FC = () => {
       setSvgPreviewUrl('');
       return;
     }
-    const blob = new Blob([result.svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+    const safeSvg = sanitizePreviewSvg(result.svgMarkup);
+    const blob = new Blob([safeSvg], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     setSvgPreviewUrl(url);
     return () => URL.revokeObjectURL(url);

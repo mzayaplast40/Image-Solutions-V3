@@ -26,6 +26,7 @@ import {
   type SignatureDirection,
   type SignatureTemplateId,
 } from '../../lib/emailSignatureEngine.ts';
+import { sanitizePreviewHtml } from '../../lib/previewSanitizer.ts';
 
 const BRAND_COLORS = ['#7c3aed', '#0ea5e9', '#059669', '#dc2626', '#d97706', '#0f172a', '#db2777'];
 
@@ -72,7 +73,10 @@ export function EmailSignatureGeneratorWorkbench() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [showCode, setShowCode] = useState(false);
 
-  const signatureHtml = useMemo(() => buildEmailSignatureHtml(state), [state]);
+  const signatureHtml = useMemo(
+    () => sanitizePreviewHtml(buildEmailSignatureHtml(state)),
+    [state]
+  );
   const signaturePlain = useMemo(() => buildEmailSignaturePlainText(state), [state]);
 
   const update = <K extends keyof EmailSignatureState>(key: K, value: EmailSignatureState[K]) => {

@@ -594,7 +594,6 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
   const section = tool ? SECTIONS.find((s) => s.id === tool.section) : undefined;
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     if (tool && section && typeof window !== 'undefined') {
       const effectiveLang = forcedLang ?? lang;
       const seoLocale = seoConfig ? (effectiveLang === 'ar' ? seoConfig.ar : seoConfig.en) : null;

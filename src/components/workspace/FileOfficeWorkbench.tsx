@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { formatBytes } from '../../lib/imageEngine.ts';
+import { sanitizePreviewHtml } from '../../lib/previewSanitizer.ts';
 import type { FileOfficeMode } from '../../lib/fileOfficeEngine.ts';
 import { decodeTextBytesSmart } from '../../lib/multilingualTextEngine.ts';
 import {
@@ -651,7 +652,7 @@ export function FileOfficeWorkbench({ initialMode = 'office-pdf-images' }: FileO
                   <iframe
                     title="Sanitized HTML Preview"
                     sandbox=""
-                    srcDoc={officeResult.previewHtml}
+                    srcDoc={sanitizePreviewHtml(officeResult.previewHtml)}
                     className="h-[360px] w-full rounded-xl border border-[var(--border-subtle)] bg-white"
                   />
                 ) : (

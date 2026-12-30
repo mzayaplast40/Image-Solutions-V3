@@ -1,6 +1,8 @@
+import { memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { extractLangPrefix, isRtlLanguage } from '../../i18n/languages.ts';
 import { getLocalizedTool, TOOL_STATUS_LABELS } from '../../i18n/toolCatalogTranslations.ts';
+import { loadToolPage } from '../../lib/routePrefetch.ts';
 import {
   AlignRight,
   AppWindow,
@@ -196,8 +198,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Eye,
 };
 
-export function ToolCard({ tool, langPrefix }: { tool: ToolDefinition; langPrefix?: Language }) {
-  const { lang, t, ui, isFavorite, toggleFavorite } = useApp();
+export const ToolCard = memo(function ToolCard({ tool, langPrefix }: { tool: ToolDefinition; langPrefix?: Language }) {
+  const { lang, ui, isFavorite, toggleFavorite } = useApp();
   const location = useLocation();
   const detectedPrefix: Language | undefined =
     langPrefix ??
@@ -212,6 +214,8 @@ export function ToolCard({ tool, langPrefix }: { tool: ToolDefinition; langPrefi
   return (
     <Link
       to={getToolSeoHref(tool, detectedPrefix)}
+      onPointerEnter={() => { void loadToolPage(); }}
+      onFocus={() => { void loadToolPage(); }}
       className="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-[border-color,background-color,box-shadow] duration-200 hover:border-[var(--btn-primary)]/45 hover:bg-[var(--bg-elevated)] hover:shadow-[0_8px_22px_-12px_rgba(111,13,192,0.14)]"
     >
       <div>
@@ -333,4 +337,4 @@ export function ToolCard({ tool, langPrefix }: { tool: ToolDefinition; langPrefi
       </div>
     </Link>
   );
-}
+});

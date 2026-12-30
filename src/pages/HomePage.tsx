@@ -19,6 +19,7 @@ import {
   TOOL_STATUS_LABELS,
 } from '../i18n/toolCatalogTranslations.ts';
 import { applyPageSeo, buildHomeStructuredData } from '../lib/seo.ts';
+import { loadSectionPage, loadToolPage } from '../lib/routePrefetch.ts';
 import { SECTIONS, TOOLS } from '../registry/tools.ts';
 import type { Language, SectionId } from '../types/tools.ts';
 import heroStudioImg from '../assets/images/hero_madymax_studio_1797357889781.jpg';
@@ -107,6 +108,8 @@ const FEATURED_TOOL_ORDER = [
   'svg-background-pattern',
 ];
 
+const FEATURED_RANK_MAP = new Map(FEATURED_TOOL_ORDER.map((id, idx) => [id, idx]));
+
 interface HomePageProps {
   forcedLang?: Language;
 }
@@ -156,12 +159,32 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
       return true;
     });
   }, []);
-  const imageCount = useMemo(() => activeTools.filter((t) => t.section === 'image').length, [activeTools]);
-  const pdfCount = useMemo(() => activeTools.filter((t) => t.section === 'pdf').length, [activeTools]);
-  const fileCount = useMemo(() => activeTools.filter((t) => t.section === 'file').length, [activeTools]);
-  const textCount = useMemo(() => activeTools.filter((t) => t.section === 'text').length, [activeTools]);
-  const excelCount = useMemo(() => activeTools.filter((t) => t.section === 'excel').length, [activeTools]);
-  const colorDesignCount = useMemo(() => activeTools.filter((t) => t.section === 'color-design').length, [activeTools]);
+  const {
+    imageCount,
+    pdfCount,
+    fileCount,
+    textCount,
+    excelCount,
+    colorDesignCount,
+  } = useMemo(() => {
+    const counts = {
+      imageCount: 0,
+      pdfCount: 0,
+      fileCount: 0,
+      textCount: 0,
+      excelCount: 0,
+      colorDesignCount: 0,
+    };
+    for (const tool of activeTools) {
+      if (tool.section === 'image') counts.imageCount += 1;
+      else if (tool.section === 'pdf') counts.pdfCount += 1;
+      else if (tool.section === 'file') counts.fileCount += 1;
+      else if (tool.section === 'text') counts.textCount += 1;
+      else if (tool.section === 'excel') counts.excelCount += 1;
+      else if (tool.section === 'color-design') counts.colorDesignCount += 1;
+    }
+    return counts;
+  }, [activeTools]);
 
   const toolById = useMemo(() => new Map(TOOLS.map((tool) => [tool.id, tool])), []);
   const favoriteTools = useMemo(
@@ -175,10 +198,9 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
 
   const divisionTools = useMemo(() => {
     if (activeDivision === 'all') {
-      const rankMap = new Map(FEATURED_TOOL_ORDER.map((id, idx) => [id, idx]));
       return [...activeTools].sort((a, b) => {
-        const ra = rankMap.get(a.id) ?? Number.MAX_SAFE_INTEGER;
-        const rb = rankMap.get(b.id) ?? Number.MAX_SAFE_INTEGER;
+        const ra = FEATURED_RANK_MAP.get(a.id) ?? Number.MAX_SAFE_INTEGER;
+        const rb = FEATURED_RANK_MAP.get(b.id) ?? Number.MAX_SAFE_INTEGER;
         return ra - rb;
       });
     }
@@ -245,6 +267,8 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <Link
                   to={forcedLang ? `/${forcedLang}/resize-image` : '/resize-image'}
+                  onPointerEnter={() => { void loadToolPage(); }}
+                  onFocus={() => { void loadToolPage(); }}
                   className="inline-flex min-h-[46px] items-center gap-2 rounded-lg brand-gradient px-6 py-2.5 text-sm font-bold text-white hover:opacity-90"
                 >
                   <span>{ui.heroPrimaryCta}</span>
@@ -252,6 +276,8 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
                 </Link>
                 <Link
                   to={forcedLang ? `/${forcedLang}/ai-image-generator` : '/ai-image-generator'}
+                  onPointerEnter={() => { void loadToolPage(); }}
+                  onFocus={() => { void loadToolPage(); }}
                   className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
                 >
                   <span>{ui.heroSecondaryCta}</span>
@@ -266,6 +292,8 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
                   <img
                     src={heroStudioImg}
                     alt={t('استوديو معالجة الصور والأدوات في Image Solutions – حلول الصور', 'Image Solutions digital media workspace')}
+                    fetchPriority="high"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgFailed(true)}
                     className="h-full w-full object-cover object-center"
@@ -407,6 +435,8 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
               <Link
                 key={sec.id}
                 to={prefixHref(`/sections/${sec.id}`)}
+                onPointerEnter={() => { void loadSectionPage(); }}
+                onFocus={() => { void loadSectionPage(); }}
                 onPointerMove={(event) => {
                   const rect = event.currentTarget.getBoundingClientRect();
                   const x = event.clientX - rect.left;
@@ -460,7 +490,11 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
       />
 
       {/* Active Platform Solutions Catalog (Featured 12 + Filter & Show More) */}
-      <section id="tools-catalog" className="mx-auto max-w-[1280px] px-4 pt-16 md:px-8">
+      <section
+        id="tools-catalog"
+        className="mx-auto max-w-[1280px] px-4 pt-16 md:px-8"
+        style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 720px' }}
+      >
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
           <div>
             <h2 className="text-2xl md:text-3xl font-bold text-[var(--text-primary)]">

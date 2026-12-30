@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { formatBytes } from '../../lib/imageEngine.ts';
+import { sanitizePreviewHtml } from '../../lib/previewSanitizer.ts';
 import {
   buildSampleSimpleFiles,
   convertCsvToJson,
@@ -1069,7 +1070,7 @@ export function FileSimpleWorkbench({ initialMode = 'csv-json' }: FileSimpleWork
                 <iframe
                   title={t('معاينة HTML المعزولة', 'Sandboxed HTML Preview')}
                   sandbox=""
-                  srcDoc={mdHtmlRes?.fullHtmlDocument ?? ''}
+                  srcDoc={sanitizePreviewHtml(mdHtmlRes?.fullHtmlDocument ?? '')}
                   className="h-[310px] w-full rounded-xl border border-[var(--border-subtle)] bg-white"
                 />
               )}

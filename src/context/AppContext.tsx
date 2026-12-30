@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   UI_STRINGS,
   getLanguageMeta,
@@ -138,11 +138,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  const setLang = (next: Language) => setLangState(next);
-  const toggleLang = () => setLangState((prev) => (prev === 'ar' ? 'en' : 'ar'));
+  const setLang = useCallback((next: Language) => setLangState(next), []);
+  const toggleLang = useCallback(() => setLangState((prev) => (prev === 'ar' ? 'en' : 'ar')), []);
 
-  const setTheme = (next: ThemeMode) => setThemeState(next);
-  const toggleTheme = () => setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const setTheme = useCallback((next: ThemeMode) => setThemeState(next), []);
+  const toggleTheme = useCallback(() => setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark')), []);
 
   const t = useCallback((ar: string, en: string) => (lang === 'ar' ? ar : en), [lang]);
 
@@ -171,9 +171,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
+  const favoriteToolSet = useMemo(() => new Set(favoriteToolIds), [favoriteToolIds]);
+
   const isFavorite = useCallback(
-    (toolId: string) => favoriteToolIds.includes(toolId),
-    [favoriteToolIds]
+    (toolId: string) => favoriteToolSet.has(toolId),
+    [favoriteToolSet]
   );
 
   const recordRecentTool = useCallback((toolId: string) => {
@@ -255,36 +257,58 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const ui = UI_STRINGS[lang] ?? UI_STRINGS.en;
 
-  return (
-    <AppContext.Provider
-      value={{
-        lang,
-        setLang,
-        toggleLang,
-        theme,
-        setTheme,
-        toggleTheme,
-        t,
-        ui,
-        favoriteToolIds,
-        recentToolIds,
-        toggleFavorite,
-        isFavorite,
-        recordRecentTool,
-        clearRecentTools,
-        pendingDroppedFile,
-        setPendingDroppedFile,
-        consumePendingDroppedFile,
-        lastToolOutput,
-        setActiveToolId,
-        recordToolOutput,
-        clearToolOutput,
-        stageChainFile,
-      }}
-    >
-      {children}
-    </AppContext.Provider>
+  const contextValue = useMemo<AppContextValue>(
+    () => ({
+      lang,
+      setLang,
+      toggleLang,
+      theme,
+      setTheme,
+      toggleTheme,
+      t,
+      ui,
+      favoriteToolIds,
+      recentToolIds,
+      toggleFavorite,
+      isFavorite,
+      recordRecentTool,
+      clearRecentTools,
+      pendingDroppedFile,
+      setPendingDroppedFile,
+      consumePendingDroppedFile,
+      lastToolOutput,
+      setActiveToolId,
+      recordToolOutput,
+      clearToolOutput,
+      stageChainFile,
+    }),
+    [
+      lang,
+      setLang,
+      toggleLang,
+      theme,
+      setTheme,
+      toggleTheme,
+      t,
+      ui,
+      favoriteToolIds,
+      recentToolIds,
+      toggleFavorite,
+      isFavorite,
+      recordRecentTool,
+      clearRecentTools,
+      pendingDroppedFile,
+      setPendingDroppedFile,
+      consumePendingDroppedFile,
+      lastToolOutput,
+      setActiveToolId,
+      recordToolOutput,
+      clearToolOutput,
+      stageChainFile,
+    ]
   );
+
+  return <AppContext.Provider value={contextValue}>{children}</AppContext.Provider>;
 }
 
 export function useApp() {

@@ -54,6 +54,8 @@ async function startServer() {
     ...(isDev ? ['ws:', 'wss:'] : []),
   ].join(' ');
 
+  const enforceSameOriginFrame = process.env.ENFORCE_SAMEORIGIN_FRAME === 'true';
+
   const cspHeader = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net",
@@ -66,12 +68,17 @@ async function startServer() {
     "media-src 'self' data: blob:",
     "object-src 'none'",
     "base-uri 'self'",
+    "form-action 'self'",
+    ...(enforceSameOriginFrame ? ["frame-ancestors 'self'"] : []),
   ].join('; ');
 
   app.use((_req, res, next) => {
     res.setHeader('Content-Security-Policy', cspHeader);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    if (enforceSameOriginFrame) {
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    }
     next();
   });
 

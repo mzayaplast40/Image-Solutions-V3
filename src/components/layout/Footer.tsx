@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.tsx';
-import { LEGAL_NAV_LABELS } from '../../i18n/legalContent.ts';
+import { FOOTER_LEGAL_LABELS } from '../../i18n/footerLegalLinks.ts';
 import { extractLangPrefix, getLocalizedSection, localizePath } from '../../i18n/languages.ts';
 import { SECTIONS, TOOLS } from '../../registry/tools.ts';
 import { ECOSYSTEM_STRINGS } from '../../i18n/ecosystemStrings.ts';
+import { prefetchRouteForPath } from '../../lib/routePrefetch.ts';
 import type { Language } from '../../types/tools.ts';
 import { PWAInstallButton } from '../pwa/PWAInstallButton.tsx';
 import { SisterPlatformsGrid } from './SisterPlatformsGrid.tsx';
@@ -178,19 +180,31 @@ const FOOTER_STRINGS: Record<Language, FooterCopy> = {
 export function Footer() {
   const { lang, ui } = useApp();
   const f = FOOTER_STRINGS[lang];
-  const legalLabels = LEGAL_NAV_LABELS[lang];
+  const legalLabels = FOOTER_LEGAL_LABELS[lang];
   const location = useLocation();
   const activeLangPrefix = extractLangPrefix(location.pathname);
 
   const prefixHref = (path: string) => localizePath(path, activeLangPrefix);
 
-  const activeTools = TOOLS.filter((tool) => tool.status === 'available');
-  const localCount = activeTools.filter((tool) => tool.engineLocation === 'browser').length;
-  const cloudCount = activeTools.filter((tool) => tool.engineLocation === 'server').length;
+  const { totalActive, localCount, cloudCount } = useMemo(() => {
+    let total = 0;
+    let local = 0;
+    let cloud = 0;
+    for (const tool of TOOLS) {
+      if (tool.status !== 'available') continue;
+      total += 1;
+      if (tool.engineLocation === 'server') cloud += 1;
+      else local += 1;
+    }
+    return { totalActive: total, localCount: local, cloudCount: cloud };
+  }, []);
   const eco = ECOSYSTEM_STRINGS[lang];
 
   return (
-    <footer className="mt-20 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+    <footer
+      className="mt-20 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 420px' }}
+    >
       <div className="mx-auto max-w-[1280px] px-4 py-12 md:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="md:col-span-2">
@@ -201,7 +215,7 @@ export function Footer() {
               {f.desc}
             </p>
             <p className="mt-3 inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 font-mono-tabular text-xs font-semibold text-[var(--accent-text)]">
-              {eco.footerStatsSummary(activeTools.length, localCount, cloudCount)}
+              {eco.footerStatsSummary(totalActive, localCount, cloudCount)}
             </p>
           </div>
 
@@ -214,7 +228,12 @@ export function Footer() {
                 const secLocalized = getLocalizedSection(sec, lang);
                 return (
                   <li key={sec.id}>
-                    <Link to={prefixHref(`/sections/${sec.id}`)} className="footer-glow-link hover:underline">
+                    <Link
+                      to={prefixHref(`/sections/${sec.id}`)}
+                      onPointerEnter={() => prefetchRouteForPath(`/sections/${sec.id}`)}
+                      onFocus={() => prefetchRouteForPath(`/sections/${sec.id}`)}
+                      className="footer-glow-link hover:underline"
+                    >
                       {secLocalized.name}
                     </Link>
                   </li>
@@ -230,7 +249,12 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
               {FOOTER_QUICK_TOOL_PATHS.map((path, idx) => (
                 <li key={path}>
-                  <Link to={prefixHref(path)} className="footer-glow-link hover:underline">
+                  <Link
+                    to={prefixHref(path)}
+                    onPointerEnter={() => prefetchRouteForPath(path)}
+                    onFocus={() => prefetchRouteForPath(path)}
+                    className="footer-glow-link hover:underline"
+                  >
                     {f.quickTools[idx]}
                   </Link>
                 </li>
@@ -263,18 +287,24 @@ export function Footer() {
           >
             <Link
               to={prefixHref('/privacy-policy')}
+              onPointerEnter={() => prefetchRouteForPath('/privacy-policy')}
+              onFocus={() => prefetchRouteForPath('/privacy-policy')}
               className="footer-glow-link font-semibold text-[var(--text-primary)] hover:underline"
             >
               {legalLabels.privacy}
             </Link>
             <Link
               to={prefixHref('/terms-of-use')}
+              onPointerEnter={() => prefetchRouteForPath('/terms-of-use')}
+              onFocus={() => prefetchRouteForPath('/terms-of-use')}
               className="footer-glow-link font-semibold text-[var(--text-primary)] hover:underline"
             >
               {legalLabels.terms}
             </Link>
             <Link
               to={prefixHref('/about-contact')}
+              onPointerEnter={() => prefetchRouteForPath('/about-contact')}
+              onFocus={() => prefetchRouteForPath('/about-contact')}
               className="footer-glow-link font-semibold text-[var(--text-primary)] hover:underline"
             >
               {legalLabels.about}
