@@ -28,6 +28,7 @@ import { WEBSITE_IMAGE_ANALYZER_FAQS_BY_LANG } from './websiteImageAnalyzerStrin
 import { ECOMMERCE_STUDIO_FAQS_BY_LANG } from './ecommerceStudioStrings.ts';
 import { REMOVE_OBJECT_FAQS_BY_LANG, UPSCALE_IMAGE_FAQS_BY_LANG } from './stageI9Strings.ts';
 import { getLocalizedTool } from './toolCatalogTranslations.ts';
+import { getToolsBySection } from '../registry/tools.ts';
 
 export interface LanguageMeta {
   code: Language;
@@ -1242,23 +1243,86 @@ const SECTION_TRANSLATIONS: Record<
   },
 };
 
+const BENGALI_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'] as const;
+
+function formatCountForLang(count: number, lang: Language): string {
+  const s = String(count);
+  return lang === 'bn' ? s.replace(/\d/g, (d) => BENGALI_DIGITS[Number(d)] ?? d) : s;
+}
+
+function formatSectionStageLabel(sectionId: SectionId, lang: Language, count: number): string {
+  const n = formatCountForLang(count, lang);
+  const tag = sectionId === 'pdf' ? 'PDF ' : sectionId === 'excel' ? 'Excel ' : '';
+  const tagMid = sectionId === 'pdf' ? ' PDF' : sectionId === 'excel' ? ' Excel' : '';
+
+  switch (lang) {
+    case 'ar': {
+      const noun = count >= 3 && count <= 10 ? 'أدوات' : 'أداة';
+      return `${n} ${noun}${tagMid} نشطة الآن`;
+    }
+    case 'en': {
+      const enTag =
+        sectionId === 'pdf'
+          ? 'PDF '
+          : sectionId === 'excel'
+            ? 'Excel '
+            : sectionId === 'file'
+              ? 'file '
+              : sectionId === 'text'
+                ? 'text '
+                : '';
+      return `${n} active ${enTag}tools ready`;
+    }
+    case 'es':
+      return `${n} herramientas ${tag}activas ahora`;
+    case 'fr':
+      return `${n} outils ${tag}actifs maintenant`;
+    case 'de':
+      return `${n} aktive ${tag}Tools bereit`;
+    case 'pt':
+      return `${n} ferramentas ${tag}ativas agora`;
+    case 'hi':
+      return `${n} सक्रिय ${tag}टूल तैयार`;
+    case 'ru':
+      return `${n} активных инструментов${tagMid}`;
+    case 'zh':
+      return `${n} 款 ${tag}工具现已上线`.replace(/\s+工具/, '工具');
+    case 'ja':
+      return `${n}個の ${tag}ツールが稼働中`.replace(/\s+ツール/, 'ツール');
+    case 'ko':
+      return `${n}개 ${tag}도구 활성`;
+    case 'tr':
+      return `${n} aktif ${tag}araç hazır`;
+    case 'it':
+      return `${n} strumenti ${tag}attivi ora`;
+    case 'bn':
+      return `${n}টি সক্রিয় ${tag}টুল প্রস্তুত`;
+    case 'id':
+      return `${n} alat ${tag}aktif sekarang`;
+    case 'ur':
+      return `${n} فعال ${tag}ٹولز دستیاب`;
+  }
+}
+
 export function getLocalizedSection(
   section: SectionDefinition,
   lang: Language
 ): { name: string; description: string; stageLabel?: string } {
+  const count = getToolsBySection(section.id).length;
+  const stageLabel = formatSectionStageLabel(section.id, lang, count);
+
   if (lang === 'ar') {
-    return { name: section.nameAr, description: section.descriptionAr, stageLabel: section.stageLabelAr };
+    return { name: section.nameAr, description: section.descriptionAr, stageLabel };
   }
   if (lang === 'en') {
-    return { name: section.nameEn, description: section.descriptionEn, stageLabel: section.stageLabelEn };
+    return { name: section.nameEn, description: section.descriptionEn, stageLabel };
   }
-  return (
-    SECTION_TRANSLATIONS[lang][section.id] ?? {
-      name: section.nameEn,
-      description: section.descriptionEn,
-      stageLabel: section.stageLabelEn,
-    }
-  );
+  const translated = SECTION_TRANSLATIONS[lang][section.id];
+  return {
+    name: translated?.name ?? section.nameEn,
+    description: translated?.description ?? section.descriptionEn,
+    stageLabel,
+  };
 }
 
 export function buildLocalizedToolFaqs(
