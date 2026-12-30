@@ -196,7 +196,9 @@ export interface ToolDefinition {
     | 'password-generator-analyzer'
     | 'favicon-app-icon-generator'
     | 'color-blindness-simulator'
-    | 'text-behind-subject';
+    | 'text-behind-subject'
+    | 'rtl-meme-generator'
+    | 'ascii-braille-art';
   stepsAr: string[];
   stepsEn: string[];
   featuresAr: string[];

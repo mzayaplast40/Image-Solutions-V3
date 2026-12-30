@@ -1918,4 +1918,168 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
       ],
     },
   },
+  'rtl-meme-generator': {
+    slug: 'rtl-meme-generator',
+    category: 'images',
+    toolId: 'rtl-meme-generator',
+    relatedSlugs: ['social-quote-maker', 'add-text-to-image', 'whatsapp-sticker-maker'],
+    ar: {
+      name: 'صانع الميمز بالعربية – كتابة عربية متصلة بدون تقطيع',
+      title: 'صانع ميمز مجاني – اكتب بالعربية والأردية بحروف متصلة على الصور | حلول الصور',
+      description:
+        'صمّم ميمز بالعربية والأردية والإنجليزية بحروف متصلة 100% بدون تقطيع مع قوالب 2/3/4 لوحات ومحاكي التغريدات واقتطاع الملصقات بحدود بيضاء وتصدير 1:1 و4:5 و9:16 محلياً.',
+      keywords: [
+        'صانع ميمز مجاني',
+        'صانع ميمز بالعربية',
+        'كتابة عربية متصلة على الصور',
+        'rtl meme generator',
+        'arabic urdu meme maker',
+      ],
+      h1: 'صانع الميمز بالعربية – كتابة عربية وأردية متصلة بدون تقطيع',
+      intro:
+        'حوّل أي صورة إلى ميم سريع الانتشار بالعربية والأردية والإنجليزية عبر محرك رسم Canvas يضمن اتصال الحروف تماماً، مع فحص فوري للاتصال، قوالب متعددة اللوحات، تغريدات مزيفة متوافقة مع RTL، وتصدير فوري للريلز وتيك توك محلياً 100%.',
+      steps: [
+        'ارفع صورة أو ألصقها بـ Ctrl+V أو اختر قالباً جاهزاً (ميم كلاسيكي، شريط علوي، 2/3/4 لوحات، أو تغريدة مزيفة).',
+        'اكتب نصك بالعربية أو الأردية أو الإنجليزية مع ضبط تلقائي لاتجاه RTL والحجم والحدود المتصلة.',
+        'أضف فقاعة كلام أو ملصق اقتطاع العنصر بحدود بيضاء ثم صدّر PNG/JPG/WebP أو انسخ الصورة فوراً.',
+      ],
+      faqs: [
+        {
+          question: 'كيف تضمن الأداة كتابة عربية وأردية متصلة بدون تقطيع؟',
+          answer:
+            'ترسم الأداة كل سطر كوحدة متصلة كاملة مع ضبط ctx.direction وتثبيت letterSpacing: 0 وتقسيم الأسطر على حدود الكلمات فقط عبر Intl.Segmenter.',
+        },
+        {
+          question: 'هل تعمل الأداة بدون رفع الصور إلى خوادم خارجية؟',
+          answer:
+            'نعم، تتم المعالجة واقتطاع الملصقات وتوليد التصدير بالكامل داخل ذاكرة متصفحك محلياً 100%.',
+        },
+        {
+          question: 'ما هي مقاسات التصدير الجاهزة للسوشيال ميديا؟',
+          answer:
+            'تشمل المقاس الأصلي التلقائي، 1:1 (1080×1080)، 4:5 لإنستجرام (1080×1350)، و9:16 لريلز وتيك توك (1080×1920) مع أدلة المناطق الآمنة.',
+        },
+      ],
+    },
+    en: {
+      name: 'RTL-Safe Meme Generator & Viral Caption Maker',
+      title: 'RTL-Safe Meme Generator — Connected Arabic, Urdu & Viral Captions | Image Solutions',
+      description:
+        'Create viral memes with 100% connected Arabic & Urdu RTL typography, 2/3/4-panel layouts, RTL fake tweet/chat cards, white-outlined subject cutouts & 9:16 export — 100% local.',
+      keywords: [
+        'rtl meme generator',
+        'arabic meme maker connected letters',
+        'urdu meme caption creator',
+        'fake tweet meme builder rtl',
+        'expanding brain meme maker arabic',
+      ],
+      h1: 'RTL-Safe Meme Generator — Connected Arabic & Urdu Caption Studio',
+      intro:
+        'Design viral memes in Arabic, Urdu, and English directly in your browser with whole-run connected script shaping, live Connected Letters diagnostics, 2/3/4-panel grids, RTL-mirrored Fake Tweet/Chat cards, and instant 1:1 / 4:5 / 9:16 export.',
+      steps: [
+        'Upload, drop, paste with Ctrl+V, or pick a trending template (Caption Bar, 2/3/4-panel, or Fake Tweet/Chat).',
+        'Write in Arabic, Urdu, or English with automatic RTL detection, script-matched typography, and clean outer strokes.',
+        'Add RTL speech bubbles or white-outlined subject cutouts, then export PNG/JPG/WebP or copy straight to clipboard.',
+      ],
+      faqs: [
+        {
+          question: 'How does it prevent disconnected or reversed Arabic letters?',
+          answer:
+            'Each line renders as a complete shaped run with explicit ctx.direction, 0px letter-spacing, and Intl.Segmenter word-boundary wrapping so letters stay joined.',
+        },
+        {
+          question: 'Are my photos or custom memes sent to any server?',
+          answer:
+            'Never. Canvas compositing, sticker cutouts, and full-resolution exports run 100% locally in your browser.',
+        },
+        {
+          question: 'Which social export ratios and safe guides are built in?',
+          answer:
+            'Auto, 1:1 Square (1080×1080), 4:5 Portrait (1080×1350), and 9:16 Reels/TikTok (1080×1920) with preview-only Safe Zone overlays.',
+        },
+      ],
+    },
+  },
+  'ascii-braille-art': {
+    slug: 'ascii-braille-art',
+    category: 'images',
+    toolId: 'ascii-braille-art',
+    relatedSlugs: ['pixel-art-mosaic-studio', 'edge-detection-line-art', 'markdown-ascii-table-builder'],
+    ar: {
+      name: 'محوّل الصورة إلى فن ASCII وبرايل ورموز يونيكود',
+      title: 'تحويل الصورة إلى فن ASCII وبرايل – انسخ والصق في ديسكورد مجانًا بدون رفع | حلول الصور',
+      description:
+        'حوّل أي صورة أو شعار نصي إلى نقاط برايل ورموز ASCII بدقة مذهلة في متصفحك، مع ضبط تلقائي لحدود ديسكورد (2000 حرف) وتصدير PNG بتأثير CRT وSVG وHTML وANSI ملون محلياً.',
+      keywords: [
+        'تحويل الصورة إلى فن ASCII',
+        'صانع فن برايل ديسكورد',
+        'نسخ ولصق رموز برايل من الصور',
+        'image to braille art',
+        'ascii art generator discord',
+      ],
+      h1: 'تحويل الصورة إلى فن ASCII وبرايل ورموز يونيكود (انسخ لديسكورد مجاناً)',
+      intro:
+        'اصنع رسومات نصية عالية التفاصيل من صورك وشعاراتك داخل المتصفح عبر محرك Rec. 709 و5 خوارزميات تدرج لنقاط برايل، مع قوالب ديسكورد وإكس وتويتش ومخرجات LTR معزولة تضمن ثبات الأسطر عند النسخ في الواجهة العربية.',
+      steps: [
+        'ارفع صورة أو اسحبها أو ألصقها عبر Ctrl+V، أو اكتب نصاً لتحويله لبنر رموز، أو شغّل الكاميرا محلياً.',
+        'اختر نمط برايل أو ASCII المفصل أو كتل CP437 أو الإيموجي، أو انقر قالب ديسكورد لضبط عدد الأعمدة تلقائياً تحت 2000 حرف.',
+        'انسخ النص مباشرةً أو صدّر لوحة CRT خضراء/كهرمانية بصيغة PNG عالية الدقة أو SVG أو ANSI (.ans) أو HTML ملون.',
+      ],
+      faqs: [
+        {
+          question: 'كيف تتجنب تبعثر رسمة ديسكورد أو اختفاء المسافات الفارغة؟',
+          answer:
+            'تتيح الأداة قالب ديسكورد التلقائي تحت 2000 حرف مع استبدال الخلايا الفارغة برمز U+2804 وخيار تغليف الكود ``` للحفاظ على محاذاة الأعمدة.',
+        },
+        {
+          question: 'هل تعمل المعالجة للصور الكبيرة بسلاسة دون تجميد المتصفح؟',
+          answer:
+            'نعم، تعالج الأداة الصور الكبيرة وحسابات برايل الكثيفة داخل خيط Web Worker منفصل مع إلغاء فوري للمهام القديمة أثناء تحريك أشرطة الضبط.',
+        },
+        {
+          question: 'هل تبقى الصور محمية على جهازي؟',
+          answer:
+            'نعم تماماً، يعمل التحويل والكاميرا الحية وتوليد PNG وHTML محلياً 100% دون رفع أي صورة إلى الإنترنت.',
+        },
+      ],
+    },
+    en: {
+      name: 'Image to ASCII, Unicode & Braille Art Generator',
+      title: 'Image to ASCII & Braille Art Generator — Copy Paste for Discord Free | Image Solutions',
+      description:
+        'Convert photos, text banners, GIFs, and webcam frames into crisp Braille dot art, 70-level ASCII, CP437 blocks, and OKLab emoji mosaics locally with Discord 2000-char auto-fit & CRT PNG/SVG/ANS exports.',
+      keywords: [
+        'image to ascii art generator',
+        'image to braille converter discord',
+        'unicode braille dot art maker',
+        'emoji mosaic oklab converter',
+        'terminal crt png ascii exporter',
+      ],
+      h1: 'Image to ASCII, Unicode & Braille Art Generator (Discord Copy-Paste)',
+      intro:
+        'Transform images, typed banners, animated GIFs, and webcam feeds into sharp Braille dot matrices, 70-level ASCII gradients, CP437 quadrant blocks, and OKLab emoji mosaics 100% in your browser with Worker acceleration and strict-LTR copy safety.',
+      steps: [
+        'Upload, drag-drop, paste with Ctrl+V, switch to Text/Banner mode, or enable your local webcam.',
+        'Select Braille (Otsu, Floyd-Steinberg, Atkinson, Bayer, Blue Noise), ASCII, CP437, or a Discord/X chat-fit preset.',
+        'Copy straight to clipboard or export as 1x–4x CRT PNG, vector SVG, .txt, 24-bit .ans, or colored .html.',
+      ],
+      faqs: [
+        {
+          question: 'How does it guarantee output fits Discord 2,000-character messages?',
+          answer:
+            'Click the Discord preset to automatically solve columns/rows under 1,990 characters, optionally wrap in triple backticks, and enable non-collapsing U+2804 blanks.',
+        },
+        {
+          question: 'Why does the output remain strictly LTR in Arabic and Urdu mode?',
+          answer:
+            'Multiline ASCII/Braille requires exact left-to-right column alignment; isolating output with direction:ltr and stripping hidden marks ensures copy/paste never breaks.',
+        },
+        {
+          question: 'Are photos or webcam frames uploaded anywhere?',
+          answer:
+            'Never. Web Worker dithering, Rec. 709 sampling, and all PNG/SVG/HTML/ANS exports execute 100% locally in your browser.',
+        },
+      ],
+    },
+  },
 };

@@ -321,6 +321,16 @@ const SocialQuoteMakerWorkbench = lazy(() =>
     default: m.SocialQuoteMakerWorkbench,
   }))
 );
+const RtlMemeGeneratorWorkbench = lazy(() =>
+  import('../components/workspace/RtlMemeGeneratorWorkbench.tsx').then((m) => ({
+    default: m.RtlMemeGeneratorWorkbench,
+  }))
+);
+const AsciiBrailleWorkbench = lazy(() =>
+  import('../components/workspace/AsciiBrailleWorkbench.tsx').then((m) => ({
+    default: m.AsciiBrailleWorkbench,
+  }))
+);
 const OgPreviewGeneratorWorkbench = lazy(() =>
   import('../components/workspace/OgPreviewGeneratorWorkbench.tsx').then((m) => ({
     default: m.OgPreviewGeneratorWorkbench,
@@ -1160,6 +1170,14 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
       return <SocialQuoteMakerWorkbench />;
     }
 
+    if (tool.workbenchMode === 'rtl-meme-generator') {
+      return <RtlMemeGeneratorWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'ascii-braille-art') {
+      return <AsciiBrailleWorkbench />;
+    }
+
     if (tool.workbenchMode === 'og-preview-generator') {
       return <OgPreviewGeneratorWorkbench />;
     }
@@ -1660,6 +1678,8 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
               tool.id === 'ecommerce-product-photo-studio' ||
               tool.id === 'video-to-url' ||
               tool.id === 'social-quote-maker' ||
+              tool.id === 'rtl-meme-generator' ||
+              tool.id === 'ascii-braille-art' ||
               tool.id === 'og-preview-generator' ||
               tool.id === 'id-card-a4-merger' ||
               tool.id === 'email-signature-generator' ||
