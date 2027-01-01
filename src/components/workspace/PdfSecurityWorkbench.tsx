@@ -2,35 +2,47 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { NeumorphicSearchInput } from '../search/NeumorphicSearchInput.tsx';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   Download,
   Eraser,
   Eye,
   EyeOff,
   FileCheck2,
+  FileCode2,
   FileDiff,
+  FileJson,
   FileLock2,
   FileText,
+  FolderArchive,
   GitCompare,
   Info,
   Layers,
   Loader2,
   Lock,
+  ScanSearch,
   Search,
+  Shield,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Stamp,
   Trash2,
   Unlock,
   Upload,
+  XCircle,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { formatBytes } from '../../lib/imageEngine.ts';
 import { renderPdfPageForEditor, type RenderedPdfEditorPage } from '../../lib/pdfEditorBrowser.ts';
-import { inspectPdfTextAndTokensBrowser } from '../../lib/pdfExtractBrowser.ts';
+import {
+  inspectPdfTextAndTokensBrowser,
+  recoverPdfPagesViaOcrBrowser,
+} from '../../lib/pdfExtractBrowser.ts';
 import {
   searchAcrossExtractedPages,
   type PdfExtractedPageText,
+  type PdfPositionedTextToken,
 } from '../../lib/pdfExtractEngine.ts';
 import {
   applyTrueRedactionBrowser,
@@ -38,9 +50,26 @@ import {
   compareTwoPdfsBrowser,
   generateCompareSamplePairBrowser,
   generateSecuritySamplePdfBrowser,
+  rasterizePdfPagesOnlyBrowser,
+  renderSecurityPageThumbnailsBrowser,
+  runRedactBatchPdfBrowser,
+  scanSensitiveDataInWorkerBrowser,
+  type BatchRedactZipResult,
   type PdfComparisonFullResult,
   type TrueRedactionResult,
 } from '../../lib/pdfSecurityBrowser.ts';
+import {
+  applyHygieneAndBatesToPdf,
+  buildVerificationReportHtml,
+  buildVerificationReportJson,
+  findingToRedactionBox,
+  maskDisplayValue,
+  type BatesStampConfig,
+  type HygienePresetId,
+  type RedactionStyleMode,
+  type SensitiveFindingItem,
+  type SensitiveFindingType,
+} from '../../lib/pdfRedactProEngine.ts';
 import {
   DEFAULT_PDF_PERMISSIONS,
   buildPdfComparisonReportText,
@@ -56,6 +85,7 @@ import {
   type PdfScrubMetadataOptions,
   type PdfSecurityInspectionResult,
 } from '../../lib/pdfSecurityEngine.ts';
+import { PDF_REDACT_PRO_UI } from '../../i18n/pdfRedactProStrings.ts';
 
 export type PdfSecurityWorkbenchTab = 'protect' | 'redact' | 'metadata-flatten' | 'compare';
 
@@ -83,13 +113,39 @@ function triggerTextDownload(content: string, filename: string) {
   triggerBytesDownload(encoded, 'text/plain;charset=utf-8', filename);
 }
 
+const DEFAULT_SCAN_CATEGORIES: Record<SensitiveFindingType, boolean> = {
+  email: true,
+  phone: true,
+  iban: true,
+  card: true,
+  'national-id': true,
+  'api-key': true,
+  dob: true,
+  custom: true,
+};
+
+const ALL_FINDING_CATEGORIES: SensitiveFindingType[] = [
+  'email',
+  'phone',
+  'iban',
+  'card',
+  'national-id',
+  'api-key',
+  'dob',
+  'custom',
+];
+
 export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWorkbenchProps) {
   const { lang, t } = useApp();
+  const isRtl = lang === 'ar' || lang === 'ur';
+  const ui = PDF_REDACT_PRO_UI[lang] ?? PDF_REDACT_PRO_UI.en;
 
   const mainFileInputRef = useRef<HTMLInputElement>(null);
   const compareFileAInputRef = useRef<HTMLInputElement>(null);
   const compareFileBInputRef = useRef<HTMLInputElement>(null);
   const redactCanvasRef = useRef<HTMLDivElement>(null);
+  const batchFilesInputRef = useRef<HTMLInputElement>(null);
+  const cancelBatchRef = useRef(false);
 
   const [activeTab, setActiveTab] = useState<PdfSecurityWorkbenchTab>(initialTab);
 
@@ -117,15 +173,41 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
     detailEn: string;
   } | null>(null);
 
-  // Tab 2: True Redaction
+  // Tab 2: True Redaction Pro
   const [redactPageNum, setRedactPageNum] = useState(1);
   const [renderedRedactPage, setRenderedRedactPage] = useState<RenderedPdfEditorPage | null>(null);
+  const [pageThumbnails, setPageThumbnails] = useState<string[]>([]);
   const [extractedPages, setExtractedPages] = useState<PdfExtractedPageText[]>([]);
+  const [rawTokensByPage, setRawTokensByPage] = useState<Record<number, PdfPositionedTextToken[]>>({});
   const [redactionBoxes, setRedactionBoxes] = useState<PdfRedactionBox[]>([]);
+  const [redactStyle, setRedactStyle] = useState<RedactionStyleMode>('black');
   const [redactFillColor, setRedactFillColor] = useState('#000000');
-  const [redactStampLabel, setRedactStampLabel] = useState('REDACTED');
+  const [redactStampLabel, setRedactStampLabel] = useState('[REDACTED]');
   const [redactScrubMeta, setRedactScrubMeta] = useState(true);
+  const [rasterizeAllPages, setRasterizeAllPages] = useState(false);
+  const [countsOnlyLog, setCountsOnlyLog] = useState(true);
   const [redactSearchQuery, setRedactSearchQuery] = useState('');
+  const [enabledCategories, setEnabledCategories] = useState<Record<SensitiveFindingType, boolean>>(
+    DEFAULT_SCAN_CATEGORIES
+  );
+  const [customWordsText, setCustomWordsText] = useState('');
+  const [customRegexText, setCustomRegexText] = useState('');
+  const [findings, setFindings] = useState<SensitiveFindingItem[]>([]);
+  const [hasScannedSensitive, setHasScannedSensitive] = useState(false);
+  const [selectedHygienePreset, setSelectedHygienePreset] = useState<HygienePresetId | null>(null);
+  const [batesConfig, setBatesConfig] = useState<BatesStampConfig>({
+    enabled: false,
+    prefix: 'CONF-',
+    startNumber: 1,
+    digits: 4,
+    position: 'bottom-right',
+  });
+  const [hygieneOutput, setHygieneOutput] = useState<{
+    bytes: Uint8Array;
+    filename: string;
+    presetLabel: string;
+    batesPages: number;
+  } | null>(null);
   const [dragDraft, setDragDraft] = useState<{
     startX: number;
     startY: number;
@@ -133,6 +215,19 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
     curY: number;
   } | null>(null);
   const [redactionResult, setRedactionResult] = useState<TrueRedactionResult | null>(null);
+  const [rasterVariantBytes, setRasterVariantBytes] = useState<Uint8Array | null>(null);
+
+  // Batch (up to 20 PDFs + ZIP)
+  const [batchFiles, setBatchFiles] = useState<File[]>([]);
+  const [batchLimitExceeded, setBatchLimitExceeded] = useState(false);
+  const [batchOcrScanned, setBatchOcrScanned] = useState(true);
+  const [batchRunning, setBatchRunning] = useState(false);
+  const [batchProgress, setBatchProgress] = useState<{
+    current: number;
+    total: number;
+    fileName: string;
+  } | null>(null);
+  const [batchResult, setBatchResult] = useState<BatchRedactZipResult | null>(null);
 
   // Tab 3: Metadata Scrub & Flatten
   const [scrubOptions, setScrubOptions] = useState<PdfScrubMetadataOptions>({
@@ -176,13 +271,25 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
 
       if (!info.requiresPassword) {
         try {
-          const ext = await inspectPdfTextAndTokensBrowser(bytes.slice());
+          const [ext, thumbs] = await Promise.all([
+            inspectPdfTextAndTokensBrowser(bytes.slice()),
+            renderSecurityPageThumbnailsBrowser(bytes.slice(), {
+              maxWidthPx: 120,
+              password: passwordUsed,
+            }).catch(() => [] as string[]),
+          ]);
           setExtractedPages(ext.pages);
+          setRawTokensByPage(ext.rawTokensByPage);
+          setPageThumbnails(thumbs);
         } catch {
           setExtractedPages([]);
+          setRawTokensByPage({});
+          setPageThumbnails([]);
         }
       } else {
         setExtractedPages([]);
+        setRawTokensByPage({});
+        setPageThumbnails([]);
       }
       return info;
     },
@@ -195,10 +302,15 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
       setSuccessMsg(null);
       setSecurityOutput(null);
       setRedactionBoxes([]);
+      setFindings([]);
+      setHasScannedSensitive(false);
       setRedactionResult(null);
+      setRasterVariantBytes(null);
+      setHygieneOutput(null);
       setMetadataAfterSnapshot(null);
       setMetadataOutput(null);
       setFlattenOutput(null);
+      setPageThumbnails([]);
       setRedactPageNum(1);
       setBusyMessage(t('جارٍ فحص بنية الملف والأمان...', 'Inspecting PDF security & metadata...'));
       try {
@@ -423,54 +535,89 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
     );
   };
 
-  const handleAutoDetectSensitivePatterns = () => {
-    if (extractedPages.length === 0) return;
-    const newBoxes: PdfRedactionBox[] = [];
-    const emailRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
-    const idOrPhoneRe = /(?:\+?\d[\d\s-]{6,}\d)/g;
-
-    for (const pg of extractedPages) {
-      for (const tok of pg.tokens) {
-        const s = tok.str.trim();
-        if (!s) continue;
-        if (emailRe.test(s) || idOrPhoneRe.test(s)) {
-          newBoxes.push({
-            id: `auto-${pg.pageNumber}-${Math.random().toString(36).slice(2, 7)}`,
-            pageNumber: pg.pageNumber,
-            x: Math.max(0, tok.x - 0.004),
-            y: Math.max(0, tok.y - 0.004),
-            width: Math.min(1, tok.width + 0.008),
-            height: Math.min(1, tok.height + 0.008),
-            label: s.includes('@') ? 'EMAIL' : 'ID/PHONE',
-          });
-        }
-        emailRe.lastIndex = 0;
-        idOrPhoneRe.lastIndex = 0;
-      }
-    }
-    if (newBoxes.length === 0) {
-      setErrorMsg(
-        t(
-          'لم تُكتشف أرقام هوية أو هواتف أو بريد إلكتروني تلقائيًا؛ يمكنك الرسم بالماوس أو البحث يدويًا.',
-          'No automatic ID/phone/email tokens detected; draw boxes manually or search by phrase.'
-        )
-      );
-      return;
-    }
+  const handleScanSensitivePatterns = async (pagesOverride?: PdfExtractedPageText[]) => {
+    const pagesToScan = pagesOverride ?? extractedPages;
+    if (!sourceFile || pagesToScan.length === 0) return;
     setErrorMsg(null);
-    setRedactionBoxes((prev) => [...prev, ...newBoxes]);
-    setSuccessMsg(
-      t(
-        `تم تحديد ${newBoxes.length} موضعًا حساسًا تلقائيًا (أرقام/بريد). راجعها ثم طبّق الطمس الحقيقي.`,
-        `Auto-marked ${newBoxes.length} sensitive token(s). Review regions and apply permanent redaction.`
-      )
-    );
+    setSuccessMsg(null);
+    setBusyMessage(t('جارٍ مسح وتحليل البيانات الحساسة في المستند...', 'Scanning document for sensitive patterns...'));
+    try {
+      const detected = await scanSensitiveDataInWorkerBrowser(pagesToScan, {
+        enabledTypes: enabledCategories,
+        customWordsText,
+        customRegexText,
+      });
+      setFindings(detected);
+      setHasScannedSensitive(true);
+      if (detected.length === 0) {
+        setErrorMsg(
+          t(
+            'لم تُكتشف أنماط مطابقة في طبقة النص؛ جرّب تشغيل «مسح OCR محلي» إذا كانت الصفحة مصوّرة أو ارسم مربعًا يدويًا.',
+            'No matching sensitive entities found in text layer; try Local OCR Scan for scanned pages or draw boxes manually.'
+          )
+        );
+      } else {
+        setSuccessMsg(
+          t(
+            `تم اكتشاف ${detected.length} عنصرًا حساسًا جاهزًا للمراجعة والطمس.`,
+            `Detected ${detected.length} sensitive item(s) grouped for review.`
+          )
+        );
+      }
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : t('تعذر إتمام الفحص التلقائي.', 'Sensitive pattern scan failed.')
+      );
+    } finally {
+      setBusyMessage(null);
+    }
   };
 
-  const handleApplyTrueRedaction = async () => {
+  const handleRunLocalOcrScan = async () => {
     if (!sourceFile) return;
     setErrorMsg(null);
     setSuccessMsg(null);
+    setBusyMessage(ui.ocrScanningMsg);
+    try {
+      const ocrResult = await recoverPdfPagesViaOcrBrowser(
+        sourceFile.bytes.slice(),
+        rawTokensByPage,
+        (prog) => {
+          setBusyMessage(t(prog.messageAr, prog.messageEn));
+        }
+      );
+      setExtractedPages(ocrResult.pages);
+      const detected = await scanSensitiveDataInWorkerBrowser(ocrResult.pages, {
+        enabledTypes: enabledCategories,
+        customWordsText,
+        customRegexText,
+      });
+      setFindings(detected);
+      setHasScannedSensitive(true);
+      setSuccessMsg(
+        t(
+          `اكتمل مسح OCR المحلي وتم العثور على ${detected.length} عنصرًا حساسًا.`,
+          `Local OCR scan completed and detected ${detected.length} sensitive item(s).`
+        )
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : t('تعذر تشغيل مسح OCR المحلي.', 'Local OCR scan failed.')
+      );
+    } finally {
+      setBusyMessage(null);
+    }
+  };
+
+  const runRedactionWithInputs = async (
+    boxesToBurn: PdfRedactionBox[],
+    proofStrings: string[],
+    countsMap: Partial<Record<SensitiveFindingType | 'manual', number>>
+  ) => {
+    if (!sourceFile) return;
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setRasterVariantBytes(null);
     setBusyMessage(
       t(
         'جارٍ تنفيذ الطمس الحقيقي وحذف المحتوى الأساسي وفحص النتيجة...',
@@ -478,10 +625,23 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
       )
     );
     try {
-      const res = await applyTrueRedactionBrowser(sourceFile.bytes.slice(), redactionBoxes, {
-        fillColorHex: redactFillColor,
-        redactionLabel: redactStampLabel.trim() || undefined,
-        scrubMetadataAfter: redactScrubMeta,
+      const activeFillHex =
+        redactStyle === 'white' ? '#FFFFFF' : redactStyle === 'pattern' ? '#0F172A' : redactFillColor;
+      const res = await applyTrueRedactionBrowser(sourceFile.bytes.slice(), boxesToBurn, {
+        fillColorHex: activeFillHex,
+        redactionStyle: redactStyle,
+        redactionLabel: redactStyle === 'label' ? redactStampLabel.trim() || '[REDACTED]' : undefined,
+        scrubMetadataAfter: redactScrubMeta || selectedHygienePreset === 'safe-to-share',
+        rasterizeAllPages,
+        hygienePreset: selectedHygienePreset,
+        bates:
+          selectedHygienePreset === 'legal' || batesConfig.enabled
+            ? { ...batesConfig, enabled: true }
+            : undefined,
+        targetStringsForProof: proofStrings,
+        countsByCategory: countsMap,
+        countsOnlyLog,
+        sourceFileName: sourceFile.name,
         password: openPassword || undefined,
       });
       setRedactionResult(res);
@@ -495,6 +655,173 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
       setErrorMsg(err instanceof Error ? err.message : t('تعذر تطبيق الطمس.', 'Redaction failed.'));
     } finally {
       setBusyMessage(null);
+    }
+  };
+
+  const handleApplyTrueRedaction = async () => {
+    const selectedFindings = findings.filter((f) => f.checked);
+    const countsMap: Partial<Record<SensitiveFindingType | 'manual', number>> = {};
+    for (const f of selectedFindings) {
+      countsMap[f.type] = (countsMap[f.type] ?? 0) + 1;
+    }
+    const manualCount = redactionBoxes.filter((b) => !b.id.startsWith('auto-')).length;
+    if (manualCount > 0) {
+      countsMap.manual = manualCount;
+    }
+    const targetStrings = selectedFindings.map((f) => f.matchedText);
+    await runRedactionWithInputs(redactionBoxes, targetStrings, countsMap);
+  };
+
+  const handleRedactAllSelectedFindings = async () => {
+    const checkedFindings = findings.filter((f) => f.checked);
+    if (checkedFindings.length === 0) return;
+    const manualOnly = redactionBoxes.filter((b) => !b.id.startsWith('auto-'));
+    const labelForBox = redactStyle === 'label' ? redactStampLabel.trim() || '[REDACTED]' : undefined;
+    const autoBoxes = checkedFindings.map((f) => findingToRedactionBox(f, labelForBox));
+    const combinedBoxes = [...manualOnly, ...autoBoxes];
+    setRedactionBoxes(combinedBoxes);
+
+    const countsMap: Partial<Record<SensitiveFindingType | 'manual', number>> = {};
+    for (const f of checkedFindings) {
+      countsMap[f.type] = (countsMap[f.type] ?? 0) + 1;
+    }
+    if (manualOnly.length > 0) {
+      countsMap.manual = manualOnly.length;
+    }
+    await runRedactionWithInputs(
+      combinedBoxes,
+      checkedFindings.map((f) => f.matchedText),
+      countsMap
+    );
+  };
+
+  const handleApplyStandaloneHygiene = async (presetOverride?: HygienePresetId) => {
+    if (!sourceFile) return;
+    const presetToUse = presetOverride ?? selectedHygienePreset ?? 'safe-to-share';
+    setSelectedHygienePreset(presetToUse);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setBusyMessage(t('جارٍ تطبيق إعدادات النظافة والأمان على PDF...', 'Applying document hygiene preset...'));
+    try {
+      const res = await applyHygieneAndBatesToPdf(sourceFile.bytes.slice(), {
+        preset: presetToUse,
+        bates:
+          presetToUse === 'legal' ? { ...batesConfig, enabled: true } : undefined,
+        password: openPassword || undefined,
+      });
+      setHygieneOutput({
+        bytes: res.pdfBytes,
+        filename: `${presetToUse}-${sourceFile.name}`,
+        presetLabel: ui.presets[presetToUse].title,
+        batesPages: res.batesAppliedPages,
+      });
+      setSuccessMsg(
+        t(
+          `تم تطبيق إعداد النظافة (${ui.presets[presetToUse].title}) بنجاح.`,
+          `Applied hygiene preset (${ui.presets[presetToUse].title}) successfully.`
+        )
+      );
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : t('تعذر تطبيق إعداد النظافة.', 'Hygiene preset failed.'));
+    } finally {
+      setBusyMessage(null);
+    }
+  };
+
+  const handleExportRasterOnlyVariant = async () => {
+    const baseBytes = redactionResult?.pdfBytes ?? sourceFile?.bytes;
+    if (!baseBytes) return;
+    setErrorMsg(null);
+    setBusyMessage(t('جارٍ توليد نسخة الصفحات المصوّرة فقط...', 'Exporting rasterized-pages-only PDF variant...'));
+    try {
+      const variantBytes =
+        rasterVariantBytes ??
+        (await rasterizePdfPagesOnlyBrowser(baseBytes.slice(), {
+          password: redactionResult ? undefined : openPassword || undefined,
+          scrubMetadata: true,
+        }));
+      setRasterVariantBytes(variantBytes);
+      triggerBytesDownload(
+        variantBytes,
+        'application/pdf',
+        `raster-only-${sourceFile?.name ?? 'document.pdf'}`
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : t('تعذر توليد النسخة المصوّرة.', 'Raster-only export failed.')
+      );
+    } finally {
+      setBusyMessage(null);
+    }
+  };
+
+  const handleBatchFilesSelect = (list: FileList | null) => {
+    if (!list) return;
+    const picked = Array.from(list).filter(
+      (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+    );
+    setBatchLimitExceeded(picked.length > 20);
+    setBatchFiles(picked.slice(0, 20));
+    setBatchResult(null);
+  };
+
+  const handleRunBatchZip = async () => {
+    if (batchFiles.length === 0) return;
+    cancelBatchRef.current = false;
+    setBatchRunning(true);
+    setBatchResult(null);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const payloads = await Promise.all(
+        batchFiles.slice(0, 20).map(async (f) => ({
+          name: f.name,
+          bytes: new Uint8Array(await f.arrayBuffer()),
+        }))
+      );
+      const res = await runRedactBatchPdfBrowser(
+        payloads,
+        {
+          scanOptions: {
+            enabledTypes: enabledCategories,
+            customWordsText,
+            customRegexText,
+          },
+          redactionStyle: redactStyle,
+          fillColorHex:
+            redactStyle === 'white'
+              ? '#FFFFFF'
+              : redactStyle === 'pattern'
+                ? '#0F172A'
+                : redactFillColor,
+          redactionLabel:
+            redactStyle === 'label' ? redactStampLabel.trim() || '[REDACTED]' : undefined,
+          scrubMetadataAfter: redactScrubMeta || selectedHygienePreset === 'safe-to-share',
+          rasterizeAllPages,
+          hygienePreset: selectedHygienePreset,
+          bates:
+            selectedHygienePreset === 'legal' || batesConfig.enabled
+              ? { ...batesConfig, enabled: true }
+              : undefined,
+          ocrIfScanned: batchOcrScanned,
+          isRtlReport: isRtl,
+          reportLabels: ui.reportLabels,
+        },
+        (prog) => setBatchProgress(prog),
+        () => cancelBatchRef.current
+      );
+      setBatchResult(res);
+      setSuccessMsg(
+        t(
+          `تمت معالجة ${res.processedCount} ملفات وتطبيق ${res.totalBoxes} طمس بنجاح.`,
+          `Batch completed: ${res.processedCount} file(s) processed with ${res.totalBoxes} redaction(s).`
+        )
+      );
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : t('فشلت معالجة الدفعة.', 'Batch processing failed.'));
+    } finally {
+      setBatchRunning(false);
+      setBatchProgress(null);
     }
   };
 
@@ -620,6 +947,33 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
     () => redactionBoxes.filter((b) => b.pageNumber === redactPageNum),
     [redactionBoxes, redactPageNum]
   );
+
+  const groupedFindings = useMemo(() => {
+    const map = new Map<SensitiveFindingType, SensitiveFindingItem[]>();
+    for (const cat of ALL_FINDING_CATEGORIES) {
+      const items = findings.filter((f) => f.type === cat);
+      if (items.length > 0) map.set(cat, items);
+    }
+    return map;
+  }, [findings]);
+
+  const selectedFindingsCount = useMemo(
+    () => findings.filter((f) => f.checked).length,
+    [findings]
+  );
+
+  const pageBadgeCounts = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const b of redactionBoxes) {
+      counts.set(b.pageNumber, (counts.get(b.pageNumber) ?? 0) + 1);
+    }
+    if (counts.size === 0) {
+      for (const f of findings) {
+        if (f.checked) counts.set(f.pageNumber, (counts.get(f.pageNumber) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }, [redactionBoxes, findings]);
 
   const tabs: Array<{ id: PdfSecurityWorkbenchTab; labelAr: string; labelEn: string; icon: React.ComponentType<{ className?: string }> }> = [
     { id: 'protect', labelAr: 'التشفير وفك القفل', labelEn: 'Protect & Unlock', icon: Lock },
@@ -1024,287 +1378,1027 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
         </div>
       )}
 
-      {/* ==================== TAB 2: TRUE PERMANENT REDACTION ==================== */}
+      {/* ==================== TAB 2: TRUE PERMANENT REDACTION PRO ==================== */}
       {activeTab === 'redact' && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Controls Column */}
-          <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:col-span-5">
-            <div>
-              <h3 className="text-lg font-bold text-[var(--text-primary)]">
-                {t('أداة الطمس الحقيقي (True Redaction)', 'Permanent True Redaction')}
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {t(
-                  'بخلاف التغطية الشكلية بمربع أسود فوق النص، تحول هذه الأداة الصفحات المطموسة إلى صورة نقطية وتُزيل النصوص والطبقات الأساسية نهائيًا ثم تتحقق من عدم بقاء أي نص قابل للنسخ.',
-                  'Unlike superficial black rectangles layered over selectable text, True Redaction permanently rasterizes redacted pages after burning blocks so underlying text and objects are 100% gone.'
-                )}
-              </p>
-            </div>
-
-            {/* Search or Auto-detect sensitive data */}
-            <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5">
-              <label className="block text-xs font-bold text-[var(--text-primary)]">
-                {t('تحديد تلقائي عبر البحث عن نص أو أرقام حساسة:', 'Mark Redactions by Text Search or Auto-Detect:')}
-              </label>
-              <div className="flex items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <NeumorphicSearchInput
-                    value={redactSearchQuery}
-                    onChange={setRedactSearchQuery}
-                    ariaLabel={t('تحديد تلقائي عبر البحث عن نص أو أرقام حساسة', 'Mark Redactions by Text Search')}
-                    clearLabel={t('مسح البحث', 'Clear search')}
-                  />
-                </div>
-                <button
-                  type="button"
-                  disabled={!sourceFile || !redactSearchQuery.trim()}
-                  onClick={() => handleMarkSearchTermForRedaction()}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--btn-primary)] bg-[var(--purple-panel)] px-3 text-xs font-bold text-[var(--accent-text)] disabled:opacity-40"
-                >
-                  <Search className="h-3.5 w-3.5" />
-                  <span>{t('طمس الكل', 'Mark Hits')}</span>
-                </button>
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            {/* Controls Column */}
+            <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 p-5 backdrop-blur-md lg:col-span-5">
+              <div>
+                <h3 className="text-lg font-bold text-[var(--text-primary)]">
+                  {t('أداة الطمس الحقيقي والكشف التلقائي (True Redaction)', 'Permanent True Redaction & PII Scanner')}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {t(
+                    'يكشف تلقائيًا الهويات والهواتف وIBAN والبطاقات وتواريخ الميلاد ومفاتيح API والكلمات المخصصة (مع تطبيع الأرقام العربية ٠-٩) ثم يحرق الصفحات المطموسة ويُصدر إثبات التحقق.',
+                    'Auto-detects IDs, phones, Mod-97 IBANs, Luhn cards, API keys, DOBs, and custom words/regexes (normalizing Arabic-Indic digits) before burning permanent masks and generating a proof report.'
+                  )}
+                </p>
               </div>
+
+              {/* Phrase Search */}
+              <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]/90 p-3.5">
+                <label className="block text-xs font-bold text-[var(--text-primary)]">
+                  {t('بحث وطمس عبارة محددة:', 'Search & Mark Exact Phrase:')}
+                </label>
+                <div className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <NeumorphicSearchInput
+                      value={redactSearchQuery}
+                      onChange={setRedactSearchQuery}
+                      ariaLabel={t('بحث عن نص للطمس', 'Search text to redact')}
+                      clearLabel={t('مسح البحث', 'Clear search')}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!sourceFile || !redactSearchQuery.trim()}
+                    onClick={() => handleMarkSearchTermForRedaction()}
+                    className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--btn-primary)] bg-[var(--purple-panel)] px-3 text-xs font-bold text-[var(--accent-text)] disabled:opacity-40"
+                  >
+                    <Search className="h-3.5 w-3.5" />
+                    <span>{t('طمس الكل', 'Mark Hits')}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Auto-detect sensitive data Categories + Custom Words/Regex + OCR */}
+              <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]/90 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
+                    <ScanSearch className="h-4 w-4 text-[var(--accent-text)]" />
+                    <span>{ui.autoDetectHeading}</span>
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                  {ALL_FINDING_CATEGORIES.map((cat) => (
+                    <label
+                      key={cat}
+                      className="flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 text-[var(--text-primary)]"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={enabledCategories[cat]}
+                        onChange={(e) =>
+                          setEnabledCategories((prev) => ({ ...prev, [cat]: e.target.checked }))
+                        }
+                        className="h-3.5 w-3.5 rounded accent-[var(--btn-primary)]"
+                      />
+                      <span className="truncate">{ui.categories[cat]}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[var(--text-secondary)]">
+                      {ui.customWordsLabel}
+                    </label>
+                    <input
+                      type="text"
+                      value={customWordsText}
+                      onChange={(e) => setCustomWordsText(e.target.value)}
+                      placeholder={ui.customWordsPlaceholder}
+                      className="mt-1 min-h-[34px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[var(--text-secondary)]">
+                      {ui.customRegexLabel}
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={customRegexText}
+                      onChange={(e) => setCustomRegexText(e.target.value)}
+                      placeholder={ui.customRegexPlaceholder}
+                      className="mt-1 min-h-[34px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono-tabular text-xs text-[var(--text-primary)]"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={!sourceFile || Boolean(busyMessage)}
+                    onClick={() => void handleScanSensitivePatterns()}
+                    className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg brand-gradient px-3 text-xs font-bold text-white disabled:opacity-40"
+                  >
+                    <ScanSearch className="h-3.5 w-3.5" />
+                    <span>{ui.scanSensitiveBtn}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!sourceFile || Boolean(busyMessage)}
+                    onClick={() => void handleRunLocalOcrScan()}
+                    className="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-40"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                    <span>{ui.ocrScanBtn}</span>
+                  </button>
+                </div>
+
+                {/* Grouped Itemized Review Checklist (RTL-mirrored container, LTR badges/masked tokens) */}
+                <div
+                  dir={isRtl ? 'rtl' : 'ltr'}
+                  className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[var(--text-primary)]">
+                      {ui.reviewListTitle} (<span dir="ltr">{selectedFindingsCount}/{findings.length}</span>)
+                    </span>
+                    {findings.length > 0 && (
+                      <div className="flex items-center gap-2 text-[11px]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFindings((prev) => prev.map((item) => ({ ...item, checked: true })))
+                          }
+                          className="text-[var(--accent-text)] hover:underline"
+                        >
+                          {ui.selectAllLabel}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFindings((prev) => prev.map((item) => ({ ...item, checked: false })))
+                          }
+                          className="text-[var(--text-secondary)] hover:underline"
+                        >
+                          {ui.deselectAllLabel}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {findings.length === 0 ? (
+                    <p className="text-[11px] text-[var(--text-secondary)]">
+                      {hasScannedSensitive ? t('لا توجد نتائج مطابقة.', 'No matching sensitive items detected.') : ui.noFindingsYet}
+                    </p>
+                  ) : (
+                    <div className="max-h-56 space-y-2 overflow-y-auto pe-1">
+                      {Array.from(groupedFindings.entries()).map(([cat, list]) => {
+                        const checkedInCat = list.filter((x) => x.checked).length;
+                        return (
+                          <div
+                            key={cat}
+                            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-2"
+                          >
+                            <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-[var(--text-primary)]">
+                              <span>
+                                {ui.categories[cat]} (<span dir="ltr">{checkedInCat}/{list.length}</span>)
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const allOn = checkedInCat === list.length;
+                                  setFindings((prev) =>
+                                    prev.map((item) =>
+                                      item.type === cat ? { ...item, checked: !allOn } : item
+                                    )
+                                  );
+                                }}
+                                className="text-[var(--accent-text)] hover:underline"
+                              >
+                                {checkedInCat === list.length ? ui.deselectAllLabel : ui.selectAllLabel}
+                              </button>
+                            </div>
+                            <ul className="space-y-1">
+                              {list.map((f) => (
+                                <li
+                                  key={f.id}
+                                  className="flex items-center justify-between gap-2 rounded bg-[var(--bg-surface)] px-2 py-1 text-[11px]"
+                                >
+                                  <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5">
+                                    <input
+                                      type="checkbox"
+                                      checked={f.checked}
+                                      onChange={(e) =>
+                                        setFindings((prev) =>
+                                          prev.map((item) =>
+                                            item.id === f.id
+                                              ? { ...item, checked: e.target.checked }
+                                              : item
+                                          )
+                                        )
+                                      }
+                                      className="h-3.5 w-3.5 shrink-0 rounded accent-[var(--btn-primary)]"
+                                    />
+                                    <span
+                                      dir="ltr"
+                                      className="truncate font-mono-tabular text-[var(--text-primary)]"
+                                    >
+                                      {maskDisplayValue(f.matchedText)}
+                                    </span>
+                                  </label>
+                                  <div className="flex shrink-0 items-center gap-1.5">
+                                    <span
+                                      dir="ltr"
+                                      className="rounded border border-[var(--border-subtle)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]"
+                                    >
+                                      {f.detailLabel}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => setRedactPageNum(f.pageNumber)}
+                                      dir="ltr"
+                                      className="rounded bg-[var(--purple-panel)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--accent-text)] hover:underline"
+                                    >
+                                      {ui.pageShort}{f.pageNumber}
+                                    </button>
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {findings.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={selectedFindingsCount === 0 || Boolean(busyMessage)}
+                      onClick={() => void handleRedactAllSelectedFindings()}
+                      className="w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg brand-gradient px-3 text-xs font-bold text-white disabled:opacity-40"
+                    >
+                      <Eraser className="h-3.5 w-3.5" />
+                      <span>
+                        {ui.redactAllSelectedBtn} (<span dir="ltr">{selectedFindingsCount}</span>)
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Redaction styles & options */}
+              <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]/90 p-3.5">
+                <span className="block text-xs font-bold text-[var(--text-primary)]">
+                  {ui.styleHeading}
+                </span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(['black', 'white', 'label', 'pattern'] as RedactionStyleMode[]).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => {
+                        setRedactStyle(st);
+                        if (st === 'white') setRedactFillColor('#FFFFFF');
+                        else if (st === 'pattern') setRedactFillColor('#0F172A');
+                        else setRedactFillColor('#000000');
+                      }}
+                      className={`min-h-[34px] rounded-lg border px-2.5 text-xs font-semibold ${
+                        redactStyle === st
+                          ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {ui.styles[st]}
+                    </button>
+                  ))}
+                </div>
+
+                {redactStyle === 'label' && (
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[var(--text-secondary)]">
+                      {ui.stampLabelField}
+                    </label>
+                    <input
+                      type="text"
+                      value={redactStampLabel}
+                      onChange={(e) => setRedactStampLabel(e.target.value)}
+                      maxLength={18}
+                      className="mt-1 min-h-[34px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)]"
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-1.5 text-xs">
+                  <label className="flex items-center gap-2 text-[var(--text-primary)]">
+                    <input
+                      type="checkbox"
+                      checked={redactScrubMeta}
+                      onChange={(e) => setRedactScrubMeta(e.target.checked)}
+                      className="h-4 w-4 rounded accent-[var(--btn-primary)]"
+                    />
+                    <span>{t('حذف البيانات الوصفية وXMP أيضًا مع الطمس', 'Also scrub /Info & XMP metadata on export')}</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-[var(--text-primary)]">
+                    <input
+                      type="checkbox"
+                      checked={rasterizeAllPages}
+                      onChange={(e) => setRasterizeAllPages(e.target.checked)}
+                      className="h-4 w-4 rounded accent-[var(--btn-primary)]"
+                    />
+                    <span>{ui.rasterizeAllOption}</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-[var(--text-primary)]">
+                    <input
+                      type="checkbox"
+                      checked={countsOnlyLog}
+                      onChange={(e) => setCountsOnlyLog(e.target.checked)}
+                      className="h-4 w-4 rounded accent-[var(--btn-primary)]"
+                    />
+                    <span>{ui.countsOnlyOption}</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Hygiene Presets & Bates */}
+              <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]/90 p-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
+                    <Shield className="h-4 w-4 text-[var(--accent-text)]" />
+                    <span>{ui.hygieneHeading}</span>
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-1.5">
+                  {(['safe-to-share', 'legal', 'anonymize-author-date'] as HygienePresetId[]).map(
+                    (presetId) => {
+                      const active = selectedHygienePreset === presetId;
+                      return (
+                        <button
+                          key={presetId}
+                          type="button"
+                          onClick={() => setSelectedHygienePreset(active ? null : presetId)}
+                          className={`rounded-lg border p-2 text-start transition-colors ${
+                            active
+                              ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-xs font-bold text-[var(--text-primary)]">
+                            <span>{ui.presets[presetId].title}</span>
+                            {active && <Check className="h-3.5 w-3.5 text-[var(--accent-text)]" />}
+                          </div>
+                          <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                            {ui.presets[presetId].desc}
+                          </p>
+                        </button>
+                      );
+                    }
+                  )}
+                </div>
+
+                {selectedHygienePreset === 'legal' && (
+                  <div className="grid grid-cols-2 gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-[11px]">
+                    <div>
+                      <label className="block text-[var(--text-secondary)]">{ui.batesPrefixLabel}</label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={batesConfig.prefix}
+                        onChange={(e) =>
+                          setBatesConfig((prev) => ({ ...prev, prefix: e.target.value }))
+                        }
+                        maxLength={14}
+                        className="mt-1 min-h-[30px] w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 font-mono-tabular text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[var(--text-secondary)]">{ui.batesStartLabel}</label>
+                      <input
+                        type="number"
+                        dir="ltr"
+                        min={1}
+                        value={batesConfig.startNumber}
+                        onChange={(e) =>
+                          setBatesConfig((prev) => ({
+                            ...prev,
+                            startNumber: Math.max(1, Number(e.target.value) || 1),
+                          }))
+                        }
+                        className="mt-1 min-h-[30px] w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 font-mono-tabular text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[var(--text-secondary)]">{ui.batesDigitsLabel}</label>
+                      <input
+                        type="number"
+                        dir="ltr"
+                        min={3}
+                        max={8}
+                        value={batesConfig.digits}
+                        onChange={(e) =>
+                          setBatesConfig((prev) => ({
+                            ...prev,
+                            digits: Math.max(3, Math.min(8, Number(e.target.value) || 4)),
+                          }))
+                        }
+                        className="mt-1 min-h-[30px] w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 font-mono-tabular text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[var(--text-secondary)]">{ui.batesPosLabel}</label>
+                      <select
+                        value={batesConfig.position}
+                        onChange={(e) =>
+                          setBatesConfig((prev) => ({
+                            ...prev,
+                            position: e.target.value as BatesStampConfig['position'],
+                          }))
+                        }
+                        className="mt-1 min-h-[30px] w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 text-xs"
+                      >
+                        <option value="bottom-right">{ui.batesPositions['bottom-right']}</option>
+                        <option value="bottom-left">{ui.batesPositions['bottom-left']}</option>
+                        <option value="top-right">{ui.batesPositions['top-right']}</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                {selectedHygienePreset && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={!sourceFile || Boolean(busyMessage)}
+                      onClick={() => void handleApplyStandaloneHygiene()}
+                      className="min-h-[34px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--btn-primary)] bg-[var(--purple-panel)] px-3 text-xs font-bold text-[var(--accent-text)] disabled:opacity-40"
+                    >
+                      <Stamp className="h-3.5 w-3.5" />
+                      <span>{ui.applyPresetBtn}</span>
+                    </button>
+                    {hygieneOutput && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          triggerBytesDownload(
+                            hygieneOutput.bytes,
+                            'application/pdf',
+                            hygieneOutput.filename
+                          )
+                        }
+                        className="min-h-[34px] inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 text-xs font-bold text-emerald-400"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>{ui.downloadHygieneBtn}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Queued boxes list */}
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]/90 p-3">
+                <div className="flex items-center justify-between text-xs font-bold text-[var(--text-primary)]">
+                  <span>
+                    {t(`مناطق الطمس المحددة (${redactionBoxes.length})`, `Queued Redactions (${redactionBoxes.length})`)}
+                  </span>
+                  {redactionBoxes.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setRedactionBoxes([])}
+                      className="text-rose-400 hover:underline"
+                    >
+                      {t('مسح الكل', 'Clear All')}
+                    </button>
+                  )}
+                </div>
+                {redactionBoxes.length === 0 ? (
+                  <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                    {t(
+                      'اسحب بالماوس على معاينة الصفحة لرسم مستطيل طمس، أو استخدم الكشف التلقائي أعلاه.',
+                      'Drag over the page preview to draw redaction rectangles, or use Auto-Detect above.'
+                    )}
+                  </p>
+                ) : (
+                  <ul className="mt-2 max-h-36 space-y-1.5 overflow-y-auto">
+                    {redactionBoxes.map((b, idx) => (
+                      <li
+                        key={b.id}
+                        className="flex items-center justify-between rounded-md bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setRedactPageNum(b.pageNumber)}
+                          className="truncate text-start text-[var(--text-primary)] hover:underline"
+                        >
+                          <span dir="ltr">#{idx + 1} · {ui.pageShort}{b.pageNumber}</span>{' '}
+                          {b.label ? <span dir="ltr">({b.label})</span> : ''}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRedactionBoxes((prev) => prev.filter((item) => item.id !== b.id))
+                          }
+                          aria-label={t('إزالة المنطقة', 'Remove box')}
+                          className="text-rose-400 hover:text-rose-300"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
               <button
                 type="button"
-                disabled={!sourceFile || extractedPages.length === 0}
-                onClick={handleAutoDetectSensitivePatterns}
-                className="w-full min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-40"
+                disabled={
+                  !sourceFile ||
+                  (redactionBoxes.length === 0 && !rasterizeAllPages && !selectedHygienePreset) ||
+                  Boolean(busyMessage)
+                }
+                onClick={() => void handleApplyTrueRedaction()}
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg brand-gradient px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
               >
-                {t(
-                  'اكتشاف تلقائي للبريد الإلكتروني وأرقام الهواتف/الهوية',
-                  'Auto-Detect Emails, Phones & National IDs'
-                )}
+                <Eraser className="h-4 w-4" />
+                <span>{t('تطبيق الطمس الحقيقي وحذف المحتوى نهائيًا', 'Apply Permanent Redaction')}</span>
               </button>
             </div>
 
-            {/* Redaction styling & options */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-[var(--text-primary)]">
-                  {t('لون مربع الطمس', 'Redaction Color')}
-                </label>
-                <div className="mt-1.5 flex items-center gap-2">
-                  {['#000000', '#0F172A', '#FFFFFF'].map((hex) => (
-                    <button
-                      key={hex}
-                      type="button"
-                      onClick={() => setRedactFillColor(hex)}
-                      aria-label={hex}
-                      className={`h-8 w-8 rounded-lg border-2 ${
-                        redactFillColor === hex ? 'border-[var(--btn-primary)] scale-105' : 'border-[var(--border-subtle)]'
-                      }`}
-                      style={{ backgroundColor: hex }}
-                    />
-                  ))}
+            {/* Interactive Page Canvas + Thumbnails + Verification Proof Column */}
+            <div className="space-y-5 lg:col-span-7">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 p-4 backdrop-blur-md">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[var(--text-primary)]">
+                    {t('ارسم مربعات الطمس بالسحب على الصفحة:', 'Drag on the page to draw redaction masks:')}
+                  </span>
+                  {inspection && inspection.pageCount > 1 && (
+                    <div className="flex items-center gap-2 text-xs">
+                      <button
+                        type="button"
+                        disabled={redactPageNum <= 1}
+                        onClick={() => setRedactPageNum((p) => Math.max(1, p - 1))}
+                        className="rounded border border-[var(--border-subtle)] px-2.5 py-1 disabled:opacity-40"
+                      >
+                        {t('السابقة', 'Prev')}
+                      </button>
+                      <span dir="ltr" className="font-mono-tabular font-bold">
+                        {redactPageNum} / {inspection.pageCount}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={redactPageNum >= inspection.pageCount}
+                        onClick={() => setRedactPageNum((p) => Math.min(inspection.pageCount, p + 1))}
+                        className="rounded border border-[var(--border-subtle)] px-2.5 py-1 disabled:opacity-40"
+                      >
+                        {t('التالية', 'Next')}
+                      </button>
+                    </div>
+                  )}
                 </div>
+
+                {/* Page Thumbnails Strip */}
+                {pageThumbnails.length > 0 && (
+                  <div className="mb-3">
+                    <div className="mb-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
+                      {ui.pageThumbnailsLabel}
+                    </div>
+                    <div className="flex gap-2 overflow-x-auto pb-1.5">
+                      {pageThumbnails.map((src, idx) => {
+                        const pgNum = idx + 1;
+                        const active = pgNum === redactPageNum;
+                        const badgeCount = pageBadgeCounts.get(pgNum) ?? 0;
+                        return (
+                          <button
+                            key={pgNum}
+                            type="button"
+                            onClick={() => setRedactPageNum(pgNum)}
+                            className={`relative shrink-0 overflow-hidden rounded-lg border-2 p-0.5 transition-all ${
+                              active
+                                ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)]'
+                                : 'border-[var(--border-subtle)] bg-[var(--bg-page)] hover:border-[var(--btn-primary)]/50'
+                            }`}
+                          >
+                            {src ? (
+                              <img
+                                src={src}
+                                alt={`Thumb ${pgNum}`}
+                                className="h-16 w-12 rounded object-cover bg-white"
+                              />
+                            ) : (
+                              <div className="flex h-16 w-12 items-center justify-center bg-white text-[10px] text-slate-600">
+                                {pgNum}
+                              </div>
+                            )}
+                            <span
+                              dir="ltr"
+                              className="mt-0.5 block text-center font-mono-tabular text-[10px] font-bold text-[var(--text-primary)]"
+                            >
+                              {ui.pageShort}{pgNum}
+                            </span>
+                            {badgeCount > 0 && (
+                              <span
+                                dir="ltr"
+                                className="absolute end-1 top-1 rounded bg-rose-600 px-1 text-[9px] font-bold text-white"
+                              >
+                                {badgeCount}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {renderedRedactPage ? (
+                  <div
+                    ref={redactCanvasRef}
+                    dir="ltr"
+                    onMouseDown={handleRedactMouseDown}
+                    onMouseMove={handleRedactMouseMove}
+                    onMouseUp={handleRedactMouseUp}
+                    onMouseLeave={handleRedactMouseUp}
+                    className="relative mx-auto max-w-[680px] cursor-crosshair select-none overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-white shadow-sm"
+                  >
+                    <img
+                      src={renderedRedactPage.imageDataUrl}
+                      alt={`Page ${redactPageNum}`}
+                      draggable={false}
+                      className="block w-full h-auto"
+                    />
+                    {currentPageBoxes.map((b) => (
+                      <div
+                        key={b.id}
+                        className="absolute flex items-center justify-center border border-rose-500 text-[10px] font-bold"
+                        style={{
+                          left: `${b.x * 100}%`,
+                          top: `${b.y * 100}%`,
+                          width: `${b.width * 100}%`,
+                          height: `${b.height * 100}%`,
+                          backgroundColor:
+                            redactStyle === 'white'
+                              ? '#FFFFFF'
+                              : redactStyle === 'pattern'
+                                ? '#0F172A'
+                                : redactFillColor,
+                          backgroundImage:
+                            redactStyle === 'pattern'
+                              ? 'repeating-linear-gradient(135deg, rgba(248,250,252,0.28) 0px, rgba(248,250,252,0.28) 2px, transparent 2px, transparent 7px)'
+                              : undefined,
+                          color: redactStyle === 'white' ? '#111827' : '#FFFFFF',
+                        }}
+                      >
+                        <span className="truncate px-1">
+                          {redactStyle === 'label' ? redactStampLabel || '[REDACTED]' : b.label || ''}
+                        </span>
+                      </div>
+                    ))}
+                    {dragDraft && (
+                      <div
+                        className="pointer-events-none absolute border-2 border-dashed border-rose-500 bg-rose-500/30"
+                        style={{
+                          left: `${Math.min(dragDraft.startX, dragDraft.curX) * 100}%`,
+                          top: `${Math.min(dragDraft.startY, dragDraft.curY) * 100}%`,
+                          width: `${Math.abs(dragDraft.curX - dragDraft.startX) * 100}%`,
+                          height: `${Math.abs(dragDraft.curY - dragDraft.startY) * 100}%`,
+                        }}
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex min-h-[340px] flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-page)] p-8 text-center text-xs text-[var(--text-secondary)]">
+                    <FileText className="mb-2 h-8 w-8 opacity-60" />
+                    <span>
+                      {t(
+                        'ارفع ملف PDF أو اضغط «تحميل نموذج ملف سري للاختبار» لبدء تحديد مناطق الطمس.',
+                        'Upload a PDF or click Load Sample Sensitive PDF to draw redaction regions.'
+                      )}
+                    </span>
+                  </div>
+                )}
               </div>
+
+              {/* Post-Redaction Verification Proof Report Dashboard */}
+              {redactionResult && (
+                <div
+                  dir={isRtl ? 'rtl' : 'ltr'}
+                  className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 p-5 backdrop-blur-md"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      {redactionResult.verificationReport.passed ? (
+                        <ShieldCheck className="h-5 w-5 text-emerald-400" />
+                      ) : (
+                        <AlertCircle className="h-5 w-5 text-amber-400" />
+                      )}
+                      <h4 className="text-sm font-bold text-[var(--text-primary)]">{ui.proofTitle}</h4>
+                    </div>
+                    <span
+                      className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                        redactionResult.verificationReport.passed
+                          ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
+                          : 'border border-amber-500/40 bg-amber-500/15 text-amber-400'
+                      }`}
+                    >
+                      {redactionResult.verificationReport.passed
+                        ? ui.proofPassBadge
+                        : ui.proofFailBadge}
+                    </span>
+                  </div>
+
+                  {/* Multi-layer structural check tiles */}
+                  <div className="grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-3">
+                    {(
+                      [
+                        [
+                          ui.reportLabels.checkTextLayer,
+                          `${redactionResult.verificationReport.checks.remainingCharsOnRedactedPages} / ${redactionResult.verificationReport.checks.residualTextLayerHits}`,
+                          redactionResult.verificationReport.checks.textLayerClean,
+                        ],
+                        [
+                          ui.reportLabels.checkContentStreams,
+                          String(redactionResult.verificationReport.checks.residualContentStreamHits),
+                          redactionResult.verificationReport.checks.contentStreamsClean,
+                        ],
+                        [
+                          ui.reportLabels.checkAnnotations,
+                          String(redactionResult.verificationReport.checks.annotationsCount),
+                          redactionResult.verificationReport.checks.annotationsCount === 0,
+                        ],
+                        [
+                          ui.reportLabels.checkFormFields,
+                          String(redactionResult.verificationReport.checks.formFieldsCount),
+                          redactionResult.verificationReport.checks.formFieldsCount === 0,
+                        ],
+                        [
+                          ui.reportLabels.checkBookmarks,
+                          String(redactionResult.verificationReport.checks.bookmarksCount),
+                          redactionResult.verificationReport.checks.bookmarksCount === 0,
+                        ],
+                        [
+                          ui.reportLabels.checkAttachments,
+                          String(redactionResult.verificationReport.checks.attachmentsCount),
+                          redactionResult.verificationReport.checks.attachmentsCount === 0,
+                        ],
+                        [
+                          ui.reportLabels.checkMetadata,
+                          String(redactionResult.verificationReport.checks.metadataKeysCount),
+                          redactionResult.verificationReport.checks.metadataKeysCount === 0,
+                        ],
+                        [
+                          ui.reportLabels.checkXmp,
+                          redactionResult.verificationReport.checks.xmpPresent ? 'YES' : '0',
+                          !redactionResult.verificationReport.checks.xmpPresent,
+                        ],
+                        [
+                          ui.reportLabels.checkJs,
+                          redactionResult.verificationReport.checks.javascriptPresent ? 'YES' : '0',
+                          !redactionResult.verificationReport.checks.javascriptPresent,
+                        ],
+                        [
+                          ui.reportLabels.checkHiddenLayers,
+                          String(redactionResult.verificationReport.checks.hiddenLayersCount),
+                          redactionResult.verificationReport.checks.hiddenLayersCount === 0,
+                        ],
+                        [
+                          ui.reportLabels.checkThumbnails,
+                          String(redactionResult.verificationReport.checks.thumbnailsCount),
+                          redactionResult.verificationReport.checks.thumbnailsCount === 0,
+                        ],
+                      ] as Array<[string, string, boolean]>
+                    ).map(([label, val, ok]) => (
+                      <div
+                        key={label}
+                        className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-2.5"
+                      >
+                        <div className="truncate text-[var(--text-secondary)]">{label}</div>
+                        <div
+                          dir="ltr"
+                          className={`mt-1 font-mono-tabular text-xs font-bold ${
+                            ok ? 'text-emerald-400' : 'text-amber-400'
+                          }`}
+                        >
+                          {val}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Counts-only category summary */}
+                  {countsOnlyLog &&
+                    Object.keys(redactionResult.verificationReport.countsByCategory).length > 0 && (
+                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-2.5 text-xs">
+                        <div className="mb-1.5 font-bold text-[var(--text-primary)]">
+                          {ui.reportLabels.countsHeading}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {Object.entries(redactionResult.verificationReport.countsByCategory).map(
+                            ([cat, count]) => (
+                              <span
+                                key={cat}
+                                className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-primary)]"
+                              >
+                                {cat === 'manual'
+                                  ? t('يدوي', 'Manual')
+                                  : ui.categories[cat as SensitiveFindingType] ?? cat}
+                                : <strong dir="ltr">{count}</strong>
+                              </span>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                  {/* Exports */}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        triggerBytesDownload(
+                          redactionResult.pdfBytes,
+                          'application/pdf',
+                          `redacted-${sourceFile?.name ?? 'document.pdf'}`
+                        )
+                      }
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg brand-gradient px-4 py-2 text-xs font-bold text-white"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>{t('تنزيل ملف PDF المطموس نهائيًا', 'Download Redacted PDF')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={Boolean(busyMessage)}
+                      onClick={() => void handleExportRasterOnlyVariant()}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-40"
+                    >
+                      <Layers className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                      <span>{ui.downloadRasterOnlyVariant}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const json = buildVerificationReportJson(redactionResult.verificationReport);
+                        triggerBytesDownload(
+                          new TextEncoder().encode(json),
+                          'application/json;charset=utf-8',
+                          `redaction-proof-${sourceFile?.name.replace(/\.pdf$/i, '') || 'doc'}.json`
+                        );
+                      }}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                    >
+                      <FileJson className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                      <span>{ui.downloadJsonReport}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const html = buildVerificationReportHtml(
+                          redactionResult.verificationReport,
+                          isRtl,
+                          ui.reportLabels
+                        );
+                        triggerBytesDownload(
+                          new TextEncoder().encode(html),
+                          'text/html;charset=utf-8',
+                          `redaction-proof-${sourceFile?.name.replace(/\.pdf$/i, '') || 'doc'}.html`
+                        );
+                      }}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                    >
+                      <FileCode2 className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                      <span>{ui.downloadHtmlReport}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Batch Processing (Up to 20 PDFs + ZIP Export) */}
+          <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 p-5 backdrop-blur-md">
+            <input
+              ref={batchFilesInputRef}
+              type="file"
+              multiple
+              accept="application/pdf,.pdf"
+              className="hidden"
+              onChange={(e) => {
+                handleBatchFilesSelect(e.target.files);
+                e.target.value = '';
+              }}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <label className="block text-xs font-bold text-[var(--text-primary)]">
-                  {t('نص ختم الطمس (اختياري)', 'Stamp Label (Optional)')}
-                </label>
-                <input
-                  type="text"
-                  value={redactStampLabel}
-                  onChange={(e) => setRedactStampLabel(e.target.value)}
-                  maxLength={14}
-                  className="mt-1.5 min-h-[36px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
-                />
+                <h4 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+                  <FolderArchive className="h-5 w-5 text-[var(--accent-text)]" />
+                  <span>{ui.batchHeading}</span>
+                </h4>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{ui.batchSubheading}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={batchRunning}
+                  onClick={() => batchFilesInputRef.current?.click()}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-40"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>{ui.batchSelectBtn}</span>
+                </button>
+                {!batchRunning ? (
+                  <button
+                    type="button"
+                    disabled={batchFiles.length === 0 || Boolean(busyMessage)}
+                    onClick={() => void handleRunBatchZip()}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg brand-gradient px-4 text-xs font-bold text-white disabled:opacity-40"
+                  >
+                    <FolderArchive className="h-3.5 w-3.5" />
+                    <span>{ui.batchRunBtn}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      cancelBatchRef.current = true;
+                    }}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/15 px-3.5 text-xs font-bold text-rose-400"
+                  >
+                    <XCircle className="h-3.5 w-3.5" />
+                    <span>{ui.batchCancelBtn}</span>
+                  </button>
+                )}
               </div>
             </div>
 
             <label className="flex items-center gap-2 text-xs text-[var(--text-primary)]">
               <input
                 type="checkbox"
-                checked={redactScrubMeta}
-                onChange={(e) => setRedactScrubMeta(e.target.checked)}
+                checked={batchOcrScanned}
+                onChange={(e) => setBatchOcrScanned(e.target.checked)}
                 className="h-4 w-4 rounded accent-[var(--btn-primary)]"
               />
-              <span>{t('حذف البيانات الوصفية وXMP أيضًا مع الطمس', 'Also scrub /Info & XMP metadata on export')}</span>
+              <span>{ui.ocrScanBtn}</span>
             </label>
 
-            {/* Queued boxes list */}
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3">
-              <div className="flex items-center justify-between text-xs font-bold text-[var(--text-primary)]">
+            {batchLimitExceeded && (
+              <p className="text-xs font-semibold text-amber-400">{ui.batchLimitWarn}</p>
+            )}
+
+            {batchFiles.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {batchFiles.map((f, i) => (
+                  <span
+                    key={`${f.name}-${i}`}
+                    dir="ltr"
+                    className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-[11px] font-mono-tabular text-[var(--text-primary)]"
+                  >
+                    {f.name}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {batchRunning && batchProgress && (
+              <div className="flex items-center gap-2 rounded-lg border border-[var(--btn-primary)]/40 bg-[var(--purple-panel)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)]">
+                <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-text)]" />
                 <span>
-                  {t(`مناطق الطمس المحددة (${redactionBoxes.length})`, `Queued Redactions (${redactionBoxes.length})`)}
+                  {ui.batchProgressLabel}: <span dir="ltr">{batchProgress.current}/{batchProgress.total}</span> —{' '}
+                  <span dir="ltr">{batchProgress.fileName}</span>
                 </span>
-                {redactionBoxes.length > 0 && (
+              </div>
+            )}
+
+            {batchResult && (
+              <div className="space-y-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-bold text-emerald-400">
+                    {batchResult.processedCount} PDF(s) · {batchResult.totalBoxes} redaction(s)
+                  </span>
                   <button
                     type="button"
-                    onClick={() => setRedactionBoxes([])}
-                    className="text-rose-400 hover:underline"
+                    onClick={() =>
+                      triggerBytesDownload(
+                        batchResult.zipBytes,
+                        'application/zip',
+                        'redacted-batch-bundle.zip'
+                      )
+                    }
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg brand-gradient px-4 text-xs font-bold text-white"
                   >
-                    {t('مسح الكل', 'Clear All')}
+                    <Download className="h-3.5 w-3.5" />
+                    <span>{ui.batchDownloadZip}</span>
                   </button>
-                )}
-              </div>
-              {redactionBoxes.length === 0 ? (
-                <p className="mt-2 text-xs text-[var(--text-secondary)]">
-                  {t(
-                    'اسحب بالماوس على معاينة الصفحة لرسم مستطيل طمس، أو استخدم البحث التلقائي أعلاه.',
-                    'Drag over the page preview to draw redaction rectangles, or mark matches via search.'
-                  )}
-                </p>
-              ) : (
-                <ul className="mt-2 max-h-40 space-y-1.5 overflow-y-auto">
-                  {redactionBoxes.map((b, idx) => (
+                </div>
+                <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  {batchResult.items.map((item, idx) => (
                     <li
-                      key={b.id}
-                      className="flex items-center justify-between rounded-md bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs"
+                      key={`${item.fileName}-${idx}`}
+                      className="flex items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5"
                     >
-                      <button
-                        type="button"
-                        onClick={() => setRedactPageNum(b.pageNumber)}
-                        className="truncate text-start text-[var(--text-primary)] hover:underline"
+                      <span dir="ltr" className="truncate font-mono-tabular text-[var(--text-primary)]">
+                        {item.fileName}
+                      </span>
+                      <span
+                        dir="ltr"
+                        className={`shrink-0 font-bold ${
+                          item.passed ? 'text-emerald-400' : 'text-amber-400'
+                        }`}
                       >
-                        #{idx + 1} · {t(`ص ${b.pageNumber}`, `P${b.pageNumber}`)}{' '}
-                        {b.label ? `(${b.label})` : ''}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setRedactionBoxes((prev) => prev.filter((item) => item.id !== b.id))
-                        }
-                        aria-label={t('إزالة المنطقة', 'Remove box')}
-                        className="text-rose-400 hover:text-rose-300"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                        {item.passed ? ui.proofPassBadge : ui.proofFailBadge} ({item.boxesApplied})
+                      </span>
                     </li>
                   ))}
                 </ul>
-              )}
-            </div>
-
-            <button
-              type="button"
-              disabled={!sourceFile || redactionBoxes.length === 0 || Boolean(busyMessage)}
-              onClick={() => void handleApplyTrueRedaction()}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg brand-gradient px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
-            >
-              <Eraser className="h-4 w-4" />
-              <span>{t('تطبيق الطمس الحقيقي وحذف المحتوى نهائيًا', 'Apply Permanent Redaction')}</span>
-            </button>
-
-            {redactionResult && (
-              <div className="space-y-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-xs">
-                <div className="flex items-center gap-2 font-bold text-emerald-400">
-                  <ShieldCheck className="h-4 w-4" />
-                  <span>
-                    {redactionResult.verifiedZeroTextOnRedactedPages
-                      ? t(
-                          'تم التحقق آليًا: 0 حرف قابل للاستخراج أو البحث في الصفحات المطموسة.',
-                          'Verified: 0 extractable/searchable text characters remain on redacted pages.'
-                        )
-                      : t(
-                          `متبقي ${redactionResult.remainingExtractedCharsOnRedactedPages} حرفًا.`,
-                          `${redactionResult.remainingExtractedCharsOnRedactedPages} chars detected.`
-                        )}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    triggerBytesDownload(
-                      redactionResult.pdfBytes,
-                      'application/pdf',
-                      `redacted-${sourceFile?.name ?? 'document.pdf'}`
-                    )
-                  }
-                  className="inline-flex min-h-[38px] items-center gap-2 rounded-lg brand-gradient px-4 py-2 text-xs font-bold text-white"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>{t('تنزيل ملف PDF المطموس نهائيًا', 'Download Redacted PDF')}</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Interactive Page Canvas Column */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 lg:sticky lg:top-[72px] lg:col-span-7 lg:self-start">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[var(--text-primary)]">
-                {t('ارسم مربعات الطمس بالسحب على الصفحة:', 'Drag on the page to draw redaction masks:')}
-              </span>
-              {inspection && inspection.pageCount > 1 && (
-                <div className="flex items-center gap-2 text-xs">
-                  <button
-                    type="button"
-                    disabled={redactPageNum <= 1}
-                    onClick={() => setRedactPageNum((p) => Math.max(1, p - 1))}
-                    className="rounded border border-[var(--border-subtle)] px-2.5 py-1 disabled:opacity-40"
-                  >
-                    {t('السابقة', 'Prev')}
-                  </button>
-                  <span className="font-mono-tabular font-bold">
-                    {redactPageNum} / {inspection.pageCount}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={redactPageNum >= inspection.pageCount}
-                    onClick={() => setRedactPageNum((p) => Math.min(inspection.pageCount, p + 1))}
-                    className="rounded border border-[var(--border-subtle)] px-2.5 py-1 disabled:opacity-40"
-                  >
-                    {t('التالية', 'Next')}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {renderedRedactPage ? (
-              <div
-                ref={redactCanvasRef}
-                dir="ltr"
-                onMouseDown={handleRedactMouseDown}
-                onMouseMove={handleRedactMouseMove}
-                onMouseUp={handleRedactMouseUp}
-                onMouseLeave={handleRedactMouseUp}
-                className="relative mx-auto max-w-[680px] cursor-crosshair select-none overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-white shadow-sm"
-              >
-                <img
-                  src={renderedRedactPage.imageDataUrl}
-                  alt={`Page ${redactPageNum}`}
-                  draggable={false}
-                  className="block w-full h-auto"
-                />
-                {currentPageBoxes.map((b) => (
-                  <div
-                    key={b.id}
-                    className="absolute flex items-center justify-center border border-rose-500 text-[10px] font-bold"
-                    style={{
-                      left: `${b.x * 100}%`,
-                      top: `${b.y * 100}%`,
-                      width: `${b.width * 100}%`,
-                      height: `${b.height * 100}%`,
-                      backgroundColor: redactFillColor,
-                      color: redactFillColor.toUpperCase() === '#FFFFFF' ? '#111827' : '#FFFFFF',
-                    }}
-                  >
-                    <span className="truncate px-1">{redactStampLabel || b.label || ''}</span>
-                  </div>
-                ))}
-                {dragDraft && (
-                  <div
-                    className="pointer-events-none absolute border-2 border-dashed border-rose-500 bg-rose-500/30"
-                    style={{
-                      left: `${Math.min(dragDraft.startX, dragDraft.curX) * 100}%`,
-                      top: `${Math.min(dragDraft.startY, dragDraft.curY) * 100}%`,
-                      width: `${Math.abs(dragDraft.curX - dragDraft.startX) * 100}%`,
-                      height: `${Math.abs(dragDraft.curY - dragDraft.startY) * 100}%`,
-                    }}
-                  />
-                )}
-              </div>
-            ) : (
-              <div className="flex min-h-[340px] flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-page)] p-8 text-center text-xs text-[var(--text-secondary)]">
-                <FileText className="mb-2 h-8 w-8 opacity-60" />
-                <span>
-                  {t(
-                    'ارفع ملف PDF أو اضغط «تحميل نموذج ملف سري للاختبار» لبدء تحديد مناطق الطمس.',
-                    'Upload a PDF or click Load Sample Sensitive PDF to draw redaction regions.'
-                  )}
-                </span>
               </div>
             )}
           </div>
@@ -1313,7 +2407,57 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
 
       {/* ==================== TAB 3: METADATA SCRUB & FLATTEN ==================== */}
       {activeTab === 'metadata-flatten' && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="space-y-5">
+          {/* Quick Hygiene Presets Strip */}
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 p-4 backdrop-blur-md">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 className="text-sm font-bold text-[var(--text-primary)]">{ui.hygieneHeading}</h4>
+                <p className="text-[11px] text-[var(--text-secondary)]">
+                  {t(
+                    'طبّق وضع الأمان والمشاركة بنقرة واحدة مع إزالة XMP والمرفقات وأكواد JS والطبقات المخفية والمصغرات.',
+                    'One-click document hygiene stripping metadata, XMP, attachments, JS, hidden layers & thumbnails, or stamping Bates numbers.'
+                  )}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(['safe-to-share', 'legal', 'anonymize-author-date'] as HygienePresetId[]).map(
+                  (presetId) => (
+                    <button
+                      key={presetId}
+                      type="button"
+                      disabled={!sourceFile || Boolean(busyMessage)}
+                      onClick={() => void handleApplyStandaloneHygiene(presetId)}
+                      className="min-h-[36px] rounded-lg border border-[var(--btn-primary)]/50 bg-[var(--purple-panel)] px-3 text-xs font-bold text-[var(--accent-text)] hover:opacity-90 disabled:opacity-40"
+                    >
+                      {ui.presets[presetId].title}
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+            {hygieneOutput && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs">
+                <span className="font-bold text-emerald-400">{hygieneOutput.presetLabel}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerBytesDownload(
+                      hygieneOutput.bytes,
+                      'application/pdf',
+                      hygieneOutput.filename
+                    )
+                  }
+                  className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md brand-gradient px-3 text-xs font-bold text-white"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>{ui.downloadHygieneBtn}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Metadata Inspector & Scrubber */}
           <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
             <div>
@@ -1562,6 +2706,7 @@ export function PdfSecurityWorkbench({ initialTab = 'protect' }: PdfSecurityWork
               </div>
             </div>
           </div>
+        </div>
         </div>
       )}
 

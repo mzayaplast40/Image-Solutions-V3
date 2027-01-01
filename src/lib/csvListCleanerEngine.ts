@@ -184,23 +184,84 @@ export function parseListPastedText(text: string): string[][] {
   return parsed.sheet.rows;
 }
 
-export function exportCleanedListToCsv(result: CleanListResult, includeHeader = true): string {
-  const rows = includeHeader && result.headers.length > 0 ? [result.headers, ...result.cleanedRows] : result.cleanedRows;
-  return serializeTableToCsv(rows, true);
+export function exportCleanedListToCsv(
+  result: CleanListResult,
+  includeHeader = true,
+  withBom = true
+): string {
+  const rows =
+    includeHeader && result.headers.length > 0
+      ? [result.headers, ...result.cleanedRows]
+      : result.cleanedRows;
+  return serializeTableToCsv(rows, withBom);
 }
 
-export function exportCleanedListToXlsx(result: CleanListResult, sheetName = 'Cleaned'): Uint8Array {
-  const rows = result.headers.length > 0 ? [result.headers, ...result.cleanedRows] : result.cleanedRows;
-  const hasArabic = rows.some((r) => r.some((c) => /[\u0600-\u06FF]/.test(c)));
+export function exportCleanedListToXlsx(
+  result: CleanListResult,
+  sheetName = 'Cleaned',
+  includeDuplicatesSheet = false
+): Uint8Array {
+  const cleanRows =
+    result.headers.length > 0
+      ? [result.headers, ...result.cleanedRows]
+      : result.cleanedRows;
+  const hasArabicClean = cleanRows.some((r) => r.some((c) => /[\u0600-\u06FF]/.test(c)));
   const safeTitle = sheetName.slice(0, 31) || 'Cleaned';
-  return buildXlsxFromTables([
+
+  const tables = [
     {
       id: 'cleaned-list',
       pageNumber: 1,
       titleAr: safeTitle,
       titleEn: safeTitle,
-      rows,
-      isRtl: hasArabic,
+      rows: cleanRows,
+      isRtl: hasArabicClean,
     },
-  ]);
+  ];
+
+  if (includeDuplicatesSheet && result.removedDuplicates.length > 0) {
+    const dupRows =
+      result.headers.length > 0
+        ? [result.headers, ...result.removedDuplicates]
+        : result.removedDuplicates;
+    const hasArabicDup = dupRows.some((r) => r.some((c) => /[\u0600-\u06FF]/.test(c)));
+    tables.push({
+      id: 'removed-duplicates',
+      pageNumber: 2,
+      titleAr: 'المكررات المحذوفة',
+      titleEn: 'Removed Duplicates',
+      rows: dupRows,
+      isRtl: hasArabicDup,
+    });
+  }
+
+  return buildXlsxFromTables(tables);
 }
+
+export function exportCleanedListToJson(result: CleanListResult): string {
+  const { headers, cleanedRows } = result;
+  const objects = cleanedRows.map((row) => {
+    const obj: Record<string, string> = {};
+    headers.forEach((h, i) => {
+      obj[h || `column_${i + 1}`] = row[i] ?? '';
+    });
+    return obj;
+  });
+  return JSON.stringify(objects, null, 2);
+}
+
+export function exportCleaningAuditReportJson(
+  result: CleanListResult,
+  extraMetrics: Record<string, unknown> = {}
+): string {
+  const report = {
+    generatedAt: new Date().toISOString(),
+    stats: result.stats,
+    headers: result.headers,
+    totalCleanRows: result.cleanedRows.length,
+    totalDuplicatesRemoved: result.removedDuplicates.length,
+    ...extraMetrics,
+  };
+  return JSON.stringify(report, null, 2);
+}
+

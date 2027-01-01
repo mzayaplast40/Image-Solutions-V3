@@ -287,9 +287,9 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
             'نعم، تتعرف الأداة تلقائياً على الأعمدة الرقمية وتحسب مجموعها وتضيف صف الإجماليات (SUM) داخل المعاينة وملف Excel المُصدّر.',
         },
         {
-          question: 'هل يعمل هذا المحوّل مع ملفات PDF المصوّرة (Scanned)؟',
+          question: 'هل يعالج الأداة ملفات PDF المصوّرة أو التي تظهر حروفها العربية باليونانية؟',
           answer:
-            'تُصمَّم هذه الأداة لملفات PDF النصية لاستخراج دقيق 100%. أما للمستندات المصورة فاستخدم أداة استخراج النصوص OCR المدمجة في المنصة.',
+            'نعم، يكتشف المحرك تلقائياً ترميز الخطوط العربية التالف (الذي يظهر كحروف يونانية أو رموز) والصفحات المصوّرة ويستعيد الجدول بالعربية بدقة عبر محرك OCR المحلي مع دعم تصدير Excel RTL وCSV بترميز UTF-8 BOM.',
         },
       ],
     },
@@ -297,7 +297,7 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
       name: 'PDF Table Splitter & Extractor to Excel',
       title: 'PDF Table Splitter & Extractor to Excel (.xlsx) Free — Auto SUM | Image Solutions',
       description:
-        'Extract structured tables from multi-page text PDFs, split each page into its own Excel sheet, auto-sum numeric columns, edit cells live, and export XLSX or CSV — 100% local.',
+        'Extract structured tables from multi-page text or scanned PDFs with automatic Arabic broken-font OCR recovery, split each page into its own Excel sheet, auto-sum numeric columns, and export XLSX or CSV — 100% local.',
       keywords: [
         'pdf table splitter to excel',
         'extract pdf tables multi sheet xlsx',
@@ -307,11 +307,11 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
       ],
       h1: 'PDF Table Splitter & Multi-Sheet Excel Extractor (XLSX / CSV)',
       intro:
-        'Extract structured rows and numeric columns from text-based multi-page PDF reports, automatically split each page into a dedicated Excel sheet with styled headers and SUM totals, edit cells inline, and export locally.',
+        'Extract structured rows and numeric columns from text-based or scanned multi-page PDF reports—with automatic Arabic broken-encoding OCR recovery—split each page into a dedicated Excel sheet with styled headers and SUM totals, edit cells inline, and export locally.',
       steps: [
-        'Upload a text-based PDF containing tables, or launch our built-in 2-page financial ledger sample PDF.',
-        'Adjust column split sensitivity and toggle per-page sheet splitting, first-row headers, and automatic SUM totals.',
-        'Review or edit extracted cells directly in the grid, then export formatted Excel (.xlsx) or CSV.',
+        'Upload a text-based or scanned PDF containing tables, or launch our built-in 2-page financial ledger sample PDF.',
+        'Adjust column split sensitivity, direction (Auto/RTL/LTR), per-page sheet splitting, first-row headers, and automatic SUM totals.',
+        'Review or edit extracted cells directly in the grid, then export formatted Excel (.xlsx) or UTF-8 BOM CSV.',
       ],
       faqs: [
         {
@@ -325,9 +325,9 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
             'Yes, numeric columns are detected automatically and summed into a highlighted TOTAL row in both the preview table and exported XLSX.',
         },
         {
-          question: 'Does it work with scanned image-only PDFs?',
+          question: 'Does it work with scanned PDFs or broken Arabic fonts showing Greek characters?',
           answer:
-            'This parser targets selectable text-based PDFs for exact tabular fidelity. For scanned documents, use our built-in Smart OCR Extractor tool.',
+            'Yes—when broken /ToUnicode CMaps (Greek glyphs) or scanned pages are detected, the parser automatically runs local Arabic/English OCR recovery and exports RTL-ready XLSX and UTF-8 BOM CSV.',
         },
       ],
     },
@@ -819,36 +819,48 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
     relatedSlugs: ['upscale-image', 'draw-blur-image', 'crop-image'],
     ar: {
       name: 'إزالة العناصر والأشخاص',
-      title: 'إزالة العناصر والأشخاص من الصور مجاناً — معالجة محلية 100% + AI',
+      title: 'إزالة العناصر والأشخاص من الصور مجاناً — LaMa AI + محلي 100% بدون رفع',
       description:
-        'احذف الأشخاص والأسلاك والعناصر غير المرغوبة بفرشاة أو مستطيل أو تحديد حر مع إعادة بناء الخلفية بسلاسة محلياً 100% وخيار AI.',
+        'احذف الأشخاص والأسلاك والعناصر غير المرغوبة من صورك بنقرة واحدة باستخدام LaMa (Apache-2.0) أو الوضع السريع داخل متصفحك، مع قائمة انتظار، فرشاة ختم، سجل غير محدود وتصدير بالدقة الأصلية.',
       keywords: [
         'إزالة العناصر من الصور',
-        'حذف شخص من الصورة',
-        'ممحاة سحرية مجانية',
-        'تنظيف الصور',
-        'ترميم الصور',
+        'حذف شخص من الصورة مجانا',
+        'ممحاة سحرية LaMa',
+        'تنظيف الصور بدون رفع',
+        'ترميم الصور بالذكاء الاصطناعي',
       ],
-      h1: 'إزالة العناصر والأشخاص من الصور بذكاء',
+      h1: 'إزالة العناصر والأشخاص من الصور بالذكاء الاصطناعي محلياً',
       intro:
-        'استوديو متكامل لتحديد الأشخاص والعناصر غير المرغوبة بفرشاة قابلة لتغيير الحجم أو مستطيل أو تحديد حر (Lasso) مع ملء الخلفية محلياً فوراً ومقارنة قبل/بعد.',
+        'استوديو متكامل لحذف الأشخاص والعناصر المزعجة باستخدام نموذج LaMa (Apache-2.0) بدقة fp32 أو الوضع السريع الفوري، مع التحديد بنقرة (+/-)، قائمة إزالة متعددة، اقتراح الأشخاص في الخلفية، فرشاة الختم والمعالجة، ومقارنة قبل/بعد بعدسة مكبّرة.',
       steps: [
-        'ارفع صورة أو اضغط «تجربة نموذج شاطئ جاهز» للاختبار الفوري.',
-        'حدد العنصر غير المرغوب بالفرشاة أو المستطيل أو التحديد الحر.',
-        'اضغط «إزالة العنصر» ثم قارن قبل/بعد وحمّل النتيجة بصيغة PNG/JPG/WebP.',
+        'ارفع صورة JPG أو PNG أو WebP، أو اضغط «تجربة نموذج شاطئ جاهز» للاختبار الفوري.',
+        'حدد العنصر بنقرة واحدة (+/-) أو بالفرشاة والمستطيل والتحديد الحر، أو أضف عدة عناصر للقائمة.',
+        'اختر «LaMa AI» أو الوضع «السريع» لإزالة الكل، ونقّح التفاصيل بفرشاة الختم ثم صدّر أو انسخ للحافظة.',
       ],
       faqs: [
         {
-          question: 'هل تعمل الأداة محلياً دون رفع الصور؟',
-          answer: 'نعم، المحرك المحلي يعمل 100% داخل متصفحك مع خيار تحسين إضافي عبر AI عند توفر المفتاح.',
+          question: 'هل تعمل أداة إزالة العناصر محلياً دون رفع الصور؟',
+          answer: 'نعم، يعمل الوضع السريع ونموذج LaMa (Apache-2.0) بالكامل داخل متصفحك بدون رفع أي صورة إلى أي خادم.',
         },
         {
-          question: 'هل تتأثر أجزاء الصورة خارج التحديد؟',
-          answer: 'لا، تبقى كافة البكسلات خارج التحديد بدقتها الأصلية تماماً.',
+          question: 'لماذا يستخدم محرك LaMa دقة fp32 بدلاً من fp16؟',
+          answer: 'لأن طبقات FFC في LaMa قد تُنتج تشوهات لونية أو بقعاً سوداء مع fp16، لذا نلتزم بدقة fp32 لنتيجة نقية مع مطابقة تحبيب الصورة.',
         },
         {
-          question: 'ما هي الصيغ المدعومة للتصدير؟',
-          answer: 'يمكنك التحميل بصيغة PNG أو JPG أو WebP مع التحكم في الجودة.',
+          question: 'كيف أحافظ على جودة الصور الكبيرة عند الإزالة؟',
+          answer: 'يقتص المحرك نافذة سياق حول القناع ويعالجها عند دقة النموذج ثم يدمجها بالدقة الكاملة بحواف ناعمة فتبقى بقية الصورة مطابقة تماماً للأصل.',
+        },
+        {
+          question: 'هل يمكنني حذف عدة أشخاص في الخلفية دفعة واحدة؟',
+          answer: 'نعم، استخدم زر «اقتراح أشخاص في الخلفية» لتحديدهم تلقائياً وإضافتهم إلى قائمة الانتظار ثم اضغط «إزالة الكل».',
+        },
+        {
+          question: 'ما هي أدوات التحديد والتنقيح الجديدة في الأداة؟',
+          answer: 'تتضمن الأداة التحديد بنقرة (+/-)، الفرشاة، المستطيل، التحديد الحر، ممحاة القناع، فرشاة الختم والمعالجة (Clone/Heal)، وعدسة قبل/بعد.',
+        },
+        {
+          question: 'هل يدعم التصدير الدقة الأصلية والنسخ المباشر للحافظة؟',
+          answer: 'نعم، يمكنك التصدير بصيغة PNG أو JPG أو WebP بالدقة الأصلية للصورة المرفوعة، أو نسخها مباشرة إلى الحافظة بضغطة زر.',
         },
       ],
     },
@@ -895,36 +907,48 @@ export const SEO_STAGE4_CONFIG: Record<string, SeoToolConfigEntry> = {
     relatedSlugs: ['remove-object', 'resize-image', 'compress-image'],
     ar: {
       name: 'تكبير وتحسين جودة الصورة',
-      title: 'تكبير وتحسين جودة الصور 2x و 4x مجاناً — حواف حادة وإزالة التشويش',
+      title: 'تكبير الصور 2× و3× و4× و4K محلياً — Real-ESRGAN بدون رفع | حلول الصور',
       description:
-        'كبّر الصور 2x و 4x داخل متصفحك مع تحسين الحدة وتنعيم الحواف وإزالة التشويش ومقارنة تفاعلية قبل/بعد وتصدير PNG/JPG/WebP.',
+        'كبّر صورك 2× و3× و4× أو إلى 4K محلياً بدون رفع: محرك خفيف أو Real-ESRGAN x4plus بتقطيع بلا فواصل، أوضاع صور وأنمي ونصوص وJPEG، معاينة الوجه، دفعة 30 صورة ZIP وتصدير PNG/JPG/WebP/AVIF.',
       keywords: [
         'تكبير الصورة بدون فقدان الجودة',
-        'تحسين جودة الصورة',
-        'رفع دقة الصور 2x 4x',
-        'إزالة التشويش',
-        'توضيح الصور',
+        'تحسين جودة الصورة بالذكاء الاصطناعي',
+        'تكبير الصور 4k محلياً',
+        'تكبير صور الأنمي والنصوص',
+        'تكبير عدة صور دفعة واحدة',
       ],
-      h1: 'تكبير وتحسين جودة الصورة (2x / 4x)',
+      h1: 'تكبير وتحسين جودة الصور محلياً (Real-ESRGAN 4× + أوضاع متعددة + دفعة 30 صورة)',
       intro:
-        'استوديو تكبير متدرج حاد يرفع دقة الصور بمضاعفات 2x و 4x محلياً باستخدام Catmull-Rom مع إزالة التشويش وشحذ السطوع دون هالات لونية.',
+        'أداة تكبير فائقة الدقة تعمل داخل متصفحك بخصوصية تامة: اختر بين المحرك الخفيف الفوري أو نموذج Real-ESRGAN x4plus (رخصة BSD-3-Clause) بتقطيع متداخل ودمج بلا فواصل، مع أوضاع الصور والأنمي والنصوص وإزالة تشويش JPEG، ومعاينة الوجه المكبّرة وتصدير PNG/JPG/WebP/AVIF.',
       steps: [
-        'ارفع صورة منخفضة الدقة أو جرّب النموذج الجاهز.',
-        'اختر 2x أو 4x وأحد الأوضاع الأربعة (صور / نصوص / صور قديمة / رسومات).',
-        'افحص التفاصيل بسلايدر قبل/بعد والتكبير ثم حمّل الصورة عالية الدقة.',
+        'ارفع صورة واحدة أو أضف حتى 30 صورة في تبويب «معالجة دفعية»، ثم اختر المحرك «الخفيف» أو «العصبي Real-ESRGAN 4×».',
+        'اختر وضع المعالجة (صور، رسومات/أنمي، نصوص ومستندات، أو إزالة تشويش أولاً) وحدد التكبير 2× أو 3× أو 4× أو مقاساً مخصصاً مثل 4K.',
+        'قارن النتيجة بسلايدر قبل/بعد المتزامن أو معاينة منطقة الوجه، ثم حمّل PNG أو JPG أو WebP أو AVIF مع رؤية الحجم الفعلي.',
       ],
       faqs: [
         {
-          question: 'هل يدعم التكبير 2x و 4x محلياً؟',
-          answer: 'نعم، يعمل محلياً 100% حتى 4096 بكسل لحماية ذاكرة المتصفح.',
+          question: 'هل تعمل أداة تكبير الصور بالذكاء الاصطناعي محلياً بدون رفع الملفات؟',
+          answer: 'نعم، يعمل المحركان داخل متصفحك بالكامل دون رفع أي صورة لأي خادم. المحرك «الخفيف» يبدأ فوراً، بينما يُحمّل نموذج Real-ESRGAN x4plus (حوالي 67 ميجابايت) من نطاق الموقع بعد موافقتك ويُحفظ محلياً للعمل بدون إنترنت.',
         },
         {
-          question: 'هل يحافظ على شفافية صور PNG؟',
-          answer: 'نعم، تبقى قناة الشفافية محفوظة عند التصدير إلى PNG أو WebP.',
+          question: 'كيف تتجنب الأداة ظهور خطوط فاصلة عند تكبير الصور الكبيرة؟',
+          answer: 'يُقسّم النموذج العصبي الصورة إلى مربعات متداخلة مع دمج حواف ناعم (Feathered Blending) وحجم مربع تلقائي يتناسب مع ذاكرة الجهاز، فتخرج الصورة متماسكة تماماً بلا أي خطوط لحام.',
         },
         {
-          question: 'هل يمكن مقارنة الحدة قبل وبعد التكبير؟',
-          answer: 'نعم، باستخدام سلايدر المقارنة التفاعلي وأزرار التكبير (Fit / 1x / 2x).',
+          question: 'ما هي الأوضاع الأربعة المتاحة وكيف أختار الأنسب؟',
+          answer: 'اختر «صور» للقطات الواقعية، و«رسومات / أنمي» للخطوط المسطحة، و«نصوص ومستندات» للتشذيب المسبق وتحسين التباين للخطوط الدقيقة، و«إزالة تشويش أولاً» لتنظيف تكتلات ضغط JPEG قبل التكبير.',
+        },
+        {
+          question: 'هل يمكنني التكبير إلى 3× أو دقة 4K أو مقاس مخصص؟',
+          answer: 'نعم، يدعم 2× و3× و4× ومقاساً مخصصاً مثل 4K (3840px) أو 3000px. وفي الوضع العصبي عند طلب 2× أو 3× يُعالج الموديل بدقة 4× ثم يُصغّر بنعومة للحصول على أعلى حدة.',
+        },
+        {
+          question: 'ما فائدة معاينة منطقة الوجه والعدسة؟',
+          answer: 'تحدد الأداة منطقة الوجه تلقائياً لعرض مقارنة مكبّرة جنباً إلى جنب قبل التنزيل، كما يمكنك تشغيل عدسة قبل/بعد وسلايدر المقارنة المتوافق مع العربية والأردية.',
+        },
+        {
+          question: 'هل تدعم المعالجة الدفعية وصيغة AVIF وحماية الذاكرة؟',
+          answer: 'نعم، يمكنك تكبير حتى 30 صورة دفعة واحدة وتنزيلها في ملف ZIP واحد، مع تحذير تلقائي للصور الأكبر من 16 ميجابكسل، وتصدير PNG/JPG/WebP/AVIF مع إظهار الحجم والأبعاد الفعلية.',
         },
       ],
     },

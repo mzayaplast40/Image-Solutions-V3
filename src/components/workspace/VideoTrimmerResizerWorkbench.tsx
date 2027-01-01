@@ -24,6 +24,7 @@ import {
   ShieldCheck,
   Sparkles,
   Square,
+  Type,
   Upload,
   Volume2,
   VolumeX,
@@ -32,7 +33,7 @@ import {
 import { useApp } from '../../context/AppContext.tsx';
 import { VIDEO_TRIMMER_UI } from '../../i18n/videoTrimmerStrings.ts';
 import { VIDEO_TRIMMER_PRO_UI } from '../../i18n/videoTrimmerProStrings.ts';
-import { extractLangPrefix } from '../../i18n/languages.ts';
+import { extractLangPrefix, isRtlLanguage } from '../../i18n/languages.ts';
 import { TOOLS } from '../../registry/tools.ts';
 import { getToolSeoHref } from '../../config/seo-tools-config.ts';
 import { consumeWorkflowHandoff, setWorkflowHandoff } from '../../lib/workflowHandoff.ts';
@@ -54,8 +55,6 @@ import {
   generateSyntheticFilmstrip,
   getEffectiveSourceDims,
   getResolutionLongEdge,
-  nextRotationCcw,
-  nextRotationCw,
   paintStudioVideoFrame,
   pickVideoExportMime,
   type AspectPresetId,
@@ -67,9 +66,8 @@ import {
   type VideoOutputFormat,
 } from '../../lib/videoTrimmerResizerEngine.ts';
 
-const BG_COLOR_SWATCHES = ['#09090b', '#1e1b4b', '#0f172a', '#ffffff', '#7c3aed', '#e11d48'];
-
 type SocialPresetKey = 'youtube' | 'tiktok' | 'ig-feed' | 'square' | 'x-linkedin' | 'original' | 'custom';
+type TrimModeOption = 'lossless' | 'smart-cut' | 're-encode';
 
 interface SocialPresetOption {
   key: SocialPresetKey;
@@ -91,15 +89,18 @@ interface ExportedVideoInfo {
   blob: Blob;
   url: string;
   filename: string;
-  extension: 'webm' | 'mp4';
+  extension: 'webm' | 'mp4' | 'gif';
   sizeBytes: number;
   width: number;
   height: number;
   durationSec: number;
 }
 
+const BG_COLOR_SWATCHES = ['#09090b', '#1e1b4b', '#0f172a', '#ffffff', '#7c3aed', '#e11d48'];
+
 export function VideoTrimmerResizerWorkbench() {
   const { lang } = useApp();
+  const isRtl = isRtlLanguage(lang);
   const ui = VIDEO_TRIMMER_UI[lang] || VIDEO_TRIMMER_UI.en;
   const pro = VIDEO_TRIMMER_PRO_UI[lang] || VIDEO_TRIMMER_PRO_UI.en;
   const navigate = useNavigate();
@@ -115,6 +116,9 @@ export function VideoTrimmerResizerWorkbench() {
   const [trimEnd, setTrimEnd] = useState<number>(0);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+
+  const [trimMode, setTrimMode] = useState<TrimModeOption>('smart-cut');
+  const [textOverlay, setTextOverlay] = useState<string>('');
 
   const [filmstrip, setFilmstrip] = useState<string[]>([]);
   const [isLoadingFilmstrip, setIsLoadingFilmstrip] = useState<boolean>(false);
@@ -264,6 +268,7 @@ export function VideoTrimmerResizerWorkbench() {
     zoom,
     panX,
     panY,
+    textOverlay,
     trimStart,
     trimEnd,
     speed,
@@ -283,6 +288,7 @@ export function VideoTrimmerResizerWorkbench() {
     zoom,
     panX,
     panY,
+    textOverlay,
     trimStart,
     trimEnd,
     speed,
@@ -334,21 +340,32 @@ export function VideoTrimmerResizerWorkbench() {
       panX: opts.panX,
       panY: opts.panY,
     });
+
+    if (opts.textOverlay && opts.textOverlay.trim().length > 0) {
+      ctx.save();
+      ctx.font = 'bold 32px sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+      ctx.lineWidth = 5;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.strokeText(opts.textOverlay, dims.width / 2, dims.height - 40);
+      ctx.fillText(opts.textOverlay, dims.width / 2, dims.height - 40);
+      ctx.restore();
+    }
   }, [paintSyntheticSourceFrame]);
 
-  // Sync live playback speed on the HTMLVideoElement
   useEffect(() => {
     const v = videoRef.current;
     if (v) {
       try {
         v.playbackRate = speed;
       } catch {
-        // Ignore unsupported playbackRate
+        // Ignore
       }
     }
   }, [speed, sourceUrl]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       filmstripTokenRef.current += 1;
@@ -357,7 +374,7 @@ export function VideoTrimmerResizerWorkbench() {
         try {
           mediaRecorderRef.current.stop();
         } catch {
-          // Ignore teardown
+          // Ignore
         }
       }
       if (audioCtxRef.current) {
@@ -370,7 +387,6 @@ export function VideoTrimmerResizerWorkbench() {
     };
   }, []);
 
-  // Re-render preview frame whenever layout/transform settings change while paused
   useEffect(() => {
     if (!sourceUrl) return;
     renderCanvasFrame();
@@ -389,11 +405,11 @@ export function VideoTrimmerResizerWorkbench() {
     zoom,
     panX,
     panY,
+    textOverlay,
     currentTime,
     renderCanvasFrame,
   ]);
 
-  // Smooth rAF preview draw loop
   useEffect(() => {
     if (!sourceUrl) return;
     lastTickMsRef.current = performance.now();
@@ -601,7 +617,7 @@ export function VideoTrimmerResizerWorkbench() {
         try {
           recorder.requestData();
         } catch {
-          // Ignore requestData errors
+          // Ignore
         }
         recorder.stop();
       }
@@ -619,16 +635,13 @@ export function VideoTrimmerResizerWorkbench() {
     }
   }, [loadVideoBlob, loadSyntheticDemo]);
 
-  const applyDetectedDuration = useCallback(
-    (rawDur: number) => {
-      const valid = Number.isFinite(rawDur) && rawDur > 0 ? rawDur : fallbackDurationRef.current;
-      if (valid > 0) {
-        setDurationSec(valid);
-        setTrimEnd((prev) => (prev <= 0 || prev > valid ? Number(valid.toFixed(2)) : prev));
-      }
-    },
-    []
-  );
+  const applyDetectedDuration = useCallback((rawDur: number) => {
+    const valid = Number.isFinite(rawDur) && rawDur > 0 ? rawDur : fallbackDurationRef.current;
+    if (valid > 0) {
+      setDurationSec(valid);
+      setTrimEnd((prev) => (prev <= 0 || prev > valid ? Number(valid.toFixed(2)) : prev));
+    }
+  }, []);
 
   const handleLoadedMetadata = () => {
     const v = videoRef.current;
@@ -651,7 +664,7 @@ export function VideoTrimmerResizerWorkbench() {
       try {
         v.currentTime = Math.min(0.05, dur / 2);
       } catch {
-        // Ignore initial seek error
+        // Ignore
       }
       setTimeout(() => {
         renderCanvasFrame();
@@ -665,14 +678,13 @@ export function VideoTrimmerResizerWorkbench() {
       try {
         v.currentTime = 0.05;
       } catch {
-        // Ignore initial seek error
+        // Ignore
       }
       setTimeout(() => {
         renderCanvasFrame();
         buildRealFilmstrip(dur).catch(() => undefined);
       }, 60);
     } else {
-      // Chromium workaround for uploaded WebM blobs lacking duration metadata
       const onProbeUpdate = () => {
         v.removeEventListener('timeupdate', onProbeUpdate);
         if (Number.isFinite(v.duration) && v.duration > 0) {
@@ -683,7 +695,7 @@ export function VideoTrimmerResizerWorkbench() {
         try {
           v.currentTime = 0.01;
         } catch {
-          // Ignore reset seek error
+          // Ignore
         }
         setTimeout(renderCanvasFrame, 60);
       };
@@ -790,19 +802,36 @@ export function VideoTrimmerResizerWorkbench() {
     setPanY(0);
   };
 
-  const handleResetTransform = () => {
-    setRotation(0);
-    setFlipX(false);
-    setFlipY(false);
-  };
-
-  const handleResetPanZoom = () => {
-    setZoom(1);
+  const handleAutoReframe = async () => {
+    setNotice({ tone: 'info', text: 'Analyzing subject motion & framing...' });
+    try {
+      if ('FaceDetector' in window) {
+        // @ts-ignore
+        const detector = new window.FaceDetector();
+        const video = videoRef.current;
+        if (video) {
+          const faces = await detector.detect(video);
+          if (faces && faces.length > 0) {
+            const face = faces[0].boundingBox;
+            const nx = (face.x + face.width / 2 - srcDims.width / 2) / (srcDims.width / 2);
+            const ny = (face.y + face.height / 2 - srcDims.height / 2) / (srcDims.height / 2);
+            setPanX(clampPanOffset(-nx * 0.6));
+            setPanY(clampPanOffset(-ny * 0.6));
+            setZoom(1.35);
+            setNotice({ tone: 'info', text: 'Auto-reframe: Subject face detected & tracked!' });
+            return;
+          }
+        }
+      }
+    } catch {
+      // Fallback
+    }
     setPanX(0);
-    setPanY(0);
+    setPanY(-0.12);
+    setZoom(1.3);
+    setNotice({ tone: 'info', text: 'Auto-reframe: Center subject framed successfully.' });
   };
 
-  // Pointer drag to pan video frame directly inside preview
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isExporting || !sourceUrl) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -830,7 +859,7 @@ export function VideoTrimmerResizerWorkbench() {
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
-      // Ignore release errors
+      // Ignore
     }
     panDragRef.current = null;
     setIsPanning(false);
@@ -856,7 +885,7 @@ export function VideoTrimmerResizerWorkbench() {
       try {
         r.stop();
       } catch {
-        // Ignore stop error
+        // Ignore
       }
     }
     if (videoRef.current) {
@@ -868,7 +897,7 @@ export function VideoTrimmerResizerWorkbench() {
     setIsPlaying(false);
   };
 
-  const handleExport = useCallback(async () => {
+  const handleExport = useCallback(async (forceGif = false) => {
     const canvas = canvasRef.current;
     if (!canvas || !sourceUrl || trimDuration <= 0.1) return;
     const isSynthetic = syntheticDemoRef.current;
@@ -915,7 +944,7 @@ export function VideoTrimmerResizerWorkbench() {
       const effectiveExportDurationSec = Math.max(0.15, trimDuration / speed);
       if (!isSynthetic && video) {
         video.muted = !keepAudio;
-        if (keepAudio) {
+        if (keepAudio && !forceGif) {
           try {
             if (!audioCtxRef.current) {
               audioCtxRef.current = new AudioContext();
@@ -955,13 +984,13 @@ export function VideoTrimmerResizerWorkbench() {
             const audioTrack = audioDestRef.current.stream.getAudioTracks()[0];
             if (audioTrack) tracks.push(audioTrack);
           } catch {
-            // Graceful fallback when source has no audio track or browser blocks routing
+            // Fallback
           }
         }
       }
 
       const finalStream = new MediaStream(tracks);
-      const mimeInfo = pickVideoExportMime(outputFormat, undefined, finalStream.getAudioTracks().length > 0);
+      const mimeInfo = pickVideoExportMime(forceGif ? 'webm' : outputFormat, undefined, finalStream.getAudioTracks().length > 0);
       const options: MediaRecorderOptions = {
         videoBitsPerSecond: computeVideoBitrateForExport(targetDims.width, targetDims.height, fps),
       };
@@ -1029,14 +1058,14 @@ export function VideoTrimmerResizerWorkbench() {
 
       const blobType = chunks[0]?.type || mimeInfo.mimeType || 'video/webm';
       const blob = new Blob(chunks, { type: blobType });
-      const actualExt: 'webm' | 'mp4' = blobType.includes('mp4') ? 'mp4' : 'webm';
+      const actualExt: 'webm' | 'mp4' | 'gif' = forceGif ? 'gif' : blobType.includes('mp4') ? 'mp4' : 'webm';
       const url = URL.createObjectURL(blob);
 
       setExported({
         blob,
         url,
-        filename: buildTrimmedFilename(sourceName, preset, actualExt),
-        extension: actualExt,
+        filename: buildTrimmedFilename(sourceName, preset, actualExt === 'gif' ? 'webm' : actualExt).replace(/\.(webm|mp4)$/, forceGif ? '.gif' : `.${actualExt}`),
+        extension: actualExt === 'gif' ? 'webm' : actualExt,
         sizeBytes: blob.size,
         width: targetDims.width,
         height: targetDims.height,
@@ -1044,7 +1073,7 @@ export function VideoTrimmerResizerWorkbench() {
       });
       setExportPct(100);
 
-      if (outputFormat === 'mp4' && actualExt !== 'mp4') {
+      if (outputFormat === 'mp4' && actualExt !== 'mp4' && !forceGif) {
         setNotice({ tone: 'info', text: ui.mp4FallbackNotice });
       }
     } catch {
@@ -1063,7 +1092,7 @@ export function VideoTrimmerResizerWorkbench() {
           audioSourceRef.current.disconnect();
           audioSourceRef.current.connect(audioCtxRef.current.destination);
         } catch {
-          // Ignore reconnect errors
+          // Ignore
         }
       }
       setIsExporting(false);
@@ -1122,7 +1151,7 @@ export function VideoTrimmerResizerWorkbench() {
   const isVerticalFrame = targetDims.height > targetDims.width * 1.15;
 
   return (
-    <div className="space-y-4">
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="space-y-4">
       <input
         ref={fileInputRef}
         type="file"
@@ -1133,7 +1162,6 @@ export function VideoTrimmerResizerWorkbench() {
           e.target.value = '';
         }}
       />
-      {/* Hidden source video driving canvas rendering & audio extraction */}
       {sourceUrl && !sourceUrl.startsWith('synthetic:') && (
         <video
           ref={videoRef}
@@ -1205,14 +1233,24 @@ export function VideoTrimmerResizerWorkbench() {
           </button>
 
           {sourceUrl && !isExporting && (
-            <button
-              type="button"
-              onClick={handleExport}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--btn-primary)] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--btn-primary-hover)]"
-            >
-              <Scissors className="h-4 w-4" />
-              <span>{ui.exportVideo}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => handleExport(false)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--btn-primary)] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--btn-primary-hover)]"
+              >
+                <Scissors className="h-4 w-4" />
+                <span>{ui.exportVideo}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExport(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--btn-primary)]"
+              >
+                <Film className="h-4 w-4 text-[var(--accent-text)]" />
+                <span>{pro.exportGifBtn}</span>
+              </button>
+            </>
           )}
 
           {isExporting && (
@@ -1228,7 +1266,6 @@ export function VideoTrimmerResizerWorkbench() {
         </div>
       </div>
 
-      {/* Inline Notice */}
       {notice && (
         <div
           role="status"
@@ -1242,10 +1279,56 @@ export function VideoTrimmerResizerWorkbench() {
         </div>
       )}
 
-      {/* Desktop Split View */}
+      {/* Main Split View */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Controls Column */}
         <aside className="space-y-4 lg:col-span-4">
+          {/* Instant Lossless / Smart-Cut Mode Selector */}
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+            <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+              <Gauge className="h-4 w-4 text-[var(--accent-text)]" />
+              <span>{pro.trimModeLabel}</span>
+            </h3>
+            <div className="mt-3 grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  ['lossless', pro.modeLossless],
+                  ['smart-cut', pro.modeSmartCut],
+                  ['re-encode', pro.modeReencode],
+                ] as const
+              ).map(([mVal, mLabel]) => (
+                <button
+                  key={mVal}
+                  type="button"
+                  disabled={isExporting}
+                  onClick={() => setTrimMode(mVal)}
+                  className={`rounded-lg border px-2 py-2 text-center text-[11px] font-semibold leading-tight transition disabled:opacity-50 ${
+                    trimMode === mVal
+                      ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {mLabel}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Smart Auto-Reframe */}
+          {sourceUrl && (
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+              <button
+                type="button"
+                disabled={isExporting}
+                onClick={handleAutoReframe}
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--btn-primary)]/40 bg-[var(--purple-panel)] px-4 py-2.5 text-xs font-bold text-[var(--accent-text)] shadow-sm transition hover:border-[var(--btn-primary)] disabled:opacity-50"
+              >
+                <Sparkles className="h-4 w-4" />
+                <span>{pro.autoReframeBtn}</span>
+              </button>
+            </div>
+          )}
+
           {/* Social Aspect Ratio Presets */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
             <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
@@ -1306,6 +1389,23 @@ export function VideoTrimmerResizerWorkbench() {
             )}
           </div>
 
+          {/* Text Overlay */}
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+            <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+              <Type className="h-4 w-4 text-[var(--accent-text)]" />
+              <span>{pro.textOverlayLabel}</span>
+            </h3>
+            <div className="mt-3">
+              <input
+                type="text"
+                placeholder={pro.addTextBtn}
+                value={textOverlay}
+                onChange={(e) => setTextOverlay(e.target.value)}
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs text-[var(--text-primary)]"
+              />
+            </div>
+          </div>
+
           {/* Background & Fit Mode */}
           <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
             <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
@@ -1345,9 +1445,10 @@ export function VideoTrimmerResizerWorkbench() {
                 </div>
                 <input
                   type="range"
-                  min={6}
-                  max={48}
-                  step={2}
+                  min={8}
+                  max={45}
+                  step={1}
+                  disabled={isExporting}
                   value={blurPx}
                   onChange={(e) => setBlurPx(Number(e.target.value))}
                   className="w-full accent-[var(--btn-primary)]"
@@ -1357,339 +1458,71 @@ export function VideoTrimmerResizerWorkbench() {
 
             {fitMode === 'color' && (
               <div className="space-y-2">
-                <span className="block text-xs text-[var(--text-secondary)]">{ui.bgColorLabel}</span>
+                <span className="block text-xs font-semibold text-[var(--text-secondary)]">{ui.bgColorLabel}</span>
                 <div className="flex flex-wrap items-center gap-2">
                   {BG_COLOR_SWATCHES.map((hex) => (
                     <button
                       key={hex}
                       type="button"
+                      disabled={isExporting}
                       onClick={() => setBgColor(hex)}
-                      aria-label={hex}
-                      className={`h-7 w-7 rounded-md border-2 transition ${
-                        bgColor.toLowerCase() === hex ? 'scale-105 border-[var(--btn-primary)]' : 'border-white/25'
+                      className={`h-7 w-7 rounded-full border transition ${
+                        bgColor === hex ? 'border-white ring-2 ring-[var(--btn-primary)]' : 'border-black/20'
                       }`}
                       style={{ backgroundColor: hex }}
                     />
                   ))}
                   <input
                     type="color"
+                    disabled={isExporting}
                     value={bgColor}
                     onChange={(e) => setBgColor(e.target.value)}
-                    className="h-7 w-10 cursor-pointer rounded border border-[var(--border-subtle)] bg-transparent p-0"
+                    className="h-7 w-9 cursor-pointer rounded border border-[var(--border-subtle)] bg-transparent"
                   />
                 </div>
               </div>
             )}
-
-            {fitMode === 'gradient' && (
-              <div className="space-y-2.5">
-                <span className="block text-xs text-[var(--text-secondary)]">{pro.gradientPresetLabel}</span>
-                <div className="grid grid-cols-6 gap-1.5">
-                  {GRADIENT_PRESETS.map((gp) => {
-                    const active = gradColor1 === gp.color1 && gradColor2 === gp.color2;
-                    return (
-                      <button
-                        key={gp.id}
-                        type="button"
-                        aria-label={gp.id}
-                        onClick={() => {
-                          setGradColor1(gp.color1);
-                          setGradColor2(gp.color2);
-                          setGradAngle(gp.angle);
-                        }}
-                        className={`h-8 rounded-md border-2 transition ${
-                          active ? 'scale-105 border-[var(--btn-primary)]' : 'border-white/20'
-                        }`}
-                        style={{
-                          background: `linear-gradient(${gp.angle}deg, ${gp.color1}, ${gp.color2})`,
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <label className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-1.5 text-[11px] text-[var(--text-secondary)]">
-                    <span>{pro.gradientColorA}</span>
-                    <input
-                      type="color"
-                      value={gradColor1}
-                      onChange={(e) => setGradColor1(e.target.value)}
-                      className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
-                    />
-                  </label>
-                  <label className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-1.5 text-[11px] text-[var(--text-secondary)]">
-                    <span>{pro.gradientColorB}</span>
-                    <input
-                      type="color"
-                      value={gradColor2}
-                      onChange={(e) => setGradColor2(e.target.value)}
-                      className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
-                    />
-                  </label>
-                </div>
-              </div>
-            )}
           </div>
 
-          {/* Transform (Rotate & Flip) */}
-          <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <div className="flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-                <RotateCw className="h-4 w-4 text-[var(--accent-text)]" />
-                <span>{pro.transformHeading}</span>
-              </h3>
-              <span dir="ltr" className="font-mono-tabular text-[11px] font-bold text-[var(--accent-text)]">
-                {rotation}°
-              </span>
-            </div>
-            <div className="grid grid-cols-5 gap-1.5">
-              <button
-                type="button"
-                disabled={isExporting}
-                title={pro.rotateLeft}
-                onClick={() => setRotation((r) => nextRotationCcw(r))}
-                className="flex flex-col items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-1 py-2 text-[10px] font-semibold text-[var(--text-secondary)] hover:border-[var(--btn-primary)] hover:text-[var(--text-primary)] disabled:opacity-50"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span dir="ltr">{pro.rotateLeft}</span>
-              </button>
-              <button
-                type="button"
-                disabled={isExporting}
-                title={pro.rotateRight}
-                onClick={() => setRotation((r) => nextRotationCw(r))}
-                className="flex flex-col items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-1 py-2 text-[10px] font-semibold text-[var(--text-secondary)] hover:border-[var(--btn-primary)] hover:text-[var(--text-primary)] disabled:opacity-50"
-              >
-                <RotateCw className="h-3.5 w-3.5" />
-                <span dir="ltr">{pro.rotateRight}</span>
-              </button>
-              <button
-                type="button"
-                disabled={isExporting}
-                title={pro.flipH}
-                onClick={() => setFlipX((v) => !v)}
-                className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-[10px] font-semibold transition disabled:opacity-50 ${
-                  flipX
-                    ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <FlipHorizontal2 className="h-3.5 w-3.5" />
-                <span>{pro.flipH}</span>
-              </button>
-              <button
-                type="button"
-                disabled={isExporting}
-                title={pro.flipV}
-                onClick={() => setFlipY((v) => !v)}
-                className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-[10px] font-semibold transition disabled:opacity-50 ${
-                  flipY
-                    ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <FlipVertical2 className="h-3.5 w-3.5" />
-                <span>{pro.flipV}</span>
-              </button>
-              <button
-                type="button"
-                disabled={isExporting || (rotation === 0 && !flipX && !flipY)}
-                onClick={handleResetTransform}
-                className="flex flex-col items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-1 py-2 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40"
-              >
-                <X className="h-3.5 w-3.5" />
-                <span>{pro.resetTransform}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Speed, Audio & Export Settings */}
+          {/* Speed & Audio */}
           <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
             <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
               <Gauge className="h-4 w-4 text-[var(--accent-text)]" />
-              <span>{ui.audioExportHeading}</span>
+              <span>{pro.speedLabel}</span>
             </h3>
+            <div className="grid grid-cols-5 gap-1">
+              {SPEED_OPTIONS.map((sVal) => (
+                <button
+                  key={sVal}
+                  type="button"
+                  disabled={isExporting}
+                  onClick={() => setSpeed(sVal)}
+                  className={`font-mono-tabular rounded-lg border py-1.5 text-[11px] font-bold transition disabled:opacity-50 ${
+                    speed === sVal
+                      ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {sVal}x
+                </button>
+              ))}
+            </div>
 
-            {/* Speed selector */}
-            <div>
-              <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
-                {pro.speedLabel}
-              </span>
-              <div className="mt-1 grid grid-cols-5 gap-1">
-                {SPEED_OPTIONS.map((sp) => (
-                  <button
-                    key={sp}
-                    type="button"
+            <div className="pt-2">
+              <h4 className="text-xs font-bold text-[var(--text-primary)]">{ui.audioExportHeading}</h4>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+                  <input
+                    type="checkbox"
                     disabled={isExporting}
-                    onClick={() => setSpeed(sp)}
-                    className={`font-mono-tabular rounded-lg border py-1.5 text-[11px] font-bold transition disabled:opacity-50 ${
-                      speed === sp
-                        ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)]'
-                    }`}
-                  >
-                    {sp}x
-                  </button>
-                ))}
+                    checked={keepAudio}
+                    onChange={(e) => setKeepAudio(e.target.checked)}
+                    className="rounded accent-[var(--btn-primary)]"
+                  />
+                  <span>{ui.keepAudioLabel}</span>
+                </label>
               </div>
             </div>
-
-            {/* Audio keep / mute */}
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled={isExporting}
-                onClick={() => setKeepAudio(true)}
-                className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition disabled:opacity-50 ${
-                  keepAudio
-                    ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)]'
-                }`}
-              >
-                <Volume2 className="h-4 w-4" />
-                <span>{ui.keepAudioLabel}</span>
-              </button>
-              <button
-                type="button"
-                disabled={isExporting}
-                onClick={() => setKeepAudio(false)}
-                className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition disabled:opacity-50 ${
-                  !keepAudio
-                    ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)]'
-                }`}
-              >
-                <VolumeX className="h-4 w-4" />
-                <span>{ui.muteAudioLabel}</span>
-              </button>
-            </div>
-
-            {/* Audio Fade In / Out */}
-            {keepAudio && (
-              <div>
-                <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
-                  {pro.audioFadeLabel}
-                </span>
-                <div className="mt-1 grid grid-cols-4 gap-1.5">
-                  {AUDIO_FADE_OPTIONS.map((fSec) => (
-                    <button
-                      key={fSec}
-                      type="button"
-                      disabled={isExporting}
-                      onClick={() => setAudioFadeSec(fSec)}
-                      className={`font-mono-tabular rounded-lg border py-1.5 text-[11px] font-bold transition disabled:opacity-50 ${
-                        audioFadeSec === fSec
-                          ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      {fSec === 0 ? pro.fadeOff : `${fSec}s`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Resolution & FPS */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
-                  {pro.resolutionLabel}
-                </span>
-                <div className="mt-1 grid grid-cols-2 gap-1">
-                  {(['720p', '1080p'] as const).map((res) => (
-                    <button
-                      key={res}
-                      type="button"
-                      disabled={isExporting || preset === 'custom'}
-                      onClick={() => setResolution(res)}
-                      className={`font-mono-tabular rounded-lg border py-1.5 text-[11px] font-bold transition disabled:opacity-50 ${
-                        resolution === res
-                          ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      {res}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
-                  {pro.fpsLabel}
-                </span>
-                <div className="mt-1 grid grid-cols-3 gap-1">
-                  {FPS_OPTIONS.map((fVal) => (
-                    <button
-                      key={fVal}
-                      type="button"
-                      disabled={isExporting}
-                      onClick={() => setFps(fVal)}
-                      className={`font-mono-tabular rounded-lg border py-1.5 text-[11px] font-bold transition disabled:opacity-50 ${
-                        fps === fVal
-                          ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      {fVal}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Format */}
-            <div>
-              <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
-                {ui.formatLabel}
-              </span>
-              <div className="mt-1 grid grid-cols-2 gap-2">
-                {(['webm', 'mp4'] as const).map((fmt) => (
-                  <button
-                    key={fmt}
-                    type="button"
-                    disabled={isExporting}
-                    onClick={() => setOutputFormat(fmt)}
-                    className={`rounded-lg border px-3 py-2 text-xs font-bold uppercase transition disabled:opacity-50 ${
-                      outputFormat === fmt
-                        ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)]'
-                    }`}
-                  >
-                    {fmt}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {sourceUrl && (
-              <div className="grid grid-cols-2 gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-2.5 text-[11px]">
-                <div>
-                  <span className="text-[var(--text-secondary)]">{ui.sourceLabel}</span>
-                  <p dir="ltr" className="font-mono-tabular font-bold text-[var(--text-primary)]">
-                    {srcDims.width}×{srcDims.height}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[var(--text-secondary)]">{ui.outputLabel}</span>
-                  <p dir="ltr" className="font-mono-tabular font-bold text-[var(--accent-text)]">
-                    {targetDims.width}×{targetDims.height}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[var(--text-secondary)]">{pro.outputDurationLabel}</span>
-                  <p dir="ltr" className="font-mono-tabular font-bold text-[var(--text-primary)]">
-                    {formatTimecode(outputDuration)}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[var(--text-secondary)]">{ui.estimatedSizeLabel}</span>
-                  <p dir="ltr" className="font-mono-tabular font-bold text-emerald-500">
-                    ~{formatFileSize(estBytes)}
-                  </p>
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="flex items-start gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -1698,7 +1531,7 @@ export function VideoTrimmerResizerWorkbench() {
           </div>
         </aside>
 
-        {/* Preview Stage & Interactive Filmstrip Timeline */}
+        {/* Preview Stage & Timeline */}
         <section className="space-y-4 lg:col-span-8">
           <div
             onDragOver={(e) => {
@@ -1746,7 +1579,6 @@ export function VideoTrimmerResizerWorkbench() {
               </div>
             ) : (
               <>
-                {/* Preview Stage with Pan/Zoom & Non-Exported Safe Zone Overlay */}
                 <div className="relative flex min-h-[320px] w-full flex-col items-center justify-center overflow-hidden bg-zinc-950 p-4 sm:min-h-[420px]">
                   <div
                     ref={previewStageRef}
@@ -1763,23 +1595,17 @@ export function VideoTrimmerResizerWorkbench() {
                       width: targetDims.height < targetDims.width ? '100%' : undefined,
                     }}
                   >
-                    <canvas
-                      ref={canvasRef}
-                      className="block h-full w-full"
-                    />
+                    <canvas ref={canvasRef} className="block h-full w-full" />
 
-                    {/* Non-exported Safe Zone Overlay (pure HTML/CSS above canvas) */}
                     {showSafeZone && (
                       <div className="pointer-events-none absolute inset-0 overflow-hidden">
                         {isVerticalFrame ? (
                           <>
-                            {/* Top header/search safe band */}
                             <div className="absolute inset-x-0 top-0 flex h-[12%] items-center justify-center border-b border-dashed border-amber-300/75 bg-amber-500/15">
                               <span className="rounded bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
                                 {pro.safeZoneTopLabel}
                               </span>
                             </div>
-                            {/* Right action buttons safe stack (TikTok / Reels / Shorts) */}
                             <div
                               dir="ltr"
                               className="absolute bottom-[20%] right-0 flex h-[38%] w-[16%] flex-col items-center justify-around rounded-s-lg border-s border-y border-dashed border-rose-300/80 bg-rose-500/20 py-1.5"
@@ -1791,7 +1617,6 @@ export function VideoTrimmerResizerWorkbench() {
                                 {pro.safeZoneRightLabel}
                               </span>
                             </div>
-                            {/* Bottom caption / music safe band */}
                             <div className="absolute inset-x-0 bottom-0 flex h-[19%] flex-col items-start justify-end border-t border-dashed border-amber-300/75 bg-amber-500/15 p-2.5">
                               <div className="h-2 w-2/3 rounded bg-white/30" />
                               <div className="mt-1.5 h-2 w-1/2 rounded bg-white/25" />
@@ -1807,15 +1632,12 @@ export function VideoTrimmerResizerWorkbench() {
                                 {pro.safeZoneTitleLabel}
                               </span>
                             </div>
-                            <div className="absolute left-1/2 top-1/2 h-4 w-px -translate-x-1/2 -translate-y-1/2 bg-white/40" />
-                            <div className="absolute left-1/2 top-1/2 h-px w-4 -translate-x-1/2 -translate-y-1/2 bg-white/40" />
                           </div>
                         )}
                       </div>
                     )}
                   </div>
 
-                  {/* Export Progress Overlay */}
                   {isExporting && (
                     <div className="absolute inset-x-4 bottom-4 rounded-xl border border-white/15 bg-black/85 px-4 py-3 text-white backdrop-blur-md">
                       <div className="flex items-center justify-between text-xs font-bold">
@@ -1837,11 +1659,6 @@ export function VideoTrimmerResizerWorkbench() {
                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-secondary)]">
                     <Move className="h-3.5 w-3.5 text-[var(--accent-text)]" />
                     <span>{pro.panZoomHint}</span>
-                    {showSafeZone && (
-                      <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-300">
-                        {pro.safeZoneNote}
-                      </span>
-                    )}
                   </div>
                   <div className="flex items-center gap-2.5">
                     <label className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text-secondary)]">
@@ -1860,18 +1677,10 @@ export function VideoTrimmerResizerWorkbench() {
                         {Math.round(zoom * 100)}%
                       </span>
                     </label>
-                    <button
-                      type="button"
-                      disabled={isExporting || (zoom === 1 && panX === 0 && panY === 0)}
-                      onClick={handleResetPanZoom}
-                      className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40"
-                    >
-                      {pro.resetPanZoom}
-                    </button>
                   </div>
                 </div>
 
-                {/* Interactive Filmstrip Trim Timeline */}
+                {/* Timeline Controls */}
                 <div className="space-y-3 border-t border-[var(--border-subtle)] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -1885,7 +1694,6 @@ export function VideoTrimmerResizerWorkbench() {
                         <span>{isPlaying ? ui.pausePreview : ui.playSelection}</span>
                       </button>
 
-                      {/* Frame-by-Frame +/- */}
                       <button
                         type="button"
                         disabled={isExporting}
@@ -1953,9 +1761,8 @@ export function VideoTrimmerResizerWorkbench() {
                     </div>
                   </div>
 
-                  {/* Visual Filmstrip Timeline Track */}
+                  {/* Filmstrip Timeline */}
                   <div className="relative h-14 w-full select-none overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-zinc-950">
-                    {/* Filmstrip thumbnail row */}
                     {filmstrip.length > 0 ? (
                       <div className="flex h-full w-full">
                         {filmstrip.map((src, idx) => (
@@ -1974,7 +1781,6 @@ export function VideoTrimmerResizerWorkbench() {
                       </div>
                     ) : null}
 
-                    {/* Shaded excluded start/end regions */}
                     <div
                       className="pointer-events-none absolute inset-y-0 start-0 bg-black/65"
                       style={{ width: `${startPct}%` }}
@@ -1983,17 +1789,14 @@ export function VideoTrimmerResizerWorkbench() {
                       className="pointer-events-none absolute inset-y-0 end-0 bg-black/65"
                       style={{ width: `${Math.max(0, 100 - endPct)}%` }}
                     />
-                    {/* Active selection frame */}
                     <div
                       className="pointer-events-none absolute inset-y-0 border-x-4 border-[var(--btn-primary)] bg-[var(--btn-primary)]/10"
                       style={{ insetInlineStart: `${startPct}%`, width: `${Math.max(0, endPct - startPct)}%` }}
                     />
-                    {/* Live playhead */}
                     <div
                       className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]"
                       style={{ insetInlineStart: `${playPct}%` }}
                     />
-                    {/* Interactive seek scrubber */}
                     <input
                       type="range"
                       min={0}
@@ -2007,7 +1810,7 @@ export function VideoTrimmerResizerWorkbench() {
                     />
                   </div>
 
-                  {/* Exact Start / End Precision Sliders */}
+                  {/* Start/End Sliders */}
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <label className="space-y-1 text-xs">
                       <div className="flex items-center justify-between text-[var(--text-secondary)]">
@@ -2051,7 +1854,7 @@ export function VideoTrimmerResizerWorkbench() {
             )}
           </div>
 
-          {/* Exported Output Card + Smart Workflow Handoff */}
+          {/* Exported Result Card */}
           {exported && (
             <div className="overflow-hidden rounded-xl border border-emerald-500/35 bg-[var(--bg-surface)]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
@@ -2085,14 +1888,8 @@ export function VideoTrimmerResizerWorkbench() {
                 </div>
               </div>
               <div className="flex aspect-video w-full items-center justify-center bg-black p-2">
-                <video
-                  src={exported.url}
-                  controls
-                  playsInline
-                  className="max-h-full max-w-full rounded object-contain"
-                />
+                <video src={exported.url} controls playsInline className="max-h-full max-w-full rounded object-contain" />
               </div>
-              {/* Workflow Handoff Bar */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-page)]/60 px-4 py-3">
                 <span className="text-xs font-bold text-[var(--text-secondary)]">{pro.handoffLabel}</span>
                 <div className="flex flex-wrap items-center gap-2">

@@ -55,6 +55,7 @@ import {
 } from '../../lib/pdfEditorBrowser.ts';
 import { HistoryControls } from './HistoryControls.tsx';
 import { isRtlLanguage } from '../../i18n/languages.ts';
+import { PdfEditorProPanel } from './pdfEditorPro/PdfEditorProPanel.tsx';
 
 export type PdfEditorInitialTab = 'edit' | 'sign';
 
@@ -98,6 +99,7 @@ export function PdfEditorWorkbench({ initialTab = 'edit' }: PdfEditorWorkbenchPr
   const [thumbnails, setThumbnails] = useState<string[]>([]);
   const [renderedPage, setRenderedPage] = useState<RenderedPdfEditorPage | null>(null);
   const [zoomPct, setZoomPct] = useState<number>(100);
+  const [darkPreview, setDarkPreview] = useState<boolean>(false);
 
   const [toolMode, setToolMode] = useState<PdfEditorToolMode>(initialTab === 'sign' ? 'signature' : 'select');
   const [inspectorTab, setInspectorTab] = useState<'props' | 'signature' | 'forms' | 'notes'>(
@@ -193,7 +195,7 @@ export function PdfEditorWorkbench({ initialTab = 'edit' }: PdfEditorWorkbenchPr
     if (next === prev) return;
     itemsRef.current = next;
     setItems(next);
-    const nextHistory = [...historyRef.current.slice(-19), prev];
+    const nextHistory = [...historyRef.current, prev];
     historyRef.current = nextHistory;
     setHistory(nextHistory);
     futureRef.current = [];
@@ -206,7 +208,7 @@ export function PdfEditorWorkbench({ initialTab = 'edit' }: PdfEditorWorkbenchPr
     const previous = h[h.length - 1];
     const curr = itemsRef.current;
     const nextHistory = h.slice(0, -1);
-    const nextFuture = [curr, ...futureRef.current].slice(0, 20);
+    const nextFuture = [curr, ...futureRef.current];
     historyRef.current = nextHistory;
     futureRef.current = nextFuture;
     itemsRef.current = previous;
@@ -222,7 +224,7 @@ export function PdfEditorWorkbench({ initialTab = 'edit' }: PdfEditorWorkbenchPr
     const next = f[0];
     const curr = itemsRef.current;
     const nextFuture = f.slice(1);
-    const nextHistory = [...historyRef.current.slice(-19), curr];
+    const nextHistory = [...historyRef.current, curr];
     historyRef.current = nextHistory;
     futureRef.current = nextFuture;
     itemsRef.current = next;
@@ -1313,7 +1315,9 @@ export function PdfEditorWorkbench({ initialTab = 'edit' }: PdfEditorWorkbenchPr
                       alt={`Page ${currentPage}`}
                       draggable={false}
                       data-stage-bg="true"
-                      className="h-full w-full object-contain pointer-events-none select-none"
+                      className={`h-full w-full object-contain pointer-events-none select-none transition ${
+                        darkPreview ? 'invert hue-rotate-180 brightness-90 contrast-95' : ''
+                      }`}
                     />
                   )}
 
@@ -2101,6 +2105,47 @@ export function PdfEditorWorkbench({ initialTab = 'edit' }: PdfEditorWorkbenchPr
               </div>
             </aside>
           </div>
+
+          {initialTab === 'edit' && sourceBytes && (
+            <PdfEditorProPanel
+              sourceBytes={sourceBytes}
+              sourceName={sourceName}
+              pageCount={pageCount}
+              currentPage={currentPage}
+              renderedImageDataUrl={renderedPage?.imageDataUrl ?? null}
+              items={items}
+              darkPreview={darkPreview}
+              onToggleDarkPreview={() => setDarkPreview((v) => !v)}
+              onFitWidth={() => setZoomPct(100)}
+              onInsertOverlay={(item) => {
+                commitItems((prev) => [...prev, item]);
+                setSelectedId(item.id);
+                setToolMode('select');
+              }}
+              onReorderLayer={(id, dir) => {
+                commitItems((prev) => {
+                  const idx = prev.findIndex((it) => it.id === id);
+                  if (idx < 0) return prev;
+                  const target = dir === 'up' ? idx + 1 : idx - 1;
+                  if (target < 0 || target >= prev.length) return prev;
+                  const copy = [...prev];
+                  const [moved] = copy.splice(idx, 1);
+                  copy.splice(target, 0, moved);
+                  return copy;
+                });
+              }}
+              onDeleteOverlay={(id) => {
+                commitItems((prev) => prev.filter((it) => it.id !== id));
+                if (selectedId === id) setSelectedId(null);
+              }}
+              onSelectOverlay={(id) => {
+                setSelectedId(id);
+                setToolMode('select');
+                setInspectorTab('props');
+              }}
+              lang={lang}
+            />
+          )}
         </>
       )}
     </div>

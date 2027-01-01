@@ -425,40 +425,55 @@ export const SEO_PDF_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     toolId: 'compress-pdf',
     relatedSlugs: ['merge-pdf', 'split-pdf', 'add-page-numbers-pdf'],
     ar: {
-      name: 'ضغط وتقليل حجم PDF',
-      title: 'ضغط وتقليل حجم PDF أونلاين مجاناً – معالجة محلية سريعة | حلول الصور',
+      name: 'ضغط وتقليل حجم PDF بذكاء',
+      title: 'ضغط PDF وتصغير حجمه لحجم محدد مع حفظ النصوص – مجاناً ومحلياً | حلول الصور',
       description:
-        'قلّل حجم ملف PDF مع الحفاظ على وضوح النصوص والصور أونلاين مجاناً داخل متصفحك بخصوصية تامة دون رفع مستنداتك أو تثبيت برامج.',
+        'صغّر حجم ملفات PDF حتى 100KB أو 1MB أو 2MB عبر ضغط الصور المدمجة داخل بنية الملف مع بقاء النصوص قابلة للتحديد والنسخ، وحذف الصفحات الفارغة والميتاداتا محلياً 100%.',
       keywords: [
         'ضغط ملف PDF',
-        'تصغير حجم PDF أونلاين',
-        'تقليل حجم PDF للرفع',
-        'ضغط PDF بدون فقدان الجودة',
-        'compress pdf free',
+        'تصغير حجم PDF إلى 1 ميجا',
+        'تقليل حجم PDF مع حفظ النص',
+        'ضغط PDF إلى 500 كيلوبايت',
+        'ضغط PDF للرفع على البوابات الحكومية',
       ],
-      h1: 'ضغط وتقليل حجم ملفات PDF مع موازنة الجودة والوضوح',
+      h1: 'ضغط وتقليل حجم PDF مع الحفاظ على وضوح النصوص القابلة للتحديد',
       intro:
-        'قلّص حجم مستندات PDF الكبيرة لتناسب قيود البريد الإلكتروني وبوابات التقديم الحكومية والجامعية عبر تحسين البنية والصور محلياً داخل متصفحك.',
+        'اختر دقة الصور أو حدّد حجماً مستهدفاً جاهزاً (100KB، 500KB، 1MB، 2MB، 5MB) ليعيد المحرك ضغط الصور المدمجة داخل شجرة كائنات PDF مع دمج العناصر المكررة وحذف البيانات الوصفية داخل متصفحك دون رفع ملفاتك.',
       steps: [
-        'اختر ملف PDF الذي ترغب بتصغير حجمه من جهازك.',
-        'حدد مستوى الضغط (هيكلي يحفظ النصوص، متوسط، أو أقصى ضغط لتقليص الصور).',
-        'عاين نسبة التوفير والحجم الجديد بالكيلوبايت ثم نزّل الملف المضغوط.',
+        'ارفع ملف PDF واحدًا أو حتى 20 ملفًا دفعة واحدة داخل مساحة العمل المحلية.',
+        'اختر مستوى الضغط المعتاد أو فعّل وضع الحجم المستهدف (مثل أقل من 1MB أو 500KB) ونمط الألوان.',
+        'راجع تقرير التوفير التفصيلي لكل صفحة وصورة وقارن المصغرات بالتكبير قبل تنزيل PDF أو ZIP وCSV.',
       ],
       faqs: [
         {
-          question: 'ما الفرق بين الضغط الهيكلي (Lossless) وضغط الصور داخل PDF؟',
+          question: 'هل تبقى النصوص العربية والإنجليزية قابلة للتحديد والنسخ بعد الضغط؟',
           answer:
-            'الضغط الهيكلي ينظف الجداول والكائنات الزائدة مع إبقاء النصوص قابلة للتحديد، بينما يعيد الضغط القوي ضغط الصفحات والصور لتحقيق أصغر حجم ممكن.',
+            'نعم، المحرك الذكي يفحص شجرة كائنات PDF ويعيد ضغط الصور المدمجة فقط مع إبقاء النصوص المتجهة والخطوط قابلة للتحديد والبحث، ولا تُحوَّل الصفحات إلى صور إلا إذا فعّلت خيار التسطيح يدويًا.',
         },
         {
-          question: 'هل أرى الحجم الجديد ومعدل التوفير قبل أو بعد الضغط مباشرة؟',
+          question: 'كيف يعمل وضع الحجم المستهدف مثل أقل من 1MB أو 500KB؟',
           answer:
-            'نعم، يعرض المحرك الحجم الأصلي مقابل الحجم المضغوط والنسبة المئوية الموفّرة بوضوح.',
+            'يجري المحرك بحثًا تكراريًا سريعًا (بحد أقصى 8 محاولات) يوازن بين دقة DPI وجودة JPEG ونمط الألوان للوصول إلى الحجم المطلوب، وإذا كان الملف مضغوطًا أصلًا ولا يقبل النزول أكثر يعرض لك أصغر نسخة محققة بصدق دون تضليل.',
         },
         {
-          question: 'هل يتم رفع مستنداتي المالية أو الرسمية لضغطها؟',
+          question: 'ما فائدة نمط الأبيض والأسود 1-bit للمستندات الممسوحة ضوئيًا؟',
           answer:
-            'لا إطلاقاً، تتم عملية التحسين والضغط محلياً 100% على جهازك.',
+            'يقوم هذا النمط بفصل خلفية الورق الرمادية عن الحبر الأسود بعتبة تباين قابلة للضبط، مما يقلص حجم العقود والفواتير والكتب الممسوحة ضوئيًا بشكل ملحوظ مع تحسين قراءة النص.',
+        },
+        {
+          question: 'هل يتم حذف الصور والخطوط المكررة والبيانات الوصفية من PDF؟',
+          answer:
+            'نعم، تتوفر خيارات مستقلة لحذف البيانات الوصفية (Metadata/XMP) والمصغرات الداخلية ودمج الصور والخطوط المتطابقة وإعادة بناء تدفقات الكائنات المضغوطة (Object Streams) لتقليل الحجم دون المساس بالمحتوى.',
+        },
+        {
+          question: 'هل أستطيع ضغط عدة ملفات PDF دفعة واحدة وتصدير تقرير بالتوفير؟',
+          answer:
+            'نعم، يمكنك إضافة حتى 20 ملف PDF معًا لتُضغط محليًا بالتتابع مع تنزيل النتيجة كلها في أرشيف ZIP واحد مرفق بملف CSV يوثّق الحجم قبل وبعد ونسبة التوفير لكل مستند.',
+        },
+        {
+          question: 'هل تُرفع مستنداتي الرسمية أو العقود إلى أي خادم أثناء الضغط؟',
+          answer:
+            'إطلاقًا. كل خطوات فحص الكائنات وضغط الصور في Web Worker وبناء الملف النهائي تعمل داخل ذاكرة متصفحك فقط بنسبة 100% دون اتصال خارجي أو حفظ أي نسخة.',
         },
       ],
     },
@@ -591,40 +606,55 @@ export const SEO_PDF_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     toolId: 'pdf-editor',
     relatedSlugs: ['sign-pdf', 'add-page-numbers-pdf', 'redact-pdf'],
     ar: {
-      name: 'محرر PDF وإضافة نصوص وأشكال',
-      title: 'محرر PDF أونلاين مجاناً – تعديل وإضافة نصوص وأشكال محلياً | حلول الصور',
+      name: 'محرر PDF احترافي: تعديل النص، النماذج، الروابط والطبقات',
+      title: 'محرر PDF مجاني محلي: تعديل النص الأصلي والبحث والاستبدال وتصميم النماذج | حلول الصور',
       description:
-        'عدّل ملفات PDF أونلاين مجاناً وأضف نصوصاً عربية وإنجليزية وملاحظات وأشكالاً وتظليلاً وتعبئة نماذج داخل متصفحك بخصوصية تامة دون برامج.',
+        'عدّل نصوص PDF مباشرة مع البحث والاستبدال الشامل، أضف الصور والأختام والروابط والإشارات المرجعية، صمّم حقول نماذج تفاعلية واكتشف الحقول تلقائيًا مع حفظ تلقائي محلي 100%.',
       keywords: [
         'محرر PDF أونلاين',
-        'الكتابة على ملف PDF',
-        'تعديل ملفات PDF مجاناً',
-        'إضافة ملاحظات وأشكال على PDF',
-        'edit pdf online free',
+        'تعديل نص PDF مباشرة',
+        'البحث والاستبدال في PDF',
+        'تصميم نماذج PDF قابلة للتعبئة',
+        'إضافة روابط وإشارات مرجعية PDF',
       ],
-      h1: 'محرر PDF تفاعلي لإضافة النصوص والملاحظات والأشكال وتعبئة النماذج',
+      h1: 'محرر PDF احترافي لتعديل النصوص، النماذج التفاعلية، الروابط والطبقات',
       intro:
-        'افتح أي ملف PDF للكتابة فوقه بالعربية أو الإنجليزية، وإضافة التظليل والمستطيلات والأسهم، وتعبئة حقول النماذج التفاعلية AcroForm محلياً مع حفظ التعديلات كملف PDF جديد.',
+        'مساحة عمل محلية بالكامل لتعديل ملفات PDF دون رفع: افحص سطور النص وعدّلها مباشرة أو نفّذ البحث والاستبدال، أضف الروابط والإشارات المرجعية ورقع الطمس، واكتشف حقول النماذج الممسوحة تلقائيًا مع حفظ تلقائي في IndexedDB.',
       steps: [
-        'افتح مستند PDF في المحرر التفاعلي وانتقل إلى الصفحة المطلوبة.',
-        'أضف صناديق نص، علامات تظليل، أشكال هندسية، أو عبّئ حقول النموذج الموجودة.',
-        'اضغط حفظ وتصدير لتنزيل ملف PDF المعدّل بجودة أصلية عالية.',
+        'افتح ملف PDF واستخدم أدوات المعاينة (التكبير، ملاءمة العرض، المعاينة الداكنة).',
+        'عدّل سطور النص مباشرة أو استخدم البحث والاستبدال، ثم أضف النماذج أو الروابط أو الإشارات أو الأختام.',
+        'صدّر PDF معدّل، أو نسخة مسطّحة Flattened، أو جميع الصفحات كصور PNG في ملف ZIP.',
       ],
       faqs: [
         {
-          question: 'هل يدعم محرر PDF الكتابة باللغة العربية بشكل سليم؟',
+          question: 'هل يمكنني تعديل النص الموجود في PDF والبحث والاستبدال في كامل المستند؟',
           answer:
-            'نعم، يتم تصيير النصوص العربية بخطوط متوافقة داخل المتصفح وتضمينها بنجاح في الصفحات المصدّرة.',
+            'نعم، يستخرج المحرر سطور النص مع موقعها وحجم الخط ولون الخلفية لتعديلها مباشرة أو استبدال جميع التطابقات دفعة واحدة، مع تنبيه واضح إذا لم يتطابق الخط الأصلي تمامًا.',
         },
         {
-          question: 'هل يمكنني تعبئة نماذج PDF التفاعلية وحفظها؟',
+          question: 'هل يدعم المحرر اللغة العربية والكتابة من اليمين إلى اليسار RTL؟',
           answer:
-            'نعم، يكتشف المحرر حقول AcroForm القابلة للتعبئة ويسمح بتعديل قيمها وحفظها.',
+            'نعم، تُصيّر النصوص العربية بدقة عالية واتجاه RTL سليم مع دعم مرآة الواجهة الكامل للعربية والأردية، وإمكانية تضمين خطوط عربية TTF محلية مثل Cairo أو Noto Naskh.',
         },
         {
-          question: 'هل تبقى مستنداتي محلية أثناء التعديل؟',
+          question: 'ما أنواع حقول النماذج التفاعلية التي يمكن إضافتها أو اكتشافها تلقائيًا؟',
           answer:
-            'نعم، لا يخرج ملفك من متصفحك في أي مرحلة من مراحل التحرير أو التصدير.',
+            'يمكنك إضافة حقول نص، مربعات اختيار، أزرار راديو، قوائم منسدلة وحقول تاريخ، بالإضافة إلى ميزة الكشف التلقائي عن سطور ومربعات النماذج المصوّرة.',
+        },
+        {
+          question: 'هل يتوفر حفظ تلقائي وتراجع غير محدود أثناء تحرير المستند؟',
+          answer:
+            'نعم، تُحفظ مسودتك تلقائيًا في IndexedDB داخل متصفحك لاستعادتها في أي وقت، كما يدعم المحرر عددًا غير محدود من خطوات التراجع والإعادة وترتيب الطبقات.',
+        },
+        {
+          question: 'ما صيغ التصدير المتاحة بعد الانتهاء من التعديل؟',
+          answer:
+            'يمكنك تنزيل ملف PDF معدّل قابل للتحرير، أو نسخة مسطّحة (Flattened) تدمج الحقول والتعليقات نهائيًا، أو تصدير جميع الصفحات كصور PNG مضغوطة في ZIP.',
+        },
+        {
+          question: 'هل تبقى عقودي ومستنداتي الحساسة داخل جهازي؟',
+          answer:
+            'نعم 100%؛ تتم جميع عمليات قراءة الصفحات والتعديل والتصدير داخل المتصفح فقط دون أي رفع إلى خوادم خارجية.',
         },
       ],
     },
@@ -757,40 +787,55 @@ export const SEO_PDF_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     toolId: 'pdf-search-extract',
     relatedSlugs: ['extract-tables-pdf', 'pdf-to-word', 'split-pdf'],
     ar: {
-      name: 'البحث واستخراج النصوص والصور من PDF',
-      title: 'استخراج النصوص والصور من PDF والبحث فيها أونلاين مجاناً | حلول الصور',
+      name: 'البحث في PDF وتحويل المسح الضوئي إلى PDF قابل للبحث',
+      title: 'تحويل PDF المصور إلى نص قابل للبحث (OCR عربي) والبحث الذكي – محلياً | حلول الصور',
       description:
-        'ابحث داخل ملفات PDF واستخرج كامل النصوص العربية والإنجليزية والصور المضمنة والروابط أونلاين مجاناً داخل متصفحك بخصوصية تامة وسرعة عالية.',
+        'حوّل ملفات PDF الممسوحة ضوئيًا إلى PDF قابل للبحث والنسخ عبر طبقة نص OCR مخفية مع دعم العربية والإنجليزية والأردية، وبحث عربي ذكي يتجاهل التشكيل وتصدير TXT وDOCX وhOCR وCSV.',
       keywords: [
-        'استخراج النص من PDF',
-        'نسخ النص من ملف PDF',
-        'استخراج الصور من PDF',
-        'البحث داخل ملف PDF أونلاين',
-        'extract text from pdf',
+        'تحويل PDF مصور إلى قابل للبحث',
+        'OCR عربي PDF',
+        'البحث داخل ملف PDF',
+        'استخراج النص من PDF عربي',
+        'hOCR PDF محلي',
       ],
-      h1: 'البحث في ملفات PDF واستخراج النصوص والصور المضمنة',
+      h1: 'تحويل ملفات PDF المصورة إلى PDF قابل للبحث والنسخ مع بحث عربي ذكي',
       intro:
-        'استخرج نصوص PDF المصنفة صفحة بصفحة مع دعم ترتيب اتجاه النص العربي، وابحث عن الكلمات المفتاحية فوراً، أو احفظ الصور الأصلية المضمنة داخل المستند في أرشيف ZIP.',
+        'يتعرف المحرك محليًا على الصفحات الخالية من طبقة النص عبر Tesseract.js، وينظف الصور من الميلان والضوضاء، ثم يزرع طبقة نصية مخفية (Mode 3) فوق الأصل لتبقى الصفحات مطابقة شكلاً وقابلة للبحث والنسخ فورًا.',
       steps: [
-        'افتح ملف PDF في أداة الاستخراج والبحث المحلية.',
-        'استعرض النص المستخرج أو ابحث عن أي عبارة أو بدّل لتبويب الصور المضمنة.',
-        'انسخ النص أو نزّله بصيغة TXT/Markdown أو حمّل جميع الصور المستخرجة.',
+        'ارفع ملف PDF مصورًا أو نصيًا (أو أضف حتى 20 ملفًا للبحث الجماعي عبر المستندات).',
+        'اختر لغة OCR (تلقائي، عربي+إنجليزي، أو أردية) وشغّل تصحيح الميلان وتنقية الصورة.',
+        'صحّح أي كلمة من معاينة الثقة بنقرة واحدة ثم نزّل PDF قابلًا للبحث أو TXT أو DOCX أو hOCR أو CSV.',
       ],
       faqs: [
         {
-          question: 'هل يعالج المستخرج النصوص العربية بشكل مقروء ومرتب؟',
+          question: 'كيف يتحول ملف PDF المصوّر بالسكانر إلى ملف قابل للبحث والنسخ؟',
           answer:
-            'نعم، يطبق المحرك فرزاً مكانياً ذكياً للسطور العربية لاستعادة ترتيب الكلمات والفقرات بأقصى دقة.',
+            'تُصيَّر الصفحات الخالية من النص بدقة 200–300 DPI، وتُنظَّف من الميلان والضوضاء، ثم تُقرأ محليًا عبر Tesseract.js لتُدمج طبقة نص مخفية (Text Render Mode 3) فوق الصفحة الأصلية تمامًا.',
         },
         {
-          question: 'هل يمكن استخراج الصور الموجودة داخل ملف PDF بجودتها الأصلية؟',
+          question: 'هل يتغير شكل أو جودة صفحات PDF الأصلية بعد إضافة طبقة OCR؟',
           answer:
-            'نعم، يستخرج الأداة صور الصفحات المضمنة ويتيح تنزيلها فرادى أو في حزمة ZIP واحدة.',
+            'لا، تبقى الصفحة الأصلية كما هي بصريًا 100% لأن طبقة النص المضافة غير مرئية وتستجيب فقط للبحث والتحديد والنسخ داخل قارئات PDF.',
         },
         {
-          question: 'ماذا لو كان ملف PDF عبارة عن صور ممسوحة بالماسح الضوئي؟',
+          question: 'كيف يتعامل البحث الذكي مع التشكيل والهمزات والأرقام العربية؟',
           answer:
-            'يمكنك استخراج صفحات PDF كصور عالية الدقة ثم معالجتها، أما المستندات النصية فتُقرأ فوراً خلال ثوانٍ.',
+            'يزيل المحرك التشكيل والتطويل تلقائيًا ويوحّد أشكال الألف (أ، إ، آ) والياء والألف المقصورة (ي، ى) والتاء المربوطة، كما يوحّد الأرقام العربية والهندية مع دعم Regex والكلمة الكاملة.',
+        },
+        {
+          question: 'هل يمكن تصحيح أخطاء OCR قبل تضمين النص داخل ملف PDF؟',
+          answer:
+            'نعم، يعرض المحرك مؤشر دقة لكل كلمة وصفحة مع إمكانية النقر لتعديل أي كلمة يدويًا أو إعادة قراءة صفحة منخفضة الجودة بدقة 300 DPI قبل التصدير.',
+        },
+        {
+          question: 'هل يدعم الموقع البحث عبر عدة ملفات PDF في وقت واحد؟',
+          answer:
+            'بالتأكيد؛ يمكنك إضافة حتى 20 ملف PDF للبحث الفوري بداخلها وتصدير قائمة جميع المطابقات مع اسم الملف ورقم الصفحة والمقتطف بصيغة CSV.',
+        },
+        {
+          question: 'هل تُرفع مستنداتي الممسوحة ضوئيًا إلى خادم خارجي أثناء OCR؟',
+          answer:
+            'لا إطلاقًا؛ يعمل محرك Tesseract.js وبيانات اللغة محليًا داخل متصفحك مع تخزين مؤقت للعمل دون إنترنت.',
         },
       ],
     },
@@ -1006,78 +1051,103 @@ export const SEO_PDF_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     toolId: 'redact-clean-pdf',
     relatedSlugs: ['protect-unlock-pdf', 'compare-pdf', 'edit-pdf'],
     ar: {
-      name: 'طمس وإخفاء البيانات الحساسة في PDF',
-      title: 'طمس وإخفاء البيانات الحساسة في PDF أونلاين مجاناً | حلول الصور',
+      name: 'طمس PDF الحقيقي واكتشاف البيانات الحساسة وتنظيف Metadata',
+      title: 'طمس PDF الحقيقي: اكتشاف الهوية وIBAN تلقائياً وتنظيف Metadata | حلول الصور',
       description:
-        'اطمس البيانات السرية والأرقام والحسابات من ملفات PDF نهائياً مع مسح Metadata وتسطيح النماذج أونلاين مجاناً محلياً بخصوصية وأمان تام.',
+        'اكتشف واطمس البريد والهواتف وIBAN والبطاقات البنكية والرقم القومي المصري والسعودي والإماراتي ومفاتيح API من PDF محلياً 100% مع إثبات خلو النص، تنظيف XMP، ترقيم Bates، ومعالجة 20 ملف ZIP.',
       keywords: [
-        'طمس البيانات في PDF',
-        'إخفاء نص حساس في PDF',
-        'تنظيف بيانات PDF المخفية',
-        'تسطيح نماذج PDF',
-        'redact pdf online free',
+        'طمس البيانات الحساسة في PDF',
+        'إخفاء الرقم القومي وIBAN في PDF',
+        'تنظيف بيانات PDF المخفية XMP',
+        'تسطيح نماذج PDF وترقيم Bates',
+        'redact pdf auto detect arabic offline',
       ],
-      h1: 'الطمس الحقيقي للبيانات الحساسة في PDF وتنظيف البيانات المخفية',
+      h1: 'طمس PDF الحقيقي: الكشف التلقائي للبيانات السرية، إثبات الخلو، وتنظيف XMP',
       intro:
-        'احذف المعلومات السرية نهائياً من مستندات PDF بدلاً من مجرد تغطيتها بمربع أسود، مع خيار إزالة البيانات الوصفية Metadata وتسطيح الطبقات والنماذج لمنع استرجاعها.',
+        'احمِ عقودك وكشوفاتك المالية محلياً بالكامل داخل متصفحك: تفحص الأداة طبقة النص والصفحات المصوّرة عبر OCR المحلي لاكتشاف الهواتف والبريد وIBAN والبطاقات (Luhn) والرقم القومي ومفاتيح API وتواريخ الميلاد والكلمات المخصصة، ثم تحرق الطمس بالنمط المختار وتصدر تقرير إثبات JSON/HTML مع إعدادات الآمن للمشاركة وترقيم Bates ومعالجة حتى 20 ملف PDF دفعة واحدة.',
       steps: [
-        'ارفع مستند PDF في مساحة الطمس والتنظيف الأمنية.',
-        'حدّد مناطق الطمس أو الكلمات السرية، واختر خيارات مسح البيانات الوصفية.',
-        'نفّذ الطمس الحقيقي وحمّل مستند PDF الآمن الخالي من التسريبات.',
+        'ارفع ملف PDF أو حتى 20 ملفاً للدفعة، ثم اضغط «فحص وكشف البيانات الحساسة» (أو OCR المحلي للصفحات المصوّرة).',
+        'راجع العناصر المكتشفة حسب النوع، اختر نمط الطمس (أسود، أبيض، [REDACTED]، نقش أمني)، واضغط «طمس جميع المحددات».',
+        'فعّل إعداد النظافة (آمن للمشاركة / قانوني بترقيم Bates / إخفاء المؤلف)، ثم حمّل PDF المطموس وتقرير الإثبات JSON أو HTML أو حزمة ZIP.',
       ],
       faqs: [
         {
-          question: 'لماذا يُعد الطمس الحقيقي أكثر أماناً من رسم مستطيل أسود؟',
+          question: 'ما أنواع البيانات الحساسة التي تكتشفها الأداة تلقائياً في ملفات PDF العربية والإنجليزية؟',
           answer:
-            'رسم مستطيل فوق النص يترك النص الحساس قابلاً للنسخ من خلفه، بينما يحذف الطمس الحقيقي بيانات المنطقة كلياً.',
+            'تكتشف الأداة البريد الإلكتروني، أرقام الهواتف، أرقام IBAN (بفحص Mod-97)، البطاقات البنكية (بخوارزمية Luhn)، الرقم القومي المصري ذي الـ14 رقماً مع التحقق من تاريخ الميلاد، الهوية السعودية والإماراتية، مفاتيح API، تواريخ الميلاد، بالإضافة إلى كلمات أو أنماط Regex مخصصة مع تطبيع الأرقام العربية ٠-٩ قبل المطابقة.',
         },
         {
-          question: 'هل تحذف الأداة بيانات المؤلف وتاريخ الإنشاء المخفية في PDF؟',
+          question: 'كيف تتأكد الأداة أن النصوص المطموسة حُذفت نهائياً ولا يمكن نسخها؟',
           answer:
-            'نعم، تتضمن الأداة زر تنظيف شامل لحقول Info وXMP المخفية في ترويسة الملف.',
+            'بعد تنفيذ الطمس الحقيقي، يجري المحرك جولة تحقق ثانية تستخرج النصوص وتفحص تدفقات المحتوى الخام والتعليقات والنماذج والمرفقات والبيانات الوصفية للتأكد من اختفاء السلاسل المطموسة بنسبة 100%، ويعرض تقرير نجاح/فشل قابل للتنزيل بصيغتي JSON وHTML.',
         },
         {
-          question: 'هل تغادر المستندات الحساسة جهازي عند استخدام أداة الطمس؟',
+          question: 'هل تدعم الأداة ملفات PDF المصوّرة (Scanned) التي لا تحتوي طبقة نص؟',
           answer:
-            'لا إطلاقاً، تتم المعالجة الأمنية بالكامل محلياً داخل متصفحك.',
+            'نعم، عند اكتشاف صفحات مصوّرة أو ترميز تالف يمكنك تشغيل مسح OCR المحلي المدمج لقراءة النصوص العربية والإنجليزية وتحديد مواضع الأرقام والبيانات السرية بدقة دون اتصال بالإنترنت.',
+        },
+        {
+          question: 'ما الفرق بين إعدادات النظافة «آمن للمشاركة» و«قانوني (Bates)» و«إخفاء المؤلف والتاريخ»؟',
+          answer:
+            '«آمن للمشاركة» يزيل حقول Info وXMP والمرفقات وأكواد JavaScript والطبقات المخفية والتعليقات والمصغرات؛ أما «قانوني» فيختم أرقام Bates متسلسلة على كل صفحة؛ و«إخفاء المؤلف والتاريخ» يحذف بيانات الهوية الزمنية والمؤلف مع الإبقاء على بنية المستند.',
+        },
+        {
+          question: 'هل تخزّن تقارير التحقق JSON أو HTML أي أرقام سرية أو بيانات شخصية؟',
+          answer:
+            'لا إطلاقاً؛ تتبع تقارير التحقق سياسة تسجيل الأعداد فقط (Counts-only log) فتسجل عدد العناصر المطموسة لكل فئة وحالة اجتياز الفحوصات دون حفظ أي نص حساس خام.',
+        },
+        {
+          question: 'هل يمكنني طمس وتنظيف عدة ملفات PDF دفعة واحدة بدون رفعها للسيرفر؟',
+          answer:
+            'نعم، يتيح وضع الدفعة معالجة حتى 20 ملف PDF داخل متصفحك مع تنزيل أرشيف ZIP يضم كافة الملفات المطموسة وتقارير التحقق الخاصة بكل ملف محلياً 100%.',
         },
       ],
     },
     en: {
-      name: 'True PDF Redaction, Metadata Scrub & Flatten',
-      title: 'Redact Sensitive Data in PDF & Clean Metadata Online Free | Image Solutions',
+      name: 'True PDF Redaction, PII Auto-Detect, Metadata Scrub & Flatten',
+      title: 'True PDF Redaction, Auto-Detect PII, Verification Proof & Batch ZIP | Image Solutions',
       description:
-        'Permanently redact confidential text and regions in PDFs, strip hidden metadata, and flatten form annotations 100% locally in your browser for free.',
+        'Auto-detect and permanently redact emails, phones, IBANs, Luhn cards, National IDs (EG/SA/UAE), API keys & custom regex in PDFs 100% locally with JSON/HTML redaction proof, Bates stamps & 20-PDF batch ZIP.',
       keywords: [
         'redact pdf online',
-        'permanently hide pdf text',
-        'remove pdf metadata',
-        'flatten pdf forms',
-        'secure pdf redaction tool',
+        'auto detect pii pdf redaction',
+        'permanently hide pdf text proof',
+        'remove pdf metadata xmp javascript',
+        'bates stamp safe to share pdf',
       ],
-      h1: 'True PDF Redaction, Metadata Scrubbing & Layer Flattening',
+      h1: 'True PDF Redaction, Auto-Detect PII, Verification Proof & Hygiene Presets',
       intro:
-        'Permanently burn out sensitive details so underlying text cannot be copied or recovered, scrub author/software XMP tags, and flatten interactive form fields safely inside your browser.',
+        'Auto-scan selectable and scanned PDFs locally for emails, phones, Mod-97 IBANs, Luhn credit cards, Egyptian/Saudi/UAE National IDs, API keys, DOBs, and custom regexes (with Arabic-Indic digit normalization). Burn styled redactions permanently, verify zero residual text across all PDF layers with JSON/HTML proof reports, apply Safe-to-Share or Legal Bates presets, and batch process up to 20 PDFs to ZIP.',
       steps: [
-        'Open your sensitive PDF in the local security redaction workspace.',
-        'Mark regions or keywords to black out and enable Metadata Scrubbing / Flatten.',
-        'Apply true redaction and download your sanitized, unrecoverable PDF.',
+        'Upload a single PDF or queue up to 20 PDFs, then click Scan & Detect Sensitive Data (or run local OCR on scanned pages).',
+        'Review grouped hits with page thumbnails, pick a redaction style (black, white, [REDACTED], or pattern), and click Redact all selected.',
+        'Apply Safe-to-Share, Legal Bates numbering, or Anonymize presets, then export your redacted PDF, rasterized-only variant, or JSON/HTML proof report.',
       ],
       faqs: [
         {
           question: 'Why is True Redaction safer than drawing a black box?',
           answer:
-            'Visual black boxes leave hidden selectable text underneath; true redaction destroys underlying text/pixel data cleanly.',
+            'Visual black boxes leave hidden selectable text underneath; true redaction burns pixels permanently and verifies zero residual characters across text layers, content streams, annotations, and metadata.',
         },
         {
-          question: 'Does this remove hidden author and software tags from PDF properties?',
+          question: 'Which sensitive entities are detected automatically?',
           answer:
-            'Yes, the metadata scrubber clears PDF Info dictionaries and embedded XMP XML packets.',
+            'It detects emails, international/local phones, IBANs (Mod-97 checked), credit cards (Luhn verified), National IDs (including 14-digit Egyptian DOB-validated IDs, Saudi IDs, UAE Emirates IDs), API keys, dates of birth, and custom phrases or regex patterns with Arabic-Indic digit normalization.',
         },
         {
-          question: 'Can confidential legal or HR files be redacted offline/locally?',
+          question: 'Does the verification report store redacted secrets?',
           answer:
-            'Yes, everything runs locally in your browser with zero server contact.',
+            'Never—when Counts-Only Logging is active (default), the downloadable JSON and HTML proof reports store pass/fail layer checks and category counts only, zero raw sensitive text.',
+        },
+        {
+          question: 'What do the Hygiene Presets remove?',
+          answer:
+            'Safe to share removes /Info metadata, XMP XML, attachments, JavaScript, hidden OCG layers, comments, and thumbnails; Legal burns Bates page stamps; Anonymize strips author, creator, and timestamps.',
+        },
+        {
+          question: 'Can I batch redact multiple confidential PDFs offline?',
+          answer:
+            'Yes—batch mode processes up to 20 PDFs locally in your browser and bundles all sanitized outputs plus verification reports into one downloadable ZIP.',
         },
       ],
     },
@@ -1173,78 +1243,103 @@ export const SEO_PDF_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     relatedSlugs: ['word-to-pdf', 'extract-text-pdf', 'pdf-to-excel'],
     workbenchPreset: { pdfOfficePair: 'word', pdfOfficeDirection: 'pdf-to-office' },
     ar: {
-      name: 'تحويل PDF إلى Word والعكس',
-      title: 'تحويل PDF إلى Word أونلاين مجاناً – معالجة محلية سريعة | حلول الصور',
+      name: 'تحويل PDF إلى Word بدعم العربية والتخطيط الكامل',
+      title: 'تحويل PDF إلى Word (DOCX) أونلاين بدعم العربية والجداول وOCR – مجاناً | حلول الصور',
       description:
-        'حوّل ملفات PDF إلى مستندات Word (DOCX) قابلة للتعديل والعكس أونلاين مجاناً داخل متصفحك مع الحفاظ على النص العربي بخصوصية تامة.',
+        'حوّل ملفات PDF العربية والإنجليزية والأردية إلى مستندات Word (DOCX) قابلة للتعديل محلياً مع حفظ العناوين والأعمدة والجداول والصور وتقارير الثقة دون رفع أي ملف.',
       keywords: [
         'تحويل PDF إلى Word',
-        'تحويل PDF إلى DOCX عربي',
-        'تحويل ملف PDF لوورد قابل للتعديل',
-        'PDF to Word أونلاين مجاناً',
-        'pdf to docx browser',
+        'تحويل PDF إلى DOCX عربي غير معكوس',
+        'تحويل PDF مصور إلى Word مع OCR',
+        'تحويل الجداول والأعمدة من PDF إلى وورد',
+        'pdf to docx arabic rtl browser',
       ],
-      h1: 'تحويل ملفات PDF إلى Word (DOCX) قابلة للتعديل محلياً',
+      h1: 'تحويل PDF إلى Word (DOCX) مع الحفاظ على التخطيط والعربية RTL',
       intro:
-        'استخرج نصوص وعناوين وجداول ملفات PDF وأنشئ ملف Word (.docx) منسقاً وقابلاً للتعديل محلياً داخل متصفحك مع دعم التحويل العكسي من Word إلى PDF بضغطة واحدة.',
+        'أعد بناء مستندات PDF في ملفات Word (.docx) قابلة للتحرير الكامل داخل متصفحك: مع تجميع الفقرات، اكتشاف العناوين والقوائم والأعمدة المتعددة والجداول والصور، وضبط وسوم العربية والأردية RTL ومستوى الدقة.',
       steps: [
-        'اختر ملف PDF الذي ترغب بتحويله إلى مستند Word (.docx).',
-        'عاين البنية المستخرجة وتأكد من اتجاه النصوص والفقرات.',
-        'اضغط تحويل وحمّل ملف DOCX الجاهز للفتح في Microsoft Word أو LibreOffice.',
+        'ارفع ملف PDF واحد أو حتى 20 ملفًا للتحويل الدفعي داخل المتصفح.',
+        'اختر مستوى دقة التخطيط (نص متدفق، متوازن، أو مطابق تمامًا) ولغة OCR عند وجود صفحات مصورة.',
+        'راجع العرض المقسوم وتقرير الثقة وتعيين الخطوط ثم نزّل DOCX أو TXT أو Markdown.',
       ],
       faqs: [
         {
-          question: 'هل يدعم محول PDF إلى Word المستندات العربية؟',
+          question: 'كيف تتجنب الأداة انعكاس النص العربي عند التحويل من PDF إلى Word؟',
           answer:
-            'نعم، يحافظ المحرك على اتجاه الفقرات العربية RTL ويصدر ملفات DOCX صالحة للفتح والتعديل الفوري.',
+            'تضبط الأداة وسوم الفقرات w:bidi وتتابع الحروف RTL w:rtl مع تطبيع أشكال العرض العربية بحيث يُفتح المستند في Word متصل الحروف وبالاتجاه الصحيح.',
         },
         {
-          question: 'هل يمكنني أيضاً تحويل Word DOCX إلى PDF في نفس المساحة؟',
+          question: 'هل تحافظ الأداة على الجداول والأعمدة والصور الموجودة في ملف PDF؟',
           answer:
-            'نعم، يمكنك التبديل لعكس الاتجاه فوراً أو زيارة صفحة تحويل Word إلى PDF المخصصة.',
+            'نعم، تعيد الأداة بناء الجداول من خطوط الشبكة أو محاذاة الأعمدة وتكتشف النصوص ثنائية الأعمدة وتُضمّن الصور والترويسات في ملف DOCX.',
         },
         {
-          question: 'هل تُرفع مستنداتي لتحويلها إلى Word؟',
+          question: 'ما هي مستويات الدقة الثلاثة في محول PDF إلى Word؟',
           answer:
-            'لا، يتم بناء حزمة DOCX أو ملف PDF محلياً بالكامل داخل متصفحك.',
+            'توفر الأداة وضع النص المتدفق لسهولة التعديل، والوضع المتوازن لحفظ الأعمدة والترويسات، والوضع المطابق باستخدام إطارات OOXML لمواضع الصفحة الأصلية.',
+        },
+        {
+          question: 'هل يمكن تحويل ملفات PDF المصورة (الاسكانر) إلى Word قابل للتعديل؟',
+          answer:
+            'نعم، يتعرف المحرك على الصفحات المصورة تلقائياً ويشغّل OCR محليًا (للعربية والإنجليزية والأردية عند توفر نموذجها) مع عرض نسبة الثقة لكل صفحة.',
+        },
+        {
+          question: 'هل تدعم الأداة تحويل عدة ملفات مرة واحدة أو التصدير كـ Markdown وTXT؟',
+          answer:
+            'نعم، يمكنك تحويل دفعة تصل إلى 20 ملف PDF أو Word وتنزيلها في أرشيف ZIP، أو تصدير الملف المنفرد كـ DOCX أو TXT أو Markdown أو تقرير HTML/JSON.',
+        },
+        {
+          question: 'هل تُرسل مستنداتي أو بياناتي إلى أي خادم خارجي؟',
+          answer:
+            'إطلاقاً، تتم جميع خطوات تحليل PDF، المسح البصري OCR، وبناء حزمة DOCX محليًا 100% داخل متصفحك دون اتصال أو رفع.',
         },
       ],
     },
     en: {
-      name: 'PDF to Word (DOCX) Converter',
-      title: 'Convert PDF to Word DOCX Online Free – Fast Local Processing | Image Solutions',
+      name: 'Layout-Aware PDF to Word (DOCX) Converter',
+      title: 'Convert PDF to Word DOCX Online Free – Arabic RTL, Tables & OCR | Image Solutions',
       description:
-        'Convert PDF documents into editable Word (.docx) files and back online for free. Supports Arabic & English text locally in your browser with privacy.',
+        'Convert PDF documents into editable Word (.docx) files locally in your browser with multi-column, table, image, RTL Arabic/Urdu BiDi preservation, and OCR confidence reports.',
       keywords: [
-        'pdf to word online',
-        'convert pdf to docx free',
-        'editable word from pdf',
-        'arabic pdf to word',
-        'local pdf to docx converter',
+        'layout aware pdf to word',
+        'convert arabic pdf to docx rtl',
+        'scanned pdf to editable word ocr',
+        'pdf tables and columns to docx',
+        'offline pdf to word converter',
       ],
-      h1: 'Convert PDF Documents into Editable Word (DOCX) Files',
+      h1: 'Convert PDF Documents into Layout-Aware Editable Word (DOCX) Files',
       intro:
-        'Transform PDF reports and letters into editable Microsoft Word (.docx) files inside your browser—preserving paragraph flow and RTL Arabic ordering with zero server uploads.',
+        'Reconstruct PDF files into editable Microsoft Word (.docx) documents 100% inside your browser—preserving headings, lists, multi-column reading order, ruling tables, images, and proper RTL Arabic/Urdu markup.',
       steps: [
-        'Upload your PDF document into the PDF to Word workspace.',
-        'Preview extracted headings, paragraphs, and document flow.',
-        'Click Convert and download your editable .docx file immediately.',
+        'Upload one PDF or select up to 20 files for offline batch conversion.',
+        'Pick reconstruction fidelity (Flowing, Balanced, or Exact Layout) and OCR language for scans.',
+        'Inspect the Split View and per-page quality/font report, then download DOCX, TXT, Markdown, or ZIP.',
       ],
       faqs: [
         {
-          question: 'Does PDF to Word work with Arabic and bilingual PDFs?',
+          question: 'Does PDF to Word keep Arabic and Urdu text connected and non-reversed?',
           answer:
-            'Yes, RTL paragraphs and Arabic Unicode characters are structured cleanly inside the exported DOCX XML.',
+            'Yes, it writes native OOXML w:bidi and w:rtl tags, normalizes presentation forms, and assigns Arabic-compatible fonts.',
         },
         {
-          question: 'Can I also convert Word DOCX back to PDF?',
+          question: 'Can I choose between easy editing and exact layout preservation?',
           answer:
-            'Yes, switch direction anytime or open our dedicated Word to PDF converter page.',
+            'Yes, switch the fidelity mode between Flowing Text, Balanced (columns/headers/images), and Exact Layout using positioned OOXML frames.',
         },
         {
-          question: 'Is there any page limit or cloud upload?',
+          question: 'Does scanned PDF OCR work offline with confidence reporting?',
           answer:
-            'No uploads at all—all conversion executes locally in your browser.',
+            'Yes, scanned pages run local Tesseract OCR (Arabic, English, and Urdu when local traineddata is present) and report per-page confidence percentages.',
+        },
+        {
+          question: 'Can I export TXT, Markdown, conversion reports, or batch ZIPs?',
+          answer:
+            'Yes, download DOCX, TXT, Markdown (.md), JSON/HTML reports, or convert up to 20 files into one ZIP archive.',
+        },
+        {
+          question: 'How are unmatched PDF fonts handled?',
+          answer:
+            'The converter maps detected PDF fonts to bundled open fonts and explicitly lists any fallback substitutions before download.',
         },
       ],
     },
@@ -1259,78 +1354,103 @@ export const SEO_PDF_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     relatedSlugs: ['pdf-to-word', 'office-document-converter', 'merge-pdf'],
     workbenchPreset: { pdfOfficePair: 'word', pdfOfficeDirection: 'office-to-pdf' },
     ar: {
-      name: 'تحويل Word إلى PDF',
-      title: 'تحويل Word إلى PDF أونلاين مجاناً – معالجة محلية سريعة | حلول الصور',
+      name: 'تحويل Word إلى PDF باحترافية (A4/Letter وبيانات PDF/A)',
+      title: 'تحويل Word (DOCX) إلى PDF عربي مع هوامش وترويسة وبيانات PDF/A – مجاناً | حلول الصور',
       description:
-        'حوّل مستندات Word (DOCX) إلى ملفات PDF جاهزة للطباعة والمشاركة أونلاين مجاناً داخل متصفحك مع حفظ التنسيق والعربية بخصوصية تامة.',
+        'حوّل مستندات Word (.docx) إلى PDF جاهز للطباعة والأرشفة محلياً مع دعم العربية RTL والجداول والصور، واختيار مقاس A4 أو Letter، الهوامش، الترويسة والتذييل وبيانات PDF/A.',
       keywords: [
-        'تحويل Word إلى PDF',
+        'تحويل Word إلى PDF عربي',
         'تحويل DOCX إلى PDF أونلاين',
-        'حفظ ملف وورد كـ PDF',
-        'تحويل مستند عربي إلى PDF',
-        'word to pdf free',
+        'تحويل وورد إلى PDF A4 Letter',
+        'تصدير PDF أرشيفي PDF/A من Word',
+        'word to pdf rtl free',
       ],
-      h1: 'تحويل مستندات Word (DOCX) إلى PDF جاهز للطباعة',
+      h1: 'تحويل مستندات Word (DOCX) إلى PDF جاهز للطباعة والأرشفة',
       intro:
-        'حوّل ملفات Microsoft Word (.docx) إلى مستندات PDF ثابتة التنسيق ومهيأة للطباعة والمشاركة محلياً داخل المتصفح مع دعم كامل للنصوص العربية والجداول.',
+        'حوّل ملفات Microsoft Word (.docx) إلى PDF ثابت التنسيق داخل متصفحك مع حفظ اتجاه العربية RTL، الجداول، والصور المضمنة، وتخصيص مقاس الصفحة والهوامش والترويسات وبيانات PDF/A الأرشيفية.',
       steps: [
-        'اسحب ملف Word (.docx) إلى مساحة العمل المعدّة مسبقاً.',
-        'عاين الصفحات والتنسيق والجداول والاتجاه العربي أو الإنجليزي.',
-        'اضغط تحويل وحمّل ملف PDF الناتج بجودة عالية فوراً.',
+        'ارفع مستند Word (.docx) أو اختر حتى 20 ملفًا للتحويل الدفعي.',
+        'حدد مقاس الصفحة (A4 أو Letter)، الهوامش، الترويسة والتذييل، وخيار بيانات PDF/A.',
+        'راجع معاينة كل صفحة ونزّل ملف PDF الفردي أو أرشيف ZIP محلياً فوراً.',
       ],
       faqs: [
         {
-          question: 'هل يحافظ التحويل من Word إلى PDF على العناوين والجداول؟',
+          question: 'هل يدعم تحويل Word إلى PDF مقاس A4 وLetter والهوامش المخصصة؟',
           answer:
-            'نعم، يحلّل المحرك بنية مستند DOCX ويعرض العناوين والفقرات والقوائم والجداول في صفحات PDF مرتبة.',
+            'نعم، يمكنك اختيار مقاس A4 أو Letter وتحديد الهوامش (قياسي، ضيق، واسع) مع ترويسة وتذييل وأرقام صفحات.',
         },
         {
-          question: 'هل تظهر الخطوط العربية متصلة وبالمحاذاة الصحيحة؟',
+          question: 'ما فائدة تفعيل خيار بيانات PDF/A-1b الأرشيفية؟',
           answer:
-            'نعم، يُرسم النص العربي عبر محرك المتصفح الأصلي لضمان اتصال الحروف ودقة RTL.',
+            'يُضمّن هذا الخيار حزمة XMP قياسية (pdfaid:part=1) وبيانات الوثيقة الرسمية داخل PDF ليتوافق مع أنظمة الأرشفة الإلكترونية.',
         },
         {
-          question: 'هل تغادر مستندات Word جهازي أثناء التحويل؟',
+          question: 'هل تظهر النصوص العربية متصلة وباتجاه RTL الصحيح في PDF؟',
           answer:
-            'لا نهائياً، تتم المعالجة 100% محلياً داخل متصفحك.',
+            'نعم، يقرأ المحرك وسوم w:bidi داخل DOCX ويرسم النصوص العربية والجداول بتشكيل ومحاذاة RTL أصلية.',
+        },
+        {
+          question: 'هل تنتقل الصور والجداول والخطوط من ملف DOCX إلى PDF؟',
+          answer:
+            'نعم، تُعرض الجداول بحدود منظمة والصور المضمنة بدقة عالية عبر صفحات PDF المتسلسلة.',
+        },
+        {
+          question: 'هل يمكنني تحويل مجموعة مستندات Word إلى PDF دفعة واحدة؟',
+          answer:
+            'نعم، يتيح المحول معالجة حتى 20 ملف DOCX دفعة واحدة وتنزيل جميع ملفات PDF في حزمة ZIP واحدة.',
+        },
+        {
+          question: 'هل تُرفع مستندات Word الخاصة بي إلى الإنترنت أثناء التحويل؟',
+          answer:
+            'لا نهائياً، تتم معالجة ملفات Word وبناء صفحات PDF بالكامل داخل ذاكرة متصفحك دون أي خادم.',
         },
       ],
     },
     en: {
-      name: 'Word to PDF Converter',
-      title: 'Convert Word DOCX to PDF Online Free – Fast Local Processing | Image Solutions',
+      name: 'Word (DOCX) to PDF Converter with Print & PDF/A Options',
+      title: 'Convert Word DOCX to PDF Free – A4/Letter, Margins, Headers & PDF/A | Image Solutions',
       description:
-        'Turn Word (.docx) files into crisp, print-ready PDF documents online for free. 100% client-side browser conversion with Arabic & English support.',
+        'Convert Microsoft Word (.docx) files into print-ready PDF documents locally with Arabic RTL shaping, tables, images, A4/Letter sizing, margins, running headers/footers, PDF/A metadata, and 20-file batch ZIP.',
       keywords: [
-        'word to pdf online',
-        'convert docx to pdf free',
-        'save word document as pdf',
-        'docx to pdf converter',
-        'local word to pdf',
+        'word to pdf a4 letter margins',
+        'convert arabic docx to pdf rtl',
+        'word to pdf archive pdf/a xmp',
+        'batch convert word to pdf zip',
+        'local docx to pdf converter',
       ],
-      h1: 'Convert Word (.docx) Files into Print-Ready PDFs Locally',
+      h1: 'Convert Word (.docx) Files into Print & Archive-Ready PDFs Locally',
       intro:
-        'Transform Microsoft Word documents into universally readable PDF files with preserved headings, tables, and RTL/LTR typography—processed entirely inside your browser.',
+        'Transform Word documents into paginated PDF files inside your browser with full Arabic RTL alignment, tables, inline images, A4/Letter page sizes, margins, headers/footers, and optional PDF/A-1b XMP metadata.',
       steps: [
-        'Drop your .docx file into the pre-configured Word to PDF converter.',
-        'Review parsed headings, tables, and paginated layout preview.',
-        'Click Convert to PDF and download your clean document instantly.',
+        'Upload one .docx document or pick up to 20 files for batch PDF export.',
+        'Customize page size (A4 or Letter), margins, running header/footer, page numbers, and PDF/A metadata.',
+        'Inspect paginated previews and download the single PDF or batch ZIP archive.',
       ],
       faqs: [
         {
-          question: 'Are headings, bullet lists, and tables kept intact?',
+          question: 'Can I configure page size, margins, and running headers/footers?',
           answer:
-            'Yes, structural Word styles, lists, and tables are preserved cleanly across paginated PDF output.',
+            'Yes, choose A4 or US Letter, Normal/Narrow/Wide margins, custom header/footer text, and page numbering.',
         },
         {
-          question: 'Does Word to PDF support right-to-left Arabic documents?',
+          question: 'What does the PDF/A-1b XMP metadata toggle add?',
           answer:
-            'Yes, Arabic shaping and RTL alignment are rendered natively for crisp results.',
+            'It writes standard pdfaid XMP archival metadata and deterministic document info properties inside the PDF catalog.',
         },
         {
-          question: 'Do I need Microsoft Office installed to convert DOCX?',
+          question: 'Does Word to PDF preserve right-to-left Arabic formatting?',
           answer:
-            'No desktop software is required; conversion works natively in any modern browser.',
+            'Yes, OOXML bidi tags and Arabic script shape natively across paragraphs, headings, lists, and tables.',
+        },
+        {
+          question: 'Can I batch convert multiple Word files into PDFs at once?',
+          answer:
+            'Yes, convert up to 20 DOCX files offline in one run and download them packaged as a ZIP archive.',
+        },
+        {
+          question: 'Are embedded images and tables included in the PDF output?',
+          answer:
+            'Yes, embedded DOCX media images and multi-column tables render cleanly across paginated pages.',
         },
       ],
     },

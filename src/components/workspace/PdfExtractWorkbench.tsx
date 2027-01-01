@@ -49,6 +49,7 @@ import {
   inspectPdfTextAndTokensBrowser,
   recoverPdfPagesViaOcrBrowser,
 } from '../../lib/pdfExtractBrowser.ts';
+import { SearchablePdfProPanel } from './pdfSearchPro/SearchablePdfProPanel.tsx';
 
 export type PdfExtractWorkbenchTab = 'search' | 'text-docx' | 'tables' | 'images' | 'pages';
 
@@ -900,6 +901,17 @@ export function PdfExtractWorkbench({ initialTab = 'search' }: PdfExtractWorkben
                 )}
               </div>
             </div>
+          )}
+
+          {activeTab === 'search' && sourceBytes && (
+            <SearchablePdfProPanel
+              sourceBytes={sourceBytes}
+              sourceName={sourceName}
+              pageCount={pageCount}
+              existingPages={pagesText}
+              thumbnails={thumbnails}
+              lang={lang}
+            />
           )}
 
           {/* TAB 2: TEXT & DOCX EXTRACTION + PRE-DOWNLOAD PREVIEW */}

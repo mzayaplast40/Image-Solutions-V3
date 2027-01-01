@@ -37,6 +37,7 @@ const SECURITY_CSP_STRICT = [
 
 export default defineConfig(() => {
   return {
+    base: '/tools/',
     plugins: [
       react(),
       tailwindcss(),

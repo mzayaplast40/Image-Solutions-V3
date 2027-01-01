@@ -1,10 +1,21 @@
+import JSZip from 'jszip';
+import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { createWorker, PSM } from 'tesseract.js';
 import { PDFDocument, StandardFonts, rgb } from '@cantoo/pdf-lib';
 import { renderPdfPageForEditor } from './pdfEditorBrowser.ts';
 import {
   inspectPdfTextAndTokensBrowser,
   recoverPdfPagesViaOcrBrowser,
 } from './pdfExtractBrowser.ts';
-import { containsArabicText, type PdfDetectedTable, type PdfExtractedPageText } from './pdfExtractEngine.ts';
+import {
+  containsArabicText,
+  detectGarbledPdfEncoding,
+  extractRawJpegXObjectsFromPdf,
+  repairCorruptPdfTokenText,
+  type PdfDetectedTable,
+  type PdfExtractedPageText,
+} from './pdfExtractEngine.ts';
 import { detectParagraphDirection } from './multilingualTextEngine.ts';
 import { renderUnicodeTextStampToPng } from './pdfOptimizeBrowser.ts';
 import {
@@ -14,6 +25,7 @@ import {
   buildPptxFromPdfPages,
   buildXlsxFromTables,
   detectTablesFromTokens,
+  parseDocxToStructuredHtml,
   serializeTableToCsv,
   type OfficeConversionWarning,
   type OfficePairId,
@@ -21,6 +33,36 @@ import {
   type ParsedSpreadsheetSheet,
   type PptxReconstructionMode,
 } from './pdfOfficeEngine.ts';
+import {
+  applyPdfAMetadataToPdf,
+  buildExtractedPagesSummary,
+  buildLayoutAwareDocx,
+  buildMarkdownFromLayout,
+  buildPagePreviewHtml,
+  buildPlainTextFromLayout,
+  cleanPdfTokenText,
+  containsUrduChars,
+  extractDocxMetaForPdf,
+  reconstructPdfLayout,
+  type DocxToPdfProOptions,
+  type PageConversionQualityStats,
+  type PdfExtractedImageAsset,
+  type PdfRichTextToken,
+  type PdfRulingSegment,
+  type ReconstructedDocument,
+  type WordPdfConversionReport,
+  type WordPdfFidelityMode,
+  type WordPdfOcrLangOption,
+} from './wordPdfProEngine.ts';
+import type { WordPdfWorkerBuildRequest, WordPdfWorkerResponse } from '../workers/wordPdfWorker.ts';
+
+let wordPdfWorkerConfigured = false;
+function ensureWordPdfPdfJsWorker(): void {
+  if (!wordPdfWorkerConfigured && typeof window !== 'undefined') {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+    wordPdfWorkerConfigured = true;
+  }
+}
 
 export interface RenderedPdfOutputBundle {
   pdfBytes: Uint8Array;
@@ -131,22 +173,39 @@ async function assembleCanvasesIntoPdf(
   };
 }
 
+export interface HtmlToPdfRenderOptions {
+  isRtl: boolean;
+  documentTitle?: string;
+  pageSize?: 'A4' | 'Letter';
+  margins?: 'normal' | 'narrow' | 'wide';
+  includeHeader?: boolean;
+  headerText?: string;
+  includeFooter?: boolean;
+  footerText?: string;
+  includePageNumbers?: boolean;
+  pdfAMetadata?: boolean;
+}
+
 /**
- * Renders sanitized HTML (from Word `.docx` or user HTML) into crisp paginated A4 PDF pages
- * with authentic Arabic RTL text shaping, headings, bullet lists, tables, and inline images.
+ * Renders sanitized HTML (from Word `.docx` or user HTML) into crisp paginated A4/Letter PDF pages
+ * with authentic Arabic RTL text shaping, headings, bullet lists, tables, inline images,
+ * running headers/footers, and optional PDF/A-style XMP metadata.
  */
 export async function renderHtmlToPaginatedPdfBrowser(
   sanitizedHtml: string,
-  options: { isRtl: boolean; documentTitle?: string }
+  options: HtmlToPdfRenderOptions
 ): Promise<RenderedPdfOutputBundle> {
   const scale = 2;
-  const pageWPt = 595.28;
-  const pageHPt = 841.89;
-  const W = Math.round(pageWPt * scale); // ~1191 px
-  const H = Math.round(pageHPt * scale); // ~1684 px
-  const marginX = 52 * scale;
-  const marginTop = 52 * scale;
-  const marginBottom = 52 * scale;
+  const isLetter = options.pageSize === 'Letter';
+  const pageWPt = isLetter ? 612 : 595.28;
+  const pageHPt = isLetter ? 792 : 841.89;
+  const W = Math.round(pageWPt * scale);
+  const H = Math.round(pageHPt * scale);
+  const marginPt =
+    options.margins === 'narrow' ? 32 : options.margins === 'wide' ? 76 : 52;
+  const marginX = marginPt * scale;
+  const marginTop = (marginPt + (options.includeHeader ? 16 : 0)) * scale;
+  const marginBottom = (marginPt + (options.includeFooter || options.includePageNumbers !== false ? 18 : 0)) * scale;
   const contentW = W - marginX * 2;
 
   const parsed = new DOMParser().parseFromString(sanitizedHtml, 'text/html');
@@ -368,17 +427,71 @@ export async function renderHtmlToPaginatedPdfBrowser(
     }
   }
 
-  // Page numbers footer
+  // Running headers, footers, and page numbers
+  const showNumbers = options.includePageNumbers !== false;
+  const headerStr = options.includeHeader ? (options.headerText ?? options.documentTitle ?? '').trim() : '';
+  const footerStr = options.includeFooter ? (options.footerText ?? '').trim() : '';
+
   canvases.forEach((c, idx) => {
     const ctx = c.getContext('2d')!;
-    ctx.font = `400 ${9 * scale}px ${CANVAS_FONT_FAMILY}`;
-    ctx.fillStyle = '#64748B';
-    ctx.direction = 'ltr';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${idx + 1} / ${canvases.length}`, W / 2, H - 24 * scale);
+    if (headerStr) {
+      const hRtl = detectParagraphDirection(headerStr, options.isRtl);
+      ctx.font = `400 ${8.5 * scale}px ${CANVAS_FONT_FAMILY}`;
+      ctx.fillStyle = '#64748B';
+      ctx.textBaseline = 'top';
+      ctx.direction = hRtl ? 'rtl' : 'ltr';
+      ctx.textAlign = hRtl ? 'right' : 'left';
+      ctx.fillText(headerStr, hRtl ? W - marginX : marginX, Math.max(14 * scale, (marginPt - 20) * scale));
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(marginX, marginTop - 8 * scale);
+      ctx.lineTo(W - marginX, marginTop - 8 * scale);
+      ctx.stroke();
+    }
+
+    if (footerStr || showNumbers) {
+      ctx.font = `400 ${8.5 * scale}px ${CANVAS_FONT_FAMILY}`;
+      ctx.fillStyle = '#64748B';
+      ctx.textBaseline = 'top';
+      if (footerStr && showNumbers) {
+        const fRtl = detectParagraphDirection(footerStr, options.isRtl);
+        ctx.direction = fRtl ? 'rtl' : 'ltr';
+        ctx.textAlign = fRtl ? 'right' : 'left';
+        ctx.fillText(footerStr, fRtl ? W - marginX : marginX, H - 24 * scale);
+        ctx.direction = 'ltr';
+        ctx.textAlign = fRtl ? 'left' : 'right';
+        ctx.fillText(`${idx + 1} / ${canvases.length}`, fRtl ? marginX : W - marginX, H - 24 * scale);
+      } else if (footerStr) {
+        const fRtl = detectParagraphDirection(footerStr, options.isRtl);
+        ctx.direction = fRtl ? 'rtl' : 'ltr';
+        ctx.textAlign = 'center';
+        ctx.fillText(footerStr, W / 2, H - 24 * scale);
+      } else if (showNumbers) {
+        ctx.direction = 'ltr';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${idx + 1} / ${canvases.length}`, W / 2, H - 24 * scale);
+      }
+    }
   });
 
-  return assembleCanvasesIntoPdf(canvases, pageWPt, pageHPt);
+  const assembled = await assembleCanvasesIntoPdf(canvases, pageWPt, pageHPt);
+  canvases.forEach((c) => {
+    c.width = 0;
+    c.height = 0;
+  });
+
+  if (options.pdfAMetadata) {
+    const taggedBytes = await applyPdfAMetadataToPdf(
+      assembled.pdfBytes,
+      options.documentTitle || 'Converted Document'
+    );
+    return {
+      ...assembled,
+      pdfBytes: taggedBytes,
+    };
+  }
+  return assembled;
 }
 
 /**
@@ -874,3 +987,803 @@ export async function buildSamplePdfForOfficeBrowser(): Promise<File> {
     type: 'application/pdf',
   });
 }
+
+// ============================================================================
+// WORD <-> PDF PRO CONVERTER ENGINE (Layout-aware DOCX, Local OCR, Split Preview, Batch 20 ZIP)
+// ============================================================================
+
+export interface WordPdfProConversionResult {
+  outputFileName: string;
+  docxBytes: Uint8Array;
+  markdownText: string;
+  plainText: string;
+  pageCount: number;
+  fidelityMode: WordPdfFidelityMode;
+  reconstructed: ReconstructedDocument;
+  extractedPages: PdfExtractedPageText[];
+  originalPageDataUrls: Record<number, string>;
+  previewPageHtml: Record<number, string>;
+  imageDataUrls: Record<string, string>;
+  report: WordPdfConversionReport;
+  warnings: OfficeConversionWarning[];
+  ocrNote?: string | null;
+}
+
+export interface WordPdfBatchItemResult {
+  sourceName: string;
+  outputName: string;
+  status: 'success' | 'error';
+  pageCount: number;
+  usedOcr?: boolean;
+  avgConfidence?: number | null;
+  errorMessage?: string;
+}
+
+export interface WordPdfBatchResult {
+  zipBytes: Uint8Array;
+  zipFileName: string;
+  items: WordPdfBatchItemResult[];
+  completedCount: number;
+  failedCount: number;
+}
+
+function uint8ToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+async function probeLocalTesseractAssets(): Promise<{
+  hasWorker: boolean;
+  ara: boolean;
+  eng: boolean;
+  urd: boolean;
+}> {
+  const probe = async (url: string): Promise<boolean> => {
+    try {
+      const res = await fetch(url, { method: 'HEAD' });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  };
+  const [hasWorker, ara, eng, urd] = await Promise.all([
+    probe('/tesseract/worker.min.js'),
+    probe('/tesseract/lang/ara.traineddata.gz'),
+    probe('/tesseract/lang/eng.traineddata.gz'),
+    probe('/tesseract/lang/urd.traineddata.gz'),
+  ]);
+  return { hasWorker, ara, eng, urd };
+}
+
+function chooseOcrLangs(
+  option: WordPdfOcrLangOption,
+  avail: { hasWorker: boolean; ara: boolean; eng: boolean; urd: boolean }
+): { langs: string[]; missingNote: string | null } {
+  if (!avail.hasWorker) {
+    return {
+      langs: ['ara', 'eng'],
+      missingNote: 'Local OCR worker `/tesseract/worker.min.js` is not installed yet; place Tesseract assets under `public/tesseract/`.',
+    };
+  }
+  if (option === 'urd') {
+    if (!avail.urd) {
+      return {
+        langs: avail.ara ? ['ara', 'eng'] : ['eng'],
+        missingNote: 'Missing `public/tesseract/lang/urd.traineddata.gz` — falling back cleanly to Arabic/English OCR.',
+      };
+    }
+    return { langs: ['urd'], missingNote: null };
+  }
+  if (option === 'ara+eng+urd') {
+    if (!avail.urd) {
+      return {
+        langs: [avail.ara ? 'ara' : '', avail.eng ? 'eng' : ''].filter(Boolean),
+        missingNote: 'Missing `public/tesseract/lang/urd.traineddata.gz` — using Arabic+English OCR without Urdu.',
+      };
+    }
+    return { langs: ['ara', 'eng', 'urd'], missingNote: null };
+  }
+  if (option === 'ara') return { langs: ['ara'], missingNote: avail.ara ? null : 'Missing `public/tesseract/lang/ara.traineddata.gz`.' };
+  if (option === 'eng') return { langs: ['eng'], missingNote: avail.eng ? null : 'Missing `public/tesseract/lang/eng.traineddata.gz`.' };
+  // auto or ara+eng
+  const picked: string[] = [];
+  if (avail.ara) picked.push('ara');
+  if (avail.eng) picked.push('eng');
+  if (picked.length === 0) picked.push('ara', 'eng');
+  return { langs: picked, missingNote: !avail.ara && !avail.eng ? 'Missing local `.traineddata.gz` packs under `public/tesseract/lang/`.' : null };
+}
+
+function runWordPdfWorkerTask(
+  payload: WordPdfWorkerBuildRequest['payload'],
+  signal?: AbortSignal,
+  onProgress?: (percent: number) => void
+): Promise<{
+  reconstructed: ReconstructedDocument;
+  docxBytes: Uint8Array;
+  markdownText: string;
+  plainText: string;
+}> {
+  if (typeof Worker === 'undefined') {
+    return (async () => {
+      const reconstructed = reconstructPdfLayout({
+        pageCount: payload.pageCount,
+        tokensByPage: payload.tokensByPage,
+        rulingsByPage: payload.rulingsByPage,
+        imagesByPage: payload.imagesByPage,
+        pageDimensionsPt: payload.pageDimensionsPt,
+        forceRtl: payload.forceRtl,
+      });
+      const docxBytes = await buildLayoutAwareDocx({
+        reconstructed,
+        fidelityMode: payload.fidelityMode,
+        docTitle: payload.docTitle,
+        forceRtl: payload.forceRtl,
+      });
+      return {
+        reconstructed,
+        docxBytes,
+        markdownText: buildMarkdownFromLayout(reconstructed),
+        plainText: buildPlainTextFromLayout(reconstructed),
+      };
+    })();
+  }
+
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../workers/wordPdfWorker.ts', import.meta.url), {
+      type: 'module',
+    });
+    const reqId = `wp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+    const cleanup = () => {
+      worker.terminate();
+      if (signal) signal.removeEventListener('abort', onAbort);
+    };
+    const onAbort = () => {
+      cleanup();
+      reject(new DOMException('Conversion cancelled', 'AbortError'));
+    };
+
+    if (signal?.aborted) {
+      cleanup();
+      reject(new DOMException('Conversion cancelled', 'AbortError'));
+      return;
+    }
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    worker.onmessage = (ev: MessageEvent<WordPdfWorkerResponse>) => {
+      const msg = ev.data;
+      if (!msg || msg.id !== reqId) return;
+      if (msg.type === 'PROGRESS') {
+        onProgress?.(msg.percent);
+      } else if (msg.type === 'RESULT') {
+        cleanup();
+        resolve({
+          reconstructed: msg.reconstructed,
+          docxBytes: msg.docxBytes,
+          markdownText: msg.markdownText,
+          plainText: msg.plainText,
+        });
+      } else if (msg.type === 'ERROR') {
+        cleanup();
+        reject(new Error(msg.message));
+      }
+    };
+
+    worker.onerror = (err) => {
+      cleanup();
+      reject(new Error(err.message || 'Worker execution failed'));
+    };
+
+    const req: WordPdfWorkerBuildRequest = {
+      id: reqId,
+      type: 'RECONSTRUCT_AND_BUILD_DOCX',
+      payload,
+    };
+    worker.postMessage(req);
+  });
+}
+
+async function inspectRichPdfForWordPro(
+  pdfBytes: Uint8Array,
+  signal?: AbortSignal
+): Promise<{
+  pageCount: number;
+  tokensByPage: Record<number, PdfRichTextToken[]>;
+  rulingsByPage: Record<number, PdfRulingSegment[]>;
+  imagesByPage: Record<number, PdfExtractedImageAsset[]>;
+  pageDimensionsPt: Record<number, { widthPt: number; heightPt: number }>;
+  garbledPageNumbers: Set<number>;
+  scannedPageNumbers: number[];
+}> {
+  ensureWordPdfPdfJsWorker();
+  const loadingTask = pdfjsLib.getDocument({ data: pdfBytes.slice() });
+  const pdfDoc = await loadingTask.promise;
+
+  const tokensByPage: Record<number, PdfRichTextToken[]> = {};
+  const rulingsByPage: Record<number, PdfRulingSegment[]> = {};
+  const imagesByPage: Record<number, PdfExtractedImageAsset[]> = {};
+  const pageDimensionsPt: Record<number, { widthPt: number; heightPt: number }> = {};
+  const garbledPageNumbers = new Set<number>();
+  const scannedPageNumbers: number[] = [];
+
+  // Map raw JPEGs inside PDF to respective pages as clean embedded visual assets
+  try {
+    const rawImages = await extractRawJpegXObjectsFromPdf(pdfBytes);
+    rawImages.forEach((ri, idx) => {
+      const pg = Math.min(pdfDoc.numPages, Math.max(1, ri.pageNumber || 1));
+      if (!imagesByPage[pg]) imagesByPage[pg] = [];
+      const b64 = uint8ToBase64(ri.bytes);
+      const dataUrl = `data:${ri.mimeType};base64,${b64}`;
+      imagesByPage[pg].push({
+        id: `pdf-img-${pg}-${idx + 1}`,
+        pageNumber: pg,
+        x: 0.12,
+        y: 0.55,
+        width: 0.76,
+        height: 0.25,
+        mimeType: ri.mimeType,
+        bytes: ri.bytes,
+        widthPx: ri.widthPx || 640,
+        heightPx: ri.heightPx || 400,
+        dataUrl,
+      });
+    });
+  } catch {
+    // Non-fatal: continue cleanly without raw extracted JPEGs
+  }
+
+  try {
+    for (let pageNumber = 1; pageNumber <= pdfDoc.numPages; pageNumber++) {
+      if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+      const page = await pdfDoc.getPage(pageNumber);
+      const viewport = page.getViewport({ scale: 1 });
+      pageDimensionsPt[pageNumber] = { widthPt: viewport.width, heightPt: viewport.height };
+
+      const content = await page.getTextContent();
+      const stylesMap = (content.styles ?? {}) as Record<
+        string,
+        { fontFamily?: string; ascent?: number; descent?: number }
+      >;
+      const pageTokens: PdfRichTextToken[] = [];
+      let totalChars = 0;
+      let garbledCount = 0;
+
+      for (const rawItem of content.items) {
+        const item = rawItem as {
+          str?: string;
+          transform?: number[];
+          width?: number;
+          height?: number;
+          fontName?: string;
+        };
+        if (!item || typeof item.str !== 'string' || !item.str.trim() || !Array.isArray(item.transform)) {
+          continue;
+        }
+        const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+        const fontH = Math.max(6, Math.hypot(tx[2], tx[3]) || Math.abs(tx[0]) || 10);
+        const rawW = Math.max(4, item.width ?? item.str.length * (fontH * 0.48));
+        const x = Math.max(0, Math.min(0.99, tx[4] / Math.max(1, viewport.width)));
+        const y = Math.max(0, Math.min(0.99, (tx[5] - fontH * 0.85) / Math.max(1, viewport.height)));
+        const w = Math.max(0.008, Math.min(1 - x, rawW / Math.max(1, viewport.width)));
+        const h = Math.max(0.008, Math.min(1 - y, (fontH * 1.15) / Math.max(1, viewport.height)));
+
+        const fontKey = item.fontName ?? '';
+        const fontFamily = stylesMap[fontKey]?.fontFamily || fontKey || 'Unknown';
+        const isBold = /bold|black|heavy|demi|700|800|900/i.test(`${fontKey} ${fontFamily}`);
+        const isItalic = /italic|oblique/i.test(`${fontKey} ${fontFamily}`);
+
+        if (detectGarbledPdfEncoding(item.str).isGarbled) garbledCount++;
+        const repaired = repairCorruptPdfTokenText(item.str);
+        const cleaned = cleanPdfTokenText(repaired.text);
+        if (!cleaned) continue;
+        totalChars += cleaned.length;
+
+        pageTokens.push({
+          pageNumber,
+          str: cleaned,
+          x,
+          y,
+          width: w,
+          height: h,
+          fontSizePt: fontH,
+          fontName: fontKey || 'Unknown',
+          fontFamily,
+          isBold,
+          isItalic,
+        });
+      }
+
+      // Extract horizontal & vertical ruling lines from PDF vector paths when present
+      const pageRulings: PdfRulingSegment[] = [];
+      try {
+        const opList = await page.getOperatorList();
+        const OPS = pdfjsLib.OPS;
+        const ctmStack: number[][] = [];
+        let ctm = [1, 0, 0, 1, 0, 0];
+        const mul = (m1: number[], m2: number[]): number[] => [
+          m1[0] * m2[0] + m1[2] * m2[1],
+          m1[1] * m2[0] + m1[3] * m2[1],
+          m1[0] * m2[2] + m1[2] * m2[3],
+          m1[1] * m2[2] + m1[3] * m2[3],
+          m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+          m1[1] * m2[4] + m1[3] * m2[5] + m1[5],
+        ];
+        const mapPt = (px: number, py: number): [number, number] => {
+          const full = pdfjsLib.Util.transform(viewport.transform, ctm);
+          const vx = full[0] * px + full[2] * py + full[4];
+          const vy = full[1] * px + full[3] * py + full[5];
+          return [vx / Math.max(1, viewport.width), vy / Math.max(1, viewport.height)];
+        };
+
+        for (let i = 0; i < opList.fnArray.length; i++) {
+          const fn = opList.fnArray[i];
+          const args = opList.argsArray[i];
+          if (fn === OPS.save) {
+            ctmStack.push([...ctm]);
+          } else if (fn === OPS.restore) {
+            ctm = ctmStack.pop() ?? [1, 0, 0, 1, 0, 0];
+          } else if (fn === OPS.transform && Array.isArray(args) && args.length >= 6) {
+            ctm = mul(ctm, args as number[]);
+          } else if (fn === OPS.constructPath && Array.isArray(args) && Array.isArray(args[1])) {
+            const coords = args[1] as number[];
+            const ops = args[0] as number[];
+            let ci = 0;
+            let cx = 0;
+            let cy = 0;
+            for (const subOp of ops) {
+              if (subOp === OPS.moveTo && ci + 1 < coords.length) {
+                cx = coords[ci++];
+                cy = coords[ci++];
+              } else if (subOp === OPS.lineTo && ci + 1 < coords.length) {
+                const nx = coords[ci++];
+                const ny = coords[ci++];
+                const [x1, y1] = mapPt(cx, cy);
+                const [x2, y2] = mapPt(nx, ny);
+                if (Math.abs(y1 - y2) <= 0.005 && Math.abs(x2 - x1) >= 0.05) {
+                  pageRulings.push({ pageNumber, orientation: 'h', x1: Math.min(x1, x2), y1, x2: Math.max(x1, x2), y2 });
+                } else if (Math.abs(x1 - x2) <= 0.005 && Math.abs(y2 - y1) >= 0.03) {
+                  pageRulings.push({ pageNumber, orientation: 'v', x1, y1: Math.min(y1, y2), x2, y2: Math.max(y1, y2) });
+                }
+                cx = nx;
+                cy = ny;
+              } else if (subOp === OPS.rectangle && ci + 3 < coords.length) {
+                const rx = coords[ci++];
+                const ry = coords[ci++];
+                const rw = coords[ci++];
+                const rh = coords[ci++];
+                const [ax, ay] = mapPt(rx, ry);
+                const [bx, by] = mapPt(rx + rw, ry + rh);
+                const minX = Math.min(ax, bx);
+                const maxX = Math.max(ax, bx);
+                const minY = Math.min(ay, by);
+                const maxY = Math.max(ay, by);
+                if (maxX - minX >= 0.05 && maxY - minY <= 0.015) {
+                  pageRulings.push({ pageNumber, orientation: 'h', x1: minX, y1: minY, x2: maxX, y2: minY });
+                } else if (maxY - minY >= 0.03 && maxX - minX <= 0.015) {
+                  pageRulings.push({ pageNumber, orientation: 'v', x1: minX, y1: minY, x2: minX, y2: maxY });
+                } else if (maxX - minX >= 0.06 && maxY - minY >= 0.03 && (maxX - minX) < 0.92) {
+                  pageRulings.push({ pageNumber, orientation: 'h', x1: minX, y1: minY, x2: maxX, y2: minY });
+                  pageRulings.push({ pageNumber, orientation: 'h', x1: minX, y1: maxY, x2: maxX, y2: maxY });
+                  pageRulings.push({ pageNumber, orientation: 'v', x1: minX, y1: minY, x2: minX, y2: maxY });
+                  pageRulings.push({ pageNumber, orientation: 'v', x1: maxX, y1: minY, x2: maxX, y2: maxY });
+                }
+              }
+            }
+          }
+        }
+      } catch {
+        // Non-fatal: continue gracefully without vector lines if operator list fails
+      }
+
+      tokensByPage[pageNumber] = pageTokens;
+      rulingsByPage[pageNumber] = pageRulings;
+
+      if (garbledCount >= 2) garbledPageNumbers.add(pageNumber);
+      if (totalChars < 18 || garbledCount >= 2) {
+        scannedPageNumbers.push(pageNumber);
+      }
+
+      page.cleanup();
+    }
+  } finally {
+    await pdfDoc.cleanup().catch(() => {});
+    await loadingTask.destroy().catch(() => {});
+  }
+
+  return {
+    pageCount: pdfDoc.numPages,
+    tokensByPage,
+    rulingsByPage,
+    imagesByPage,
+    pageDimensionsPt,
+    garbledPageNumbers,
+    scannedPageNumbers,
+  };
+}
+
+/**
+ * Full Pro PDF -> DOCX pipeline:
+ * - Parses rich tokens + font styles + ruling tables + embedded images
+ * - Runs per-page local OCR fallback (`ara`/`eng`/`urd`) with word confidence
+ * - Reconstructs layout + generates `.docx`, `.md`, `.txt` inside a Web Worker with cancel
+ * - Renders original PDF page previews + live DOCX HTML previews for Split View
+ */
+export async function convertPdfToDocxProBrowser(
+  pdfBytes: Uint8Array,
+  options: {
+    baseFileName: string;
+    fidelityMode: WordPdfFidelityMode;
+    runOcrIfScanned: boolean;
+    ocrLang: WordPdfOcrLangOption;
+    forceRtl?: boolean;
+    signal?: AbortSignal;
+    onProgress?: (percent: number, stageLabel: string) => void;
+  }
+): Promise<WordPdfProConversionResult> {
+  options.onProgress?.(10, 'Inspecting PDF layout, fonts & tables...');
+  const inspected = await inspectRichPdfForWordPro(pdfBytes, options.signal);
+
+  const ocrConfidenceByPage: Record<number, number | null> = {};
+  const usedOcrByPage: Record<number, boolean> = {};
+  let ocrNote: string | null = null;
+
+  if (options.runOcrIfScanned && inspected.scannedPageNumbers.length > 0) {
+    const avail = await probeLocalTesseractAssets();
+    const { langs, missingNote } = chooseOcrLangs(options.ocrLang, avail);
+    ocrNote = missingNote;
+
+    if (avail.hasWorker && (!missingNote || langs.length > 0)) {
+      ensureWordPdfPdfJsWorker();
+      const loadingTask = pdfjsLib.getDocument({ data: pdfBytes.slice() });
+      const pdfDoc = await loadingTask.promise;
+      let ocrWorker: Awaited<ReturnType<typeof createWorker>> | null = null;
+
+      try {
+        ocrWorker = await createWorker(langs, 1, {
+          workerPath: '/tesseract/worker.min.js',
+          corePath: '/tesseract/core',
+          langPath: '/tesseract/lang',
+          gzip: true,
+          cacheMethod: 'write',
+        });
+        await ocrWorker.setParameters({ tessedit_pageseg_mode: PSM.AUTO });
+
+        const targets = inspected.scannedPageNumbers;
+        for (let idx = 0; idx < targets.length; idx++) {
+          if (options.signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+          const pNum = targets[idx];
+          options.onProgress?.(
+            20 + Math.round((idx / targets.length) * 40),
+            `Running local OCR (${langs.join('+')}) on page ${pNum}/${targets.length}...`
+          );
+
+          const page = await pdfDoc.getPage(pNum);
+          const vp = page.getViewport({ scale: 2.8 });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(vp.width));
+          canvas.height = Math.max(1, Math.round(vp.height));
+
+          try {
+            const ctx = canvas.getContext('2d');
+            if (!ctx) continue;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport: vp, canvas }).promise;
+
+            const rec = await ocrWorker.recognize(canvas, {}, { blocks: true, text: true });
+            const data = rec.data as {
+              words?: Array<{ text?: string; confidence?: number; bbox?: { x0: number; y0: number; x1: number; y1: number } }>;
+              confidence?: number;
+            };
+            const words = data.words ?? [];
+            const ocrTokens: PdfRichTextToken[] = [];
+            const safeW = Math.max(1, canvas.width);
+            const safeH = Math.max(1, canvas.height);
+
+            words.forEach((w) => {
+              const txt = cleanPdfTokenText(w.text ?? '');
+              if (!txt || !w.bbox) return;
+              const x = Math.max(0, Math.min(0.99, w.bbox.x0 / safeW));
+              const y = Math.max(0, Math.min(0.99, w.bbox.y0 / safeH));
+              const width = Math.max(0.008, Math.min(1 - x, (w.bbox.x1 - w.bbox.x0) / safeW));
+              const height = Math.max(0.008, Math.min(1 - y, (w.bbox.y1 - w.bbox.y0) / safeH));
+              const estPt = Math.max(8, Math.min(28, ((w.bbox.y1 - w.bbox.y0) / 2.8) * 0.8));
+              ocrTokens.push({
+                pageNumber: pNum,
+                str: txt,
+                x,
+                y,
+                width,
+                height,
+                fontSizePt: estPt,
+                fontName: 'OCR Layer',
+                fontFamily: containsArabicText(txt) ? 'IBM Plex Sans Arabic' : 'Calibri',
+                isBold: false,
+                isItalic: false,
+                fromOcr: true,
+                confidence: typeof w.confidence === 'number' ? Math.round(w.confidence) : undefined,
+              });
+            });
+
+            if (ocrTokens.length > 0) {
+              inspected.tokensByPage[pNum] = ocrTokens;
+              usedOcrByPage[pNum] = true;
+              const confs = ocrTokens
+                .map((t) => t.confidence)
+                .filter((c): c is number => typeof c === 'number');
+              ocrConfidenceByPage[pNum] =
+                confs.length > 0
+                  ? Math.round(confs.reduce((s, v) => s + v, 0) / confs.length)
+                  : typeof data.confidence === 'number'
+                  ? Math.round(data.confidence)
+                  : null;
+            }
+          } finally {
+            canvas.width = 0;
+            canvas.height = 0;
+            page.cleanup();
+          }
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') throw err;
+        ocrNote =
+          ocrNote ||
+          (err instanceof Error ? err.message : 'Local OCR assets could not be loaded.');
+      } finally {
+        if (ocrWorker) await ocrWorker.terminate().catch(() => {});
+        await pdfDoc.cleanup().catch(() => {});
+        await loadingTask.destroy().catch(() => {});
+      }
+    }
+  }
+
+  options.onProgress?.(68, 'Reconstructing paragraphs, tables & building DOCX...');
+  const stem = options.baseFileName.replace(/\.pdf$/i, '') || 'converted-document';
+  const workerOut = await runWordPdfWorkerTask(
+    {
+      pageCount: inspected.pageCount,
+      tokensByPage: inspected.tokensByPage,
+      rulingsByPage: inspected.rulingsByPage,
+      imagesByPage: inspected.imagesByPage,
+      pageDimensionsPt: inspected.pageDimensionsPt,
+      fidelityMode: options.fidelityMode,
+      docTitle: stem,
+      forceRtl: options.forceRtl,
+    },
+    options.signal,
+    (pct) => options.onProgress?.(Math.min(92, 65 + Math.round(pct * 0.25)), 'Packaging OOXML (.docx)...')
+  );
+
+  // Render crisp thumbnails for original pages (capped at first 12 pages for responsive memory)
+  options.onProgress?.(94, 'Preparing side-by-side split view...');
+  const originalPageDataUrls: Record<number, string> = {};
+  const previewPagesCap = Math.min(inspected.pageCount, 12);
+  for (let p = 1; p <= previewPagesCap; p++) {
+    if (options.signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+    try {
+      const rendered = await renderPdfPageForEditor(pdfBytes.slice(), p, 900);
+      originalPageDataUrls[p] = rendered.imageDataUrl;
+    } catch {
+      // ignore non-critical thumbnail failure
+    }
+  }
+
+  const imageDataUrls: Record<string, string> = {};
+  workerOut.reconstructed.images.forEach((im) => {
+    if (im.dataUrl) imageDataUrls[im.id] = im.dataUrl;
+  });
+
+  const previewPageHtml: Record<number, string> = {};
+  for (let p = 1; p <= inspected.pageCount; p++) {
+    previewPageHtml[p] = buildPagePreviewHtml(workerOut.reconstructed, p, {
+      forceRtl: options.forceRtl,
+      imageDataUrls,
+    });
+  }
+
+  const extractedPages = buildExtractedPagesSummary(workerOut.reconstructed);
+  const pageStats: PageConversionQualityStats[] = [];
+  for (let p = 1; p <= inspected.pageCount; p++) {
+    const blocks = workerOut.reconstructed.blocksByPage[p] ?? [];
+    const pgText = extractedPages.find((ep) => ep.pageNumber === p)?.text ?? '';
+    const hasAr = containsArabicText(pgText);
+    const hasUr = containsUrduChars(pgText);
+    const hasLat = /[A-Za-z]/.test(pgText);
+    const detectedLanguage: PageConversionQualityStats['detectedLanguage'] =
+      hasUr ? 'ur' : hasAr && hasLat ? 'mixed' : hasAr ? 'ar' : 'en';
+
+    pageStats.push({
+      pageNumber: p,
+      textChars: pgText.length,
+      blockCount: blocks.length,
+      headingCount: blocks.filter((b) => b.kind === 'heading').length,
+      listCount: blocks.filter((b) => b.kind === 'list-item').length,
+      tableCount: blocks.filter((b) => b.kind === 'table').length,
+      imageCount: blocks.filter((b) => b.kind === 'image').length,
+      columnCount: workerOut.reconstructed.columnCountByPage[p] ?? 1,
+      usedOcr: Boolean(usedOcrByPage[p]),
+      avgConfidence: ocrConfidenceByPage[p] ?? null,
+      detectedLanguage,
+    });
+  }
+
+  const ocrConfs = pageStats
+    .map((ps) => ps.avgConfidence)
+    .filter((c): c is number => typeof c === 'number');
+  const overallUsedOcr = pageStats.some((ps) => ps.usedOcr);
+  const avgOcrConfidence =
+    ocrConfs.length > 0 ? Math.round(ocrConfs.reduce((s, v) => s + v, 0) / ocrConfs.length) : null;
+
+  const detectedTablesCount = pageStats.reduce((s, ps) => s + ps.tableCount, 0);
+  const embeddedImagesCount = workerOut.reconstructed.images.length;
+  const columnPagesCount = pageStats.filter((ps) => ps.columnCount > 1).length;
+
+  const warnings: OfficeConversionWarning[] = buildPdfToOfficeWarnings({
+    targetFormat: 'word',
+    isLikelyScanned: inspected.scannedPageNumbers.length > 0 && !overallUsedOcr,
+    hasGarbledEncoding: inspected.garbledPageNumbers.size > 0 && !overallUsedOcr,
+    detectedTablesCount,
+  });
+
+  if (workerOut.reconstructed.unmatchedFonts.length > 0) {
+    warnings.push({
+      severity: 'warning',
+      code: 'FONT_SUBSTITUTION',
+      messageAr: `تعذر مطابقة ${workerOut.reconstructed.unmatchedFonts.length} خط (${workerOut.reconstructed.unmatchedFonts.slice(0, 3).join(', ')}) وتم استبدالها بخطوط عربية/عالمية متوافقة.`,
+      messageEn: `${workerOut.reconstructed.unmatchedFonts.length} PDF font(s) (${workerOut.reconstructed.unmatchedFonts.slice(0, 3).join(', ')}) could not be matched locally and were substituted safely.`,
+    });
+  }
+
+  if (ocrNote) {
+    warnings.push({
+      severity: 'warning',
+      code: 'SCANNED_OCR_NEEDED',
+      messageAr: ocrNote,
+      messageEn: ocrNote,
+    });
+  }
+
+  const report: WordPdfConversionReport = {
+    fileName: options.baseFileName,
+    direction: 'pdf-to-docx',
+    fidelityMode: options.fidelityMode,
+    generatedAtIso: new Date().toISOString(),
+    pageCount: inspected.pageCount,
+    overallUsedOcr,
+    avgOcrConfidence,
+    columnPagesCount,
+    detectedTablesCount,
+    embeddedImagesCount,
+    headerText: workerOut.reconstructed.headerText,
+    footerText: workerOut.reconstructed.footerText,
+    fontMappings: workerOut.reconstructed.fontMappings,
+    unmatchedFonts: workerOut.reconstructed.unmatchedFonts,
+    pageStats,
+    warnings,
+  };
+
+  options.onProgress?.(100, 'Conversion ready.');
+  return {
+    outputFileName: `${stem}.docx`,
+    docxBytes: workerOut.docxBytes,
+    markdownText: workerOut.markdownText,
+    plainText: workerOut.plainText,
+    pageCount: inspected.pageCount,
+    fidelityMode: options.fidelityMode,
+    reconstructed: workerOut.reconstructed,
+    extractedPages,
+    originalPageDataUrls,
+    previewPageHtml,
+    imageDataUrls,
+    report,
+    warnings,
+    ocrNote,
+  };
+}
+
+/**
+ * Batch processes up to 20 Word (.docx) or PDF files sequentially inside the browser
+ * with live progress, AbortSignal cancellation, and clean ZIP packaging.
+ */
+export async function convertWordPdfBatchBrowser(params: {
+  files: Array<{ name: string; bytes: Uint8Array }>;
+  direction: 'office-to-pdf' | 'pdf-to-office';
+  docxToPdfOptions: DocxToPdfProOptions;
+  pdfToDocxOptions: {
+    fidelityMode: WordPdfFidelityMode;
+    runOcrIfScanned: boolean;
+    ocrLang: WordPdfOcrLangOption;
+    forceRtl?: boolean;
+  };
+  signal?: AbortSignal;
+  onFileProgress?: (index: number, total: number, fileName: string) => void;
+}): Promise<WordPdfBatchResult> {
+  const capped = params.files.slice(0, 20);
+  const zip = new JSZip();
+  const items: WordPdfBatchItemResult[] = [];
+  let completedCount = 0;
+  let failedCount = 0;
+
+  for (let i = 0; i < capped.length; i++) {
+    if (params.signal?.aborted) {
+      throw new DOMException('Batch cancelled', 'AbortError');
+    }
+    const f = capped[i];
+    const stem = f.name.replace(/\.[^.]+$/, '') || `file-${i + 1}`;
+    params.onFileProgress?.(i + 1, capped.length, f.name);
+
+    try {
+      if (params.direction === 'office-to-pdf') {
+        const parsed = await parseDocxToStructuredHtml(f.bytes);
+        const meta = await extractDocxMetaForPdf(f.bytes);
+        const bundle = await renderHtmlToPaginatedPdfBrowser(parsed.html, {
+          isRtl: params.docxToPdfOptions.isRtl || parsed.isRtl,
+          documentTitle: stem,
+          pageSize: params.docxToPdfOptions.pageSize || meta.detectedPageSize,
+          margins: params.docxToPdfOptions.margins,
+          includeHeader: params.docxToPdfOptions.includeHeader,
+          headerText: params.docxToPdfOptions.headerText || meta.headerText || stem,
+          includeFooter: params.docxToPdfOptions.includeFooter,
+          footerText: params.docxToPdfOptions.footerText || meta.footerText || '',
+          includePageNumbers: params.docxToPdfOptions.includePageNumbers,
+          pdfAMetadata: params.docxToPdfOptions.pdfAMetadata,
+        });
+        const outName = `${stem}.pdf`;
+        zip.file(outName, bundle.pdfBytes);
+        items.push({
+          sourceName: f.name,
+          outputName: outName,
+          status: 'success',
+          pageCount: bundle.pageCount,
+        });
+        completedCount++;
+      } else {
+        const res = await convertPdfToDocxProBrowser(f.bytes, {
+          baseFileName: f.name,
+          fidelityMode: params.pdfToDocxOptions.fidelityMode,
+          runOcrIfScanned: params.pdfToDocxOptions.runOcrIfScanned,
+          ocrLang: params.pdfToDocxOptions.ocrLang,
+          forceRtl: params.pdfToDocxOptions.forceRtl,
+          signal: params.signal,
+        });
+        zip.file(res.outputFileName, res.docxBytes);
+        items.push({
+          sourceName: f.name,
+          outputName: res.outputFileName,
+          status: 'success',
+          pageCount: res.pageCount,
+          usedOcr: res.report.overallUsedOcr,
+          avgConfidence: res.report.avgOcrConfidence,
+        });
+        completedCount++;
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') throw err;
+      failedCount++;
+      items.push({
+        sourceName: f.name,
+        outputName: '',
+        status: 'error',
+        pageCount: 0,
+        errorMessage: err instanceof Error ? err.message : 'Conversion failed',
+      });
+    }
+  }
+
+  const zipBytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+  const zipFileName =
+    params.direction === 'office-to-pdf' ? 'word-to-pdf-batch.zip' : 'pdf-to-docx-batch.zip';
+
+  return {
+    zipBytes,
+    zipFileName,
+    items,
+    completedCount,
+    failedCount,
+  };
+}
+

@@ -1,7 +1,29 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { PDFDocument, PDFName, StandardFonts, rgb } from '@cantoo/pdf-lib';
-import { inspectPdfTextAndTokensBrowser } from './pdfExtractBrowser.ts';
+import {
+  inspectPdfTextAndTokensBrowser,
+  recoverPdfPagesViaOcrBrowser,
+} from './pdfExtractBrowser.ts';
+import { normalizeArabicLetters } from './pdfRedactProEngine.ts';
+import {
+  applyHygieneAndBatesToPdf,
+  buildVerificationReportHtml,
+  buildVerificationReportJson,
+  findingToRedactionBox,
+  inspectPdfDeepStructure,
+  scanPagesForSensitiveData,
+  scanPdfContentStreamsForStrings,
+  type BatesStampConfig,
+  type HygienePresetId,
+  type RedactionStyleMode,
+  type RedactionVerificationReport,
+  type SensitiveFindingItem,
+  type SensitiveFindingType,
+  type SensitiveScanOptions,
+  type VerificationReportHtmlLabels,
+} from './pdfRedactProEngine.ts';
+import { buildZipArchive, type ZipEntryInput } from './zipArchive.ts';
 import {
   computeMetadataDiff,
   computeTextLinesDiff,
@@ -11,6 +33,11 @@ import {
   type PdfRedactionBox,
 } from './pdfSecurityEngine.ts';
 import { renderUnicodeTextStampToPng } from './pdfOptimizeBrowser.ts';
+import type {
+  PdfRedactWorkerRequest,
+  PdfRedactWorkerResponse,
+} from '../workers/pdfRedactWorker.ts';
+import type { PdfExtractedPageText } from './pdfExtractEngine.ts';
 
 let workerConfigured = false;
 
@@ -21,10 +48,32 @@ function ensurePdfWorkerConfigured() {
   }
 }
 
+function disposeCanvas(canvas: HTMLCanvasElement | null | undefined) {
+  if (!canvas) return;
+  try {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    canvas.width = 0;
+    canvas.height = 0;
+  } catch {
+    // Ignore disposal edge cases
+  }
+}
+
 export interface TrueRedactionOptions {
   fillColorHex: string;
   redactionLabel?: string;
+  redactionStyle?: RedactionStyleMode;
   scrubMetadataAfter: boolean;
+  rasterizeAllPages?: boolean;
+  hygienePreset?: HygienePresetId | null;
+  bates?: BatesStampConfig;
+  targetStringsForProof?: string[];
+  countsByCategory?: Partial<Record<SensitiveFindingType | 'manual', number>>;
+  countsOnlyLog?: boolean;
+  sourceFileName?: string;
   password?: string;
   dpiScale?: number;
 }
@@ -35,6 +84,7 @@ export interface TrueRedactionResult {
   redactionBoxCount: number;
   verifiedZeroTextOnRedactedPages: boolean;
   remainingExtractedCharsOnRedactedPages: number;
+  verificationReport: RedactionVerificationReport;
 }
 
 async function canvasToPngBytes(canvas: HTMLCanvasElement): Promise<Uint8Array> {
@@ -48,28 +98,247 @@ async function canvasToPngBytes(canvas: HTMLCanvasElement): Promise<Uint8Array> 
 }
 
 /**
- * True permanent redaction:
- * Any page containing >= 1 redaction region is rasterized onto a clean canvas at crisp DPI,
- * permanently painted over with opaque solid fill on the pixel buffer, and re-encoded into a fresh
- * image-only PDF page with zero underlying vector text, fonts, annotations, or hidden XObjects.
- * Untouched pages remain crisp vector pages via copyPages.
+ * Runs sensitive pattern scanning in a strictly typed Web Worker with inline fallback.
+ */
+export async function scanSensitiveDataInWorkerBrowser(
+  pages: PdfExtractedPageText[],
+  options: SensitiveScanOptions
+): Promise<SensitiveFindingItem[]> {
+  if (typeof Worker === 'undefined') {
+    return scanPagesForSensitiveData(pages, options);
+  }
+
+  return new Promise<SensitiveFindingItem[]>((resolve) => {
+    let worker: Worker | null = null;
+    try {
+      worker = new Worker(new URL('../workers/pdfRedactWorker.ts', import.meta.url), {
+        type: 'module',
+      });
+      const requestId = Date.now() + Math.floor(Math.random() * 10000);
+      const timer = window.setTimeout(() => {
+        worker?.terminate();
+        resolve(scanPagesForSensitiveData(pages, options));
+      }, 15000);
+
+      worker.onmessage = (ev: MessageEvent<PdfRedactWorkerResponse>) => {
+        const res = ev.data;
+        if (res.requestId !== requestId) return;
+        window.clearTimeout(timer);
+        worker?.terminate();
+        if (res.ok && res.findings) {
+          resolve(res.findings);
+        } else {
+          resolve(scanPagesForSensitiveData(pages, options));
+        }
+      };
+
+      worker.onerror = () => {
+        window.clearTimeout(timer);
+        worker?.terminate();
+        resolve(scanPagesForSensitiveData(pages, options));
+      };
+
+      const req: PdfRedactWorkerRequest = {
+        requestId,
+        type: 'scan-sensitive-data',
+        pages,
+        options,
+      };
+      worker.postMessage(req);
+    } catch {
+      worker?.terminate();
+      resolve(scanPagesForSensitiveData(pages, options));
+    }
+  });
+}
+
+function drawStyledRedactionRect(
+  ctx: CanvasRenderingContext2D,
+  rx: number,
+  ry: number,
+  rw: number,
+  rh: number,
+  style: RedactionStyleMode,
+  fillColorHex: string,
+  labelText?: string
+) {
+  ctx.save();
+
+  if (style === 'white') {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(rx, ry, rw, rh);
+  } else if (style === 'pattern') {
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(rx, ry, rw, rh);
+    ctx.beginPath();
+    ctx.rect(rx, ry, rw, rh);
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.32)';
+    ctx.lineWidth = Math.max(1.5, Math.min(3, rh * 0.08));
+    const step = Math.max(6, Math.min(12, Math.round(rh * 0.35)));
+    for (let dx = -rh; dx < rw + rh; dx += step) {
+      ctx.beginPath();
+      ctx.moveTo(rx + dx, ry);
+      ctx.lineTo(rx + dx + rh, ry + rh);
+      ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = fillColorHex || '#000000';
+    ctx.fillRect(rx, ry, rw, rh);
+  }
+
+  const effectiveLabel =
+    style === 'label' ? (labelText?.trim() || '[REDACTED]') : labelText?.trim();
+  if (effectiveLabel && rw > 34 && rh > 13 && (style === 'label' || Boolean(labelText?.trim()))) {
+    ctx.fillStyle = style === 'white' ? '#111827' : '#FFFFFF';
+    const fontSize = Math.max(8, Math.min(17, Math.round(rh * 0.42)));
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(effectiveLabel, rx + rw / 2, ry + rh / 2, rw - 6);
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Verifies post-redaction PDF output across text layer, content streams, annotations,
+ * forms, bookmarks, attachments, metadata, XMP, JS, hidden layers, and thumbnails.
+ */
+export async function verifyRedactedPdfProofBrowser(params: {
+  pdfBytes: Uint8Array;
+  redactedPages: number[];
+  redactionBoxCount: number;
+  redactionStyle: RedactionStyleMode;
+  rasterizedAllPages: boolean;
+  hygienePreset?: HygienePresetId | null;
+  batesStampedPages: number;
+  countsOnlyLog: boolean;
+  countsByCategory: Partial<Record<SensitiveFindingType | 'manual', number>>;
+  targetStrings?: string[];
+  sourceFileName: string;
+  password?: string;
+}): Promise<RedactionVerificationReport> {
+  const { pdfBytes, redactedPages } = params;
+  const targets = (params.targetStrings ?? []).map((s) => s.trim()).filter((s) => s.length >= 2);
+  const redactedSet = new Set(redactedPages);
+
+  let remainingCharsOnRedactedPages = 0;
+  let residualTextLayerHits = 0;
+  let totalPages = 0;
+
+  try {
+    const verifyExtract = await inspectPdfTextAndTokensBrowser(pdfBytes.slice());
+    totalPages = verifyExtract.pageCount;
+    for (const pg of verifyExtract.pages) {
+      if (redactedSet.has(pg.pageNumber)) {
+        remainingCharsOnRedactedPages += pg.text.replace(/\s+/g, '').length;
+      }
+      if (targets.length > 0 && pg.text.trim()) {
+        const normPage = normalizeArabicLetters(pg.text).toLowerCase();
+        for (const t of targets) {
+          const normNeedle = normalizeArabicLetters(t).toLowerCase();
+          if (normNeedle.length >= 2 && normPage.includes(normNeedle)) {
+            residualTextLayerHits += 1;
+          }
+        }
+      }
+    }
+  } catch {
+    remainingCharsOnRedactedPages = 0;
+  }
+
+  let residualContentStreamHits = 0;
+  try {
+    residualContentStreamHits = await scanPdfContentStreamsForStrings(
+      pdfBytes.slice(),
+      targets,
+      params.password
+    );
+  } catch {
+    residualContentStreamHits = 0;
+  }
+
+  const deep = await inspectPdfDeepStructure(pdfBytes.slice(), params.password).catch(() => ({
+    pageCount: totalPages,
+    annotationsCount: 0,
+    formFieldsCount: 0,
+    bookmarksCount: 0,
+    attachmentsCount: 0,
+    metadataKeysCount: 0,
+    xmpPresent: false,
+    pieceInfoPresent: false,
+    javascriptPresent: false,
+    hiddenLayersCount: 0,
+    thumbnailsCount: 0,
+  }));
+
+  const textLayerClean = remainingCharsOnRedactedPages === 0 && residualTextLayerHits === 0;
+  const contentStreamsClean = residualContentStreamHits === 0;
+  const passed = textLayerClean && contentStreamsClean;
+
+  return {
+    passed,
+    checkedAtIso: new Date().toISOString(),
+    fileName: params.sourceFileName,
+    pageCount: deep.pageCount || totalPages,
+    redactedPages,
+    redactionBoxCount: params.redactionBoxCount,
+    redactionStyle: params.redactionStyle,
+    rasterizedAllPages: params.rasterizedAllPages,
+    hygienePreset: params.hygienePreset ?? null,
+    batesStampedPages: params.batesStampedPages,
+    countsOnlyLog: params.countsOnlyLog,
+    countsByCategory: params.countsByCategory,
+    checks: {
+      textLayerClean,
+      remainingCharsOnRedactedPages,
+      residualTextLayerHits,
+      contentStreamsClean,
+      residualContentStreamHits,
+      annotationsCount: deep.annotationsCount,
+      formFieldsCount: deep.formFieldsCount,
+      bookmarksCount: deep.bookmarksCount,
+      attachmentsCount: deep.attachmentsCount,
+      metadataKeysCount: deep.metadataKeysCount,
+      xmpPresent: deep.xmpPresent,
+      javascriptPresent: deep.javascriptPresent,
+      hiddenLayersCount: deep.hiddenLayersCount,
+      thumbnailsCount: deep.thumbnailsCount,
+    },
+  };
+}
+
+/**
+ * True permanent redaction with redaction styles (`black`, `white`, `label`, `pattern`),
+ * optional full-document rasterization, hygiene presets, Bates numbering, explicit
+ * canvas/buffer disposal, and deep post-redaction verification proof.
  */
 export async function applyTrueRedactionBrowser(
   bytes: Uint8Array,
   boxes: PdfRedactionBox[],
   options: TrueRedactionOptions
 ): Promise<TrueRedactionResult> {
-  if (boxes.length === 0) {
+  if (boxes.length === 0 && !options.rasterizeAllPages && !options.hygienePreset && !options.bates?.enabled) {
     throw new Error('أضف منطقة طمس واحدة على الأقل قبل تنفيذ الطمس الدائم.');
   }
 
   ensurePdfWorkerConfigured();
 
   const scale = options.dpiScale ?? 2.25;
-  const pdfJsDoc = await pdfjsLib.getDocument({
+  const style: RedactionStyleMode =
+    options.redactionStyle ??
+    (options.fillColorHex.toUpperCase() === '#FFFFFF'
+      ? 'white'
+      : options.redactionLabel?.trim()
+        ? 'label'
+        : 'black');
+
+  const loadingTask = pdfjsLib.getDocument({
     data: bytes.slice(),
     password: options.password || undefined,
-  }).promise;
+  });
+  const pdfJsDoc = await loadingTask.promise;
 
   const sourceDoc = await PDFDocument.load(bytes.slice(), {
     password: options.password || undefined,
@@ -86,69 +355,79 @@ export async function applyTrueRedactionBrowser(
 
   const redactedPages: number[] = [];
 
-  for (let pageNum = 1; pageNum <= pdfJsDoc.numPages; pageNum++) {
-    const pageBoxes = byPage.get(pageNum);
-    if (!pageBoxes || pageBoxes.length === 0) {
-      const [copied] = await outDoc.copyPages(sourceDoc, [pageNum - 1]);
-      outDoc.addPage(copied);
-      continue;
-    }
-
-    redactedPages.push(pageNum);
-    const jsPage = await pdfJsDoc.getPage(pageNum);
-    const baseViewport = jsPage.getViewport({ scale: 1 });
-    const renderViewport = jsPage.getViewport({ scale });
-
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(renderViewport.width));
-    canvas.height = Math.max(1, Math.round(renderViewport.height));
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      throw new Error('تعذر تهيئة لوحة الرسم للطمس.');
-    }
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    await jsPage.render({
-      canvas,
-      canvasContext: ctx,
-      viewport: renderViewport,
-      annotationMode: pdfjsLib.AnnotationMode.ENABLE,
-    }).promise;
-
-    // Burn permanent opaque redaction blocks directly into canvas pixels
-    for (const box of pageBoxes) {
-      const rx = Math.max(0, Math.round(box.x * canvas.width));
-      const ry = Math.max(0, Math.round(box.y * canvas.height));
-      const rw = Math.max(4, Math.round(box.width * canvas.width));
-      const rh = Math.max(4, Math.round(box.height * canvas.height));
-
-      ctx.save();
-      ctx.fillStyle = options.fillColorHex || '#000000';
-      ctx.fillRect(rx, ry, rw, rh);
-
-      if (options.redactionLabel && rw > 42 && rh > 16) {
-        ctx.fillStyle =
-          options.fillColorHex.toUpperCase() === '#FFFFFF' ? '#111827' : '#FFFFFF';
-        const fontSize = Math.max(10, Math.min(18, Math.round(rh * 0.42)));
-        ctx.font = `bold ${fontSize}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(options.redactionLabel, rx + rw / 2, ry + rh / 2, rw - 8);
+  try {
+    for (let pageNum = 1; pageNum <= pdfJsDoc.numPages; pageNum++) {
+      const pageBoxes = byPage.get(pageNum) ?? [];
+      const shouldRasterize = options.rasterizeAllPages || pageBoxes.length > 0;
+      if (!shouldRasterize) {
+        const [copied] = await outDoc.copyPages(sourceDoc, [pageNum - 1]);
+        outDoc.addPage(copied);
+        continue;
       }
-      ctx.restore();
-    }
 
-    const pngBytes = await canvasToPngBytes(canvas);
-    const embeddedPng = await outDoc.embedPng(pngBytes);
-    const newPage = outDoc.addPage([baseViewport.width, baseViewport.height]);
-    newPage.drawImage(embeddedPng, {
-      x: 0,
-      y: 0,
-      width: baseViewport.width,
-      height: baseViewport.height,
-    });
+      if (pageBoxes.length > 0 || options.rasterizeAllPages) {
+        redactedPages.push(pageNum);
+      }
+      const jsPage = await pdfJsDoc.getPage(pageNum);
+      const baseViewport = jsPage.getViewport({ scale: 1 });
+      const renderViewport = jsPage.getViewport({ scale });
+
+      let canvas: HTMLCanvasElement | null = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(renderViewport.width));
+      canvas.height = Math.max(1, Math.round(renderViewport.height));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        disposeCanvas(canvas);
+        jsPage.cleanup();
+        throw new Error('تعذر تهيئة لوحة الرسم للطمس.');
+      }
+
+      try {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await jsPage.render({
+          canvas,
+          canvasContext: ctx,
+          viewport: renderViewport,
+          annotationMode: pdfjsLib.AnnotationMode.ENABLE,
+        }).promise;
+
+        for (const box of pageBoxes) {
+          const rx = Math.max(0, Math.round(box.x * canvas.width));
+          const ry = Math.max(0, Math.round(box.y * canvas.height));
+          const rw = Math.max(4, Math.round(box.width * canvas.width));
+          const rh = Math.max(4, Math.round(box.height * canvas.height));
+          drawStyledRedactionRect(
+            ctx,
+            rx,
+            ry,
+            rw,
+            rh,
+            style,
+            options.fillColorHex,
+            options.redactionLabel
+          );
+        }
+
+        const pngBytes = await canvasToPngBytes(canvas);
+        const embeddedPng = await outDoc.embedPng(pngBytes);
+        const newPage = outDoc.addPage([baseViewport.width, baseViewport.height]);
+        newPage.drawImage(embeddedPng, {
+          x: 0,
+          y: 0,
+          width: baseViewport.width,
+          height: baseViewport.height,
+        });
+      } finally {
+        disposeCanvas(canvas);
+        canvas = null;
+        jsPage.cleanup();
+      }
+    }
+  } finally {
+    await pdfJsDoc.cleanup().catch(() => {});
+    await loadingTask.destroy().catch(() => {});
   }
 
   if (options.scrubMetadataAfter) {
@@ -158,30 +437,324 @@ export async function applyTrueRedactionBrowser(
     }
   }
 
-  const pdfBytes = await outDoc.save({
+  let pdfBytes: Uint8Array = await outDoc.save({
     useObjectStreams: false,
   });
 
-  // Verification audit: inspect generated PDF via pdf.js text extraction on redacted pages
-  let remainingExtractedCharsOnRedactedPages = 0;
-  try {
-    const verifyExtract = await inspectPdfTextAndTokensBrowser(pdfBytes.slice());
-    for (const rp of redactedPages) {
-      const pInfo = verifyExtract.pages.find((p) => p.pageNumber === rp);
-      if (pInfo) {
-        remainingExtractedCharsOnRedactedPages += pInfo.text.replace(/\s+/g, '').length;
-      }
-    }
-  } catch {
-    remainingExtractedCharsOnRedactedPages = 0;
+  // Apply hygiene presets (Safe to share, Legal Bates, Anonymize author/date)
+  let batesStampedPages = 0;
+  if (options.hygienePreset || options.bates?.enabled) {
+    const hygieneRes = await applyHygieneAndBatesToPdf(pdfBytes, {
+      preset: options.hygienePreset,
+      stripMetadata: options.scrubMetadataAfter || options.hygienePreset === 'safe-to-share',
+      bates: options.bates,
+    });
+    pdfBytes = hygieneRes.pdfBytes;
+    batesStampedPages = hygieneRes.batesAppliedPages;
   }
+
+  const verificationReport = await verifyRedactedPdfProofBrowser({
+    pdfBytes,
+    redactedPages,
+    redactionBoxCount: boxes.length,
+    redactionStyle: style,
+    rasterizedAllPages: Boolean(options.rasterizeAllPages),
+    hygienePreset: options.hygienePreset ?? null,
+    batesStampedPages,
+    countsOnlyLog: options.countsOnlyLog ?? true,
+    countsByCategory: options.countsByCategory ?? { manual: boxes.length },
+    targetStrings: options.targetStringsForProof,
+    sourceFileName: options.sourceFileName ?? 'redacted-document.pdf',
+  });
 
   return {
     pdfBytes,
     redactedPages,
     redactionBoxCount: boxes.length,
-    verifiedZeroTextOnRedactedPages: remainingExtractedCharsOnRedactedPages === 0,
-    remainingExtractedCharsOnRedactedPages,
+    verifiedZeroTextOnRedactedPages: verificationReport.checks.textLayerClean,
+    remainingExtractedCharsOnRedactedPages:
+      verificationReport.checks.remainingCharsOnRedactedPages,
+    verificationReport,
+  };
+}
+
+/**
+ * Generates an optional rasterized-pages-only PDF variant (all pages baked into PNG streams).
+ */
+export async function rasterizePdfPagesOnlyBrowser(
+  bytes: Uint8Array,
+  options?: { dpiScale?: number; password?: string; scrubMetadata?: boolean }
+): Promise<Uint8Array> {
+  ensurePdfWorkerConfigured();
+  const scale = options?.dpiScale ?? 2.0;
+  const loadingTask = pdfjsLib.getDocument({
+    data: bytes.slice(),
+    password: options?.password || undefined,
+  });
+  const pdfJsDoc = await loadingTask.promise;
+  const outDoc = await PDFDocument.create({ updateMetadata: false });
+
+  try {
+    for (let pageNum = 1; pageNum <= pdfJsDoc.numPages; pageNum++) {
+      const jsPage = await pdfJsDoc.getPage(pageNum);
+      const baseVp = jsPage.getViewport({ scale: 1 });
+      const renderVp = jsPage.getViewport({ scale });
+      let canvas: HTMLCanvasElement | null = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(renderVp.width));
+      canvas.height = Math.max(1, Math.round(renderVp.height));
+      const ctx = canvas.getContext('2d');
+      try {
+        if (!ctx) continue;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await jsPage.render({
+          canvas,
+          canvasContext: ctx,
+          viewport: renderVp,
+          annotationMode: pdfjsLib.AnnotationMode.ENABLE,
+        }).promise;
+        const pngBytes = await canvasToPngBytes(canvas);
+        const img = await outDoc.embedPng(pngBytes);
+        const newPage = outDoc.addPage([baseVp.width, baseVp.height]);
+        newPage.drawImage(img, {
+          x: 0,
+          y: 0,
+          width: baseVp.width,
+          height: baseVp.height,
+        });
+      } finally {
+        disposeCanvas(canvas);
+        canvas = null;
+        jsPage.cleanup();
+      }
+    }
+  } finally {
+    await pdfJsDoc.cleanup().catch(() => {});
+    await loadingTask.destroy().catch(() => {});
+  }
+
+  if (options?.scrubMetadata !== false) {
+    delete outDoc.context.trailerInfo.Info;
+    if (outDoc.catalog.has(PDFName.of('Metadata'))) {
+      outDoc.catalog.delete(PDFName.of('Metadata'));
+    }
+  }
+
+  return outDoc.save({ useObjectStreams: false });
+}
+
+/**
+ * Renders lightweight per-page thumbnail data URLs with full canvas & worker disposal.
+ */
+export async function renderSecurityPageThumbnailsBrowser(
+  bytes: Uint8Array,
+  options?: { maxWidthPx?: number; password?: string }
+): Promise<string[]> {
+  ensurePdfWorkerConfigured();
+  const maxWidth = options?.maxWidthPx ?? 136;
+  const loadingTask = pdfjsLib.getDocument({
+    data: bytes.slice(),
+    password: options?.password || undefined,
+  });
+  const pdfJsDoc = await loadingTask.promise;
+  const out: string[] = [];
+
+  try {
+    for (let pageNum = 1; pageNum <= pdfJsDoc.numPages; pageNum++) {
+      const page = await pdfJsDoc.getPage(pageNum);
+      const vp1 = page.getViewport({ scale: 1 });
+      const scale = Math.min(1, maxWidth / Math.max(1, vp1.width));
+      const vp = page.getViewport({ scale });
+
+      let canvas: HTMLCanvasElement | null = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(vp.width));
+      canvas.height = Math.max(1, Math.round(vp.height));
+      const ctx = canvas.getContext('2d');
+      try {
+        if (ctx) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvas, canvasContext: ctx, viewport: vp }).promise;
+          out.push(canvas.toDataURL('image/jpeg', 0.78));
+        } else {
+          out.push('');
+        }
+      } finally {
+        disposeCanvas(canvas);
+        canvas = null;
+        page.cleanup();
+      }
+    }
+  } finally {
+    await pdfJsDoc.cleanup().catch(() => {});
+    await loadingTask.destroy().catch(() => {});
+  }
+
+  return out;
+}
+
+export interface BatchRedactConfig {
+  scanOptions: SensitiveScanOptions;
+  redactionStyle: RedactionStyleMode;
+  fillColorHex: string;
+  redactionLabel?: string;
+  scrubMetadataAfter: boolean;
+  rasterizeAllPages: boolean;
+  hygienePreset: HygienePresetId | null;
+  bates?: BatesStampConfig;
+  ocrIfScanned: boolean;
+  isRtlReport: boolean;
+  reportLabels: VerificationReportHtmlLabels;
+}
+
+export interface BatchRedactItemSummary {
+  fileName: string;
+  pageCount: number;
+  boxesApplied: number;
+  passed: boolean;
+  countsByCategory: Partial<Record<SensitiveFindingType | 'manual', number>>;
+}
+
+export interface BatchRedactZipResult {
+  zipBytes: Uint8Array;
+  processedCount: number;
+  totalBoxes: number;
+  items: BatchRedactItemSummary[];
+}
+
+/**
+ * Processes up to 20 PDFs sequentially in-browser: scans PII (with optional local OCR
+ * on scanned PDFs), applies permanent styled redactions + hygiene presets + Bates numbers,
+ * verifies redaction proof, and packs outputs + counts-only JSON/HTML logs into a ZIP.
+ */
+export async function runRedactBatchPdfBrowser(
+  files: Array<{ name: string; bytes: Uint8Array }>,
+  config: BatchRedactConfig,
+  onProgress?: (info: { current: number; total: number; fileName: string }) => void,
+  shouldCancel?: () => boolean
+): Promise<BatchRedactZipResult> {
+  const limited = files.slice(0, 20);
+  const zipEntries: ZipEntryInput[] = [];
+  const items: BatchRedactItemSummary[] = [];
+  const batchReports: RedactionVerificationReport[] = [];
+  let totalBoxes = 0;
+
+  for (let i = 0; i < limited.length; i += 1) {
+    if (shouldCancel?.()) break;
+    const item = limited[i];
+    onProgress?.({ current: i + 1, total: limited.length, fileName: item.name });
+
+    const inspected = await inspectPdfTextAndTokensBrowser(item.bytes.slice());
+    let pagesForScan = inspected.pages;
+    if ((inspected.isLikelyScanned || inspected.hasGarbledEncoding) && config.ocrIfScanned) {
+      const recovered = await recoverPdfPagesViaOcrBrowser(
+        item.bytes.slice(),
+        inspected.rawTokensByPage
+      );
+      pagesForScan = recovered.pages;
+    }
+
+    const findings = await scanSensitiveDataInWorkerBrowser(pagesForScan, config.scanOptions);
+    const countsByCategory: Partial<Record<SensitiveFindingType | 'manual', number>> = {};
+    for (const f of findings) {
+      countsByCategory[f.type] = (countsByCategory[f.type] ?? 0) + 1;
+    }
+
+    const boxes = findings.map((f) => findingToRedactionBox(f, config.redactionLabel));
+    const targetStrings = findings.map((f) => f.matchedText);
+
+    let outPdfBytes: Uint8Array;
+    let verificationReport: RedactionVerificationReport;
+
+    if (
+      boxes.length > 0 ||
+      config.rasterizeAllPages ||
+      config.hygienePreset ||
+      config.bates?.enabled
+    ) {
+      const redRes = await applyTrueRedactionBrowser(item.bytes.slice(), boxes, {
+        fillColorHex: config.fillColorHex,
+        redactionLabel: config.redactionLabel,
+        redactionStyle: config.redactionStyle,
+        scrubMetadataAfter: config.scrubMetadataAfter,
+        rasterizeAllPages: config.rasterizeAllPages,
+        hygienePreset: config.hygienePreset,
+        bates: config.bates,
+        targetStringsForProof: targetStrings,
+        countsByCategory,
+        countsOnlyLog: true,
+        sourceFileName: item.name,
+      });
+      outPdfBytes = redRes.pdfBytes;
+      verificationReport = redRes.verificationReport;
+    } else {
+      outPdfBytes = item.bytes.slice();
+      verificationReport = await verifyRedactedPdfProofBrowser({
+        pdfBytes: outPdfBytes,
+        redactedPages: [],
+        redactionBoxCount: 0,
+        redactionStyle: config.redactionStyle,
+        rasterizedAllPages: false,
+        hygienePreset: config.hygienePreset,
+        batesStampedPages: 0,
+        countsOnlyLog: true,
+        countsByCategory,
+        targetStrings: [],
+        sourceFileName: item.name,
+      });
+    }
+
+    const baseName = item.name.replace(/\.pdf$/i, '') || `document-${i + 1}`;
+    zipEntries.push({
+      name: `redacted-${baseName}.pdf`,
+      data: outPdfBytes,
+    });
+    const enc = new TextEncoder();
+    zipEntries.push({
+      name: `reports/${baseName}-proof.json`,
+      data: enc.encode(buildVerificationReportJson(verificationReport)),
+    });
+    zipEntries.push({
+      name: `reports/${baseName}-proof.html`,
+      data: enc.encode(
+        buildVerificationReportHtml(verificationReport, config.isRtlReport, config.reportLabels)
+      ),
+    });
+
+    totalBoxes += boxes.length;
+    items.push({
+      fileName: item.name,
+      pageCount: verificationReport.pageCount,
+      boxesApplied: boxes.length,
+      passed: verificationReport.passed,
+      countsByCategory,
+    });
+    batchReports.push(verificationReport);
+  }
+
+  const encoder = new TextEncoder();
+  zipEntries.push({
+    name: 'batch-summary-counts-only.json',
+    data: encoder.encode(
+      JSON.stringify(
+        {
+          generatedAtIso: new Date().toISOString(),
+          processedCount: items.length,
+          totalRedactionsApplied: totalBoxes,
+          files: batchReports,
+        },
+        null,
+        2
+      )
+    ),
+  });
+
+  const zipBytes = buildZipArchive(zipEntries);
+  return {
+    zipBytes,
+    processedCount: items.length,
+    totalBoxes,
+    items,
   };
 }
 

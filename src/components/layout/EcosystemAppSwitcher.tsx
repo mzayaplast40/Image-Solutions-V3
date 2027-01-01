@@ -135,27 +135,35 @@ export function EcosystemAppSwitcher() {
             </a>
 
             {/* Functivo Knowledge Hub */}
-            <div
+            <a
+              href="https://functivo.com/hub"
+              target="_blank"
+              rel="noopener noreferrer"
               role="menuitem"
-              className="flex items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]/60 p-3"
+              onClick={() => setOpen(false)}
+              className="group flex items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)]/80 p-3 transition-colors hover:border-[var(--btn-primary)] hover:bg-[var(--bg-elevated)]"
             >
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-600 to-indigo-500 text-white shadow-sm">
                 <Cpu className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <span className="text-xs font-bold text-[var(--text-primary)]">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-text)]">
                     {sister.functivoHubTitle}
                   </span>
-                  <span className="text-[10px] font-semibold text-[var(--text-secondary)]">
-                    {sister.functivoNetwork}
-                  </span>
+                  <ExternalLink
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)] group-hover:text-[var(--accent-text)]"
+                    aria-hidden="true"
+                  />
                 </div>
                 <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                   {sister.functivoHubDesc}
                 </p>
+                <span className="mt-1 inline-block text-[10px] font-semibold text-[var(--accent-text)]">
+                  {eco.openPlatformLabel}
+                </span>
               </div>
-            </div>
+            </a>
           </div>
         </div>
       )}

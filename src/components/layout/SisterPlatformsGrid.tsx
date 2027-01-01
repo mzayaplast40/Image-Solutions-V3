@@ -199,26 +199,36 @@ export function SisterPlatformsGrid({
           </div>
         </a>
 
-        <div
-          className={`flex items-start gap-4 rounded-xl border border-[var(--border-subtle)] ${cardSurfaceClass} p-4`}
+        <a
+          href="https://functivo.com/hub"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`group flex items-start gap-4 rounded-xl border border-[var(--border-subtle)] ${cardSurfaceClass} p-4 transition-colors hover:border-[var(--btn-primary)] hover:bg-[var(--bg-elevated)]`}
         >
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-600 to-indigo-500 text-white shadow-sm">
             <Cpu className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-bold text-[var(--text-primary)]">
+              <span className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-text)]">
                 {copy.functivoHubTitle}
               </span>
-              <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-                {copy.functivoNetwork}
-              </span>
+              <ExternalLink
+                className="h-4 w-4 shrink-0 text-[var(--text-secondary)] transition-colors group-hover:text-[var(--accent-text)]"
+                aria-hidden="true"
+              />
             </div>
             <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
               {copy.functivoHubDesc}
             </p>
+            <span
+              dir="ltr"
+              className="mt-2 inline-block font-mono-tabular text-[11px] font-semibold text-[var(--accent-text)]"
+            >
+              functivo.com/hub
+            </span>
           </div>
-        </div>
+        </a>
       </div>
     </section>
   );

@@ -47,6 +47,7 @@ import {
   Type,
   Undo2,
   Upload,
+  Zap,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -56,6 +57,9 @@ import { HistoryControls } from './HistoryControls.tsx';
 import { consumeWorkflowHandoff } from '../../lib/workflowHandoff.ts';
 import { SocialCarouselSplitPanel } from './SocialCarouselSplitPanel.tsx';
 import { COLLAGE_AND_CAROUSEL_UPGRADE_UI } from '../../i18n/collageAndCarouselUpgradeStrings.ts';
+import { COMPRESS_PRO_UI, DESIGN_STUDIO_PRO_UI } from '../../i18n/stageI9Strings.ts';
+import { CompressProLab } from './compressPro/CompressProLab.tsx';
+import { DesignStudioProModal } from './designStudioPro/DesignStudioProModal.tsx';
 import {
   BACKGROUND_PRESETS,
   DESIGN_TEMPLATES,
@@ -195,6 +199,17 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
   const [projectNotice, setProjectNotice] = useState<string | null>(null);
   const [drosteDragging, setDrosteDragging] = useState(false);
   const [cropSubMode, setCropSubMode] = useState<'crop' | 'carousel'>('crop');
+  const [proLabState, setProLabState] = useState<{ open: boolean; tab: 'single' | 'batch' }>({
+    open: false,
+    tab: 'single',
+  });
+  const proStrings = COMPRESS_PRO_UI[lang] ?? COMPRESS_PRO_UI.en;
+  const [designProOpen, setDesignProOpen] = useState(false);
+  const studioProStrings = DESIGN_STUDIO_PRO_UI[lang] ?? DESIGN_STUDIO_PRO_UI.en;
+  const getProSourceCanvas = useCallback(() => {
+    if (!sourceEl) return null;
+    return renderEditedImageToCanvas(sourceEl, stateRef.current, undefined, overlayAssetsRef.current);
+  }, [sourceEl]);
 
   // GPU-accelerated 60fps Pan & Zoom viewport (shared across 14+ image/design/draw tools)
   const [zoomMode, setZoomMode] = useState<'fit' | number>('fit');
@@ -1470,6 +1485,16 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
               onTriggerDropHint={triggerDropHint}
               onError={(msg) => setErrorMsg(msg)}
             />
+            {activeTab === 'compress' && (
+              <button
+                type="button"
+                onClick={() => setProLabState({ open: true, tab: 'batch' })}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--btn-primary)] bg-[var(--purple-panel)]/45 px-4 text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--purple-panel)]"
+              >
+                <Zap className="h-4 w-4 text-[var(--accent-text)]" />
+                {proStrings.launchBatchBtn}
+              </button>
+            )}
           </div>
 
           <div className="mt-8 w-full max-w-3xl border-t border-[var(--border-subtle)] pt-5">
@@ -1526,6 +1551,16 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
               >
                 {t('غلاف يوتيوب 16:9 (1280×720)', 'Blank 16:9 1280×720')}
               </button>
+              {activeTab === 'design' && (
+                <button
+                  type="button"
+                  onClick={() => setDesignProOpen(true)}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--btn-primary)] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  {studioProStrings.launchBtn}
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-3 text-start sm:grid-cols-2 lg:grid-cols-3">
@@ -1798,6 +1833,29 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                       'Customize backgrounds and gradients, add vector stickers, or apply social templates.'
                     )}
                   </p>
+                </div>
+
+                {/* Design Studio Pro Launcher */}
+                <div className="space-y-2.5 rounded-xl border border-[var(--btn-primary)]/40 bg-[var(--purple-panel)]/25 p-3 backdrop-blur-sm">
+                  <div className="flex items-start gap-2">
+                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[var(--text-primary)]">
+                        {studioProStrings.launchTitle}
+                      </div>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                        {studioProStrings.launchDesc}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDesignProOpen(true)}
+                    className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--btn-primary)] px-3 text-xs font-bold text-white shadow-sm hover:opacity-95"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    {studioProStrings.launchBtn}
+                  </button>
                 </div>
 
                 {/* Vector Stickers Gallery */}
@@ -3576,6 +3634,35 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
                     invalidateKey={`${sourceName}-${originalDims.w}x${originalDims.h}-${state.targetWidth}x${state.targetHeight}`}
                   />
                 )}
+
+                {activeTab === 'compress' && (
+                  <div className="rounded-xl border border-[var(--btn-primary)]/45 bg-[var(--purple-panel)]/25 p-3">
+                    <div className="flex items-start gap-2">
+                      <Zap className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold text-[var(--text-primary)]">{proStrings.launchTitle}</p>
+                        <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">{proStrings.launchDesc}</p>
+                        <div className="mt-2.5 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setProLabState({ open: true, tab: 'single' })}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--btn-primary)] px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
+                          >
+                            <Zap className="h-3.5 w-3.5" />
+                            {proStrings.launchBtn}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setProLabState({ open: true, tab: 'batch' })}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-text)]"
+                          >
+                            {proStrings.launchBatchBtn}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -3646,6 +3733,31 @@ export function ImageWorkbench({ initialTab = 'resize' }: ImageWorkbenchProps) {
           renderSourceCanvas={() =>
             renderEditedImageToCanvas(sourceEl, stateRef.current, undefined, overlayAssetsRef.current)
           }
+        />
+      )}
+
+      {activeTab === 'compress' && (
+        <CompressProLab
+          open={proLabState.open}
+          initialTab={proLabState.tab}
+          onClose={() => setProLabState((prev) => ({ ...prev, open: false }))}
+          lang={lang}
+          sourceName={sourceName}
+          originalBytes={originalBytes}
+          getSourceCanvas={sourceEl ? getProSourceCanvas : null}
+        />
+      )}
+
+      {activeTab === 'design' && (
+        <DesignStudioProModal
+          open={designProOpen}
+          onClose={() => setDesignProOpen(false)}
+          lang={lang}
+          initialElements={state.elements}
+          initialWidth={Math.max(100, contentW || 1080)}
+          initialHeight={Math.max(100, contentH || 1080)}
+          initialBackground={state.background}
+          initialTitle={sourceName || 'Design Project'}
         />
       )}
     </div>

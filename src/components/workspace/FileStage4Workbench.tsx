@@ -4,7 +4,6 @@ import {
   ArrowLeftRight,
   Captions,
   CheckCircle2,
-  Clock,
   Copy,
   Database,
   Download,
@@ -22,7 +21,6 @@ import {
 import { useApp } from '../../context/AppContext.tsx';
 import { formatBytes } from '../../lib/imageEngine.ts';
 import {
-  buildSampleArabicSubtitleSrt,
   buildSampleSqlDump,
   type BinaryDiffResult,
   type FileChecksumReport,
@@ -30,13 +28,10 @@ import {
   type ParsedSqlDumpResult,
   type SplitFileBundleResult,
   type SqlDialect,
-  type SubtitleConvertResult,
-  type SubtitleFormat,
 } from '../../lib/fileStage4Engine.ts';
 import {
   compareFilesBrowser,
   computeFileHashesBrowser,
-  convertSubtitleFileOrTextBrowser,
   exportAllSqlTablesZipBrowser,
   exportSqlTableBrowser,
   generateSqlFromFileOrTextBrowser,
@@ -45,6 +40,7 @@ import {
   splitFileBrowser,
 } from '../../lib/fileStage4Browser.ts';
 import { isRtlLanguage } from '../../i18n/languages.ts';
+import { SubtitleStudioWorkbench } from './SubtitleStudioWorkbench.tsx';
 
 interface FileStage4WorkbenchProps {
   initialMode?: FileStage4Mode;
@@ -69,15 +65,6 @@ function downloadText(content: string, mimeType: string, fileName: string) {
   a.download = fileName;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1200);
-}
-
-function formatMsDisplay(ms: number): string {
-  const clamped = Math.max(0, Math.round(ms));
-  const h = Math.floor(clamped / 3600000);
-  const m = Math.floor((clamped % 3600000) / 60000);
-  const s = Math.floor((clamped % 60000) / 1000);
-  const rem = clamped % 1000;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(rem).padStart(3, '0')}`;
 }
 
 const SAMPLE_JSON_FOR_SQL = JSON.stringify(
@@ -134,19 +121,6 @@ export function FileStage4Workbench({
     rowCount: number;
     sheetCount: number;
   } | null>(null);
-
-  // =========================================================================
-  // TAB 2 STATE: SUBTITLE CONVERTER & TIME-SHIFT
-  // =========================================================================
-  const [subtitleInputText, setSubtitleInputText] = useState(buildSampleArabicSubtitleSrt());
-  const [subtitleFile, setSubtitleFile] = useState<File | null>(null);
-  const [subSourceFormat, setSubSourceFormat] = useState<'auto' | SubtitleFormat>('auto');
-  const [subTargetFormat, setSubTargetFormat] = useState<SubtitleFormat>('vtt');
-  const [subShiftSeconds, setSubShiftSeconds] = useState('0');
-  const [stripSubTags, setStripSubTags] = useState(true);
-  const [wrapSubRtl, setWrapSubRtl] = useState(false);
-  const [subIncludeBom, setSubIncludeBom] = useState(true);
-  const [subtitleResult, setSubtitleResult] = useState<SubtitleConvertResult | null>(null);
 
   // =========================================================================
   // TAB 3 STATE: HASH AUDIT, BINARY COMPARE & SPLIT / MERGE
@@ -215,40 +189,6 @@ export function FileStage4Workbench({
       setErrorMsg(err instanceof Error ? err.message : 'تعذر توليد استعلامات SQL من الجدول.');
     } finally {
       setBusy(false);
-    }
-  };
-
-  // =========================================================================
-  // HANDLERS: SUBTITLES
-  // =========================================================================
-  const handleConvertSubtitles = async (overrideFile?: File | null, overrideShiftStr?: string) => {
-    setBusy(true);
-    setErrorMsg(null);
-    try {
-      const activeFile = overrideFile !== undefined ? overrideFile : subtitleFile;
-      const shiftSec = Number(overrideShiftStr ?? subShiftSeconds) || 0;
-      const res = await convertSubtitleFileOrTextBrowser(activeFile ?? subtitleInputText, {
-        sourceFormat: subSourceFormat,
-        targetFormat: subTargetFormat,
-        shiftMs: Math.round(shiftSec * 1000),
-        stripFormattingTags: stripSubTags,
-        wrapRtlEmbedding: wrapSubRtl,
-        includeBom: subIncludeBom,
-      });
-      setSubtitleResult(res);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'تعذر تحويل أو مزامنة ملف الترجمة.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const adjustShiftSeconds = (deltaSec: number) => {
-    const next = Math.round(((Number(subShiftSeconds) || 0) + deltaSec) * 100) / 100;
-    const nextStr = String(next);
-    setSubShiftSeconds(nextStr);
-    if (subtitleResult) {
-      void handleConvertSubtitles(undefined, nextStr);
     }
   };
 
@@ -380,10 +320,10 @@ export function FileStage4Workbench({
           <Captions className="h-5 w-5 shrink-0 text-[var(--accent-text)]" />
           <div className="min-w-0">
             <div className="font-semibold text-[var(--text-primary)]">
-              {isRtl ? 'محول ومزامن الترجمات' : 'Subtitle Converter & Time-Shift'}
+              {isRtl ? 'استوديو الترجمة والتفريغ الصوتي' : 'Subtitle Studio & Whisper Sync'}
             </div>
             <div className="truncate text-xs text-[var(--text-secondary)]">
-              SRT ↔ VTT · ASS · LRC · TXT
+              Whisper · SRT ↔ VTT · ASS Karaoke · LRC · ZIP
             </div>
           </div>
         </button>
@@ -837,258 +777,9 @@ export function FileStage4Workbench({
       )}
 
       {/* =================================================================== */}
-      {/* TAB 2: SUBTITLE CONVERTER & TIME-SHIFT */}
+      {/* TAB 2: PRO SUBTITLE STUDIO & WHISPER AUTO-CAPTIONS */}
       {/* =================================================================== */}
-      {mode === 'subtitle-converter' && (
-        <div className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--btn-primary)]">
-                <Upload className="h-4 w-4 text-[var(--accent-text)]" />
-                <span>
-                  {subtitleFile
-                    ? `${subtitleFile.name} (${formatBytes(subtitleFile.size)})`
-                    : isRtl
-                      ? 'رفع ملف ترجمة (.srt / .vtt / .ass / .lrc)'
-                      : 'Upload subtitle (.srt / .vtt / .ass / .lrc)'}
-                </span>
-                <input
-                  type="file"
-                  accept=".srt,.vtt,.ass,.ssa,.lrc,.txt"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    setSubtitleFile(f);
-                    void handleConvertSubtitles(f);
-                  }}
-                />
-              </label>
-
-              {subtitleFile && (
-                <button
-                  type="button"
-                  onClick={() => setSubtitleFile(null)}
-                  className="min-h-[40px] rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs text-[var(--text-secondary)]"
-                >
-                  {isRtl ? 'مسح الملف المرفوع' : 'Clear file'}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => {
-                  const sample = buildSampleArabicSubtitleSrt();
-                  setSubtitleFile(null);
-                  setSubtitleInputText(sample);
-                  void handleConvertSubtitles(null);
-                }}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2 text-sm text-[var(--text-secondary)] hover:border-[var(--btn-primary)]"
-              >
-                <Sparkles className="h-4 w-4 text-[var(--accent-text)]" />
-                <span>{isRtl ? 'عينة ترجمة عربية' : 'Arabic Sample SRT'}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                {isRtl ? 'صيغة المصدر' : 'Source Format'}
-              </label>
-              <select
-                value={subSourceFormat}
-                onChange={(e) => setSubSourceFormat(e.target.value as 'auto' | SubtitleFormat)}
-                className="min-h-[42px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
-              >
-                <option value="auto">{isRtl ? 'كشف تلقائي (Auto)' : 'Auto-detect'}</option>
-                <option value="srt">SubRip (.srt)</option>
-                <option value="vtt">WebVTT (.vtt)</option>
-                <option value="ass">ASS / SSA (.ass)</option>
-                <option value="lrc">Lyrics (.lrc)</option>
-                <option value="txt">Plain Lines (.txt)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                {isRtl ? 'صيغة التصدير المستهدفة' : 'Target Format'}
-              </label>
-              <select
-                value={subTargetFormat}
-                onChange={(e) => setSubTargetFormat(e.target.value as SubtitleFormat)}
-                className="min-h-[42px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
-              >
-                <option value="vtt">WebVTT (.vtt)</option>
-                <option value="srt">SubRip (.srt)</option>
-                <option value="ass">Advanced SubStation (.ass)</option>
-                <option value="lrc">Timed Lyrics (.lrc)</option>
-                <option value="txt">Clean Transcript (.txt)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                {isRtl ? 'إزاحة التوقيت (ثوانٍ + أو -)' : 'Time-Shift Offset (seconds +/-)'}
-              </label>
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="number"
-                  step="0.25"
-                  value={subShiftSeconds}
-                  onChange={(e) => setSubShiftSeconds(e.target.value)}
-                  className="min-h-[42px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
-                />
-                {[-2, -0.5, 0.5, 2].map((delta) => (
-                  <button
-                    key={delta}
-                    type="button"
-                    onClick={() => adjustShiftSeconds(delta)}
-                    className="min-h-[42px] shrink-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--btn-primary)]"
-                  >
-                    {delta > 0 ? `+${delta}s` : `${delta}s`}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-5">
-            <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm text-[var(--text-secondary)]">
-              <input
-                type="checkbox"
-                checked={stripSubTags}
-                onChange={(e) => setStripSubTags(e.target.checked)}
-                className="h-4 w-4 accent-[var(--btn-primary)]"
-              />
-              <span>{isRtl ? 'تنظيف وسوم التنسيق (<i>, {\\an8})' : 'Strip formatting tags (<i>, {\\an8})'}</span>
-            </label>
-
-            <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm text-[var(--text-secondary)]">
-              <input
-                type="checkbox"
-                checked={wrapSubRtl}
-                onChange={(e) => setWrapSubRtl(e.target.checked)}
-                className="h-4 w-4 accent-[var(--btn-primary)]"
-              />
-              <span>{isRtl ? 'تغليف علامة اتجاه RTL للأسطر العربية' : 'Embed Unicode RTL markers on Arabic lines'}</span>
-            </label>
-
-            <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm text-[var(--text-secondary)]">
-              <input
-                type="checkbox"
-                checked={subIncludeBom}
-                onChange={(e) => setSubIncludeBom(e.target.checked)}
-                className="h-4 w-4 accent-[var(--btn-primary)]"
-              />
-              <span>{isRtl ? 'تضمين UTF-8 BOM للمشغلات التقليدية' : 'Include UTF-8 BOM for legacy players'}</span>
-            </label>
-          </div>
-
-          {!subtitleFile && (
-            <textarea
-              dir="auto"
-              value={subtitleInputText}
-              onChange={(e) => setSubtitleInputText(e.target.value)}
-              rows={7}
-              placeholder={isRtl ? 'ألصق نص الترجمة هنا...' : 'Paste subtitle cues here...'}
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3.5 font-mono text-xs leading-relaxed text-[var(--text-primary)] focus:border-[var(--btn-primary)] focus:outline-none"
-            />
-          )}
-
-          <button
-            type="button"
-            disabled={busy || (!subtitleFile && !subtitleInputText.trim())}
-            onClick={() => void handleConvertSubtitles()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--btn-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-          >
-            {busy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Clock className="h-4 w-4" />}
-            <span>{isRtl ? 'تحويل ومزامنة الترجمة' : 'Convert & Time-Shift Subtitles'}</span>
-          </button>
-
-          {subtitleResult && (
-            <div className="space-y-4 border-t border-[var(--border-subtle)] pt-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="text-sm text-[var(--text-primary)]">
-                  {subtitleResult.sourceFormat.toUpperCase()} → {subtitleResult.targetFormat.toUpperCase()} ·{' '}
-                  {subtitleResult.cues.length} {isRtl ? 'سطر' : 'cues'} ·{' '}
-                  {isRtl ? 'الإزاحة: ' : 'Shift: '}
-                  {subtitleResult.shiftMsApplied >= 0 ? `+${subtitleResult.shiftMsApplied}ms` : `${subtitleResult.shiftMsApplied}ms`}
-                  {subtitleResult.sourceDecoding && (
-                    <span className="text-[var(--text-secondary)]">
-                      {' '}· {subtitleResult.sourceDecoding.encodingLabel}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(subtitleResult.outputText);
-                      showCopied(isRtl ? 'تم نسخ الترجمة المحولة.' : 'Converted subtitle copied.');
-                    }}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--btn-primary)]"
-                  >
-                    <Copy className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-                    <span>{isRtl ? 'نسخ الناتج' : 'Copy Output'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      downloadText(
-                        subtitleResult.outputText,
-                        'text/plain;charset=utf-8',
-                        `subtitles-synced.${subtitleResult.targetFormat}`
-                      )
-                    }
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--btn-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>{isRtl ? `تنزيل .${subtitleResult.targetFormat}` : `Download .${subtitleResult.targetFormat}`}</span>
-                  </button>
-                </div>
-              </div>
-
-              {subtitleResult.alerts.map((al, i) => (
-                <div
-                  key={i}
-                  className="flex items-start gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3 text-xs text-[var(--text-secondary)]"
-                >
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" />
-                  <span>{isRtl ? al.messageAr : al.messageEn}</span>
-                </div>
-              ))}
-
-              {/* Cue Timeline Preview Table */}
-              <div className="max-h-72 overflow-auto rounded-xl border border-[var(--border-subtle)]">
-                <table className="w-full text-start text-xs">
-                  <thead className="sticky top-0 border-b border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)]">
-                    <tr>
-                      <th className="w-12 px-3 py-2 text-start">#</th>
-                      <th className="w-56 px-3 py-2 text-start">{isRtl ? 'التوقيت' : 'Time Range'}</th>
-                      <th className="px-3 py-2 text-start">{isRtl ? 'النص' : 'Text'}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-subtle)]">
-                    {subtitleResult.cues.slice(0, 80).map((cue) => (
-                      <tr key={cue.index} className="hover:bg-[var(--bg-page)]/40">
-                        <td className="px-3 py-2 font-mono text-[var(--text-secondary)]">{cue.index}</td>
-                        <td dir="ltr" className="px-3 py-2 font-mono text-[var(--text-secondary)]">
-                          {formatMsDisplay(cue.startMs)} → {formatMsDisplay(cue.endMs)}
-                        </td>
-                        <td dir="auto" className="whitespace-pre-line px-3 py-2 text-[var(--text-primary)]">
-                          {cue.text}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      {mode === 'subtitle-converter' && <SubtitleStudioWorkbench />}
 
       {/* =================================================================== */}
       {/* TAB 3: HASH AUDIT, BINARY COMPARE & SPLIT / MERGE */}

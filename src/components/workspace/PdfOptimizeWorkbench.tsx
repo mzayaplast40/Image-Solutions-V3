@@ -35,6 +35,16 @@ import {
 } from '../../lib/pdfOptimizeEngine.ts';
 import { normalizeBrowserImageForPdf } from '../../lib/pdfToImagesBrowser.ts';
 import { renderPdfThumbnails } from '../../lib/pdfThumbnails.ts';
+import {
+  DEFAULT_COMPRESS_PRO_CONFIG,
+  MAX_BATCH_PDFS,
+  type CompressPdfProConfig,
+  type CompressPdfProReport,
+} from '../../lib/compressPdfPro/types.ts';
+import { buildBatchZipAndCsv, runCompressPdfPro } from '../../lib/compressPdfPro/browserRunner.ts';
+import { COMPRESS_PDF_PRO_UI } from '../../i18n/stageI9Strings.ts';
+import { CompressPdfProPanel } from './compressPdfPro/CompressPdfProPanel.tsx';
+import { ThumbnailCompareModal } from './compressPdfPro/ThumbnailCompareModal.tsx';
 
 export type PdfOptimizeWorkbenchTab = 'compress' | 'stamp-crop';
 
@@ -176,7 +186,8 @@ async function generateSampleOptimizePdf(): Promise<File> {
 }
 
 export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWorkbenchProps) {
-  const { t } = useApp();
+  const { t, lang } = useApp();
+  const proStrings = COMPRESS_PDF_PRO_UI[lang] ?? COMPRESS_PDF_PRO_UI.en;
 
   const pdfInputRef = useRef<HTMLInputElement>(null);
   const wmImageInputRef = useRef<HTMLInputElement>(null);
@@ -202,6 +213,9 @@ export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWor
   const [outputReport, setOutputReport] = useState<PdfOptimizationReport | null>(null);
   const [usedRasterPass, setUsedRasterPass] = useState(false);
   const [outputThumbs, setOutputThumbs] = useState<Record<number, string>>({});
+  const [proConfig, setProConfig] = useState<CompressPdfProConfig>(DEFAULT_COMPRESS_PRO_CONFIG);
+  const [proReport, setProReport] = useState<CompressPdfProReport | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   // ---------------- BATCH MULTI-PDF QUEUE ----------------
   type BatchPdfItem = {
@@ -211,11 +225,13 @@ export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWor
     progress: number;
     outputBytes?: Uint8Array;
     outputSize?: number;
+    proReport?: CompressPdfProReport;
     error?: string;
   };
   const [batchItems, setBatchItems] = useState<BatchPdfItem[]>([]);
   const [isBatchRunning, setIsBatchRunning] = useState(false);
   const [isBatchZipping, setIsBatchZipping] = useState(false);
+  const [lastBatchCsv, setLastBatchCsv] = useState<string | null>(null);
 
   // ---------------- COMPRESSION & CLEANUP CONTROLS ----------------
   const [compressionLevel, setCompressionLevel] = useState<PdfCompressionLevel>('structural');
@@ -288,6 +304,7 @@ export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWor
       setErrorMsg(null);
       setOutputBytes(null);
       setOutputReport(null);
+      setProReport(null);
       setOutputThumbs({});
       setThumbs({});
       setIsLoadingFile(true);
@@ -434,6 +451,7 @@ export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWor
 
       setOutputBytes(result.bytes);
       setOutputReport(result.report);
+      setProReport(null);
       setUsedRasterPass(result.usedRasterRecompression);
 
       const ctrl = new AbortController();
@@ -447,6 +465,94 @@ export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWor
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : t('حدث خطأ أثناء معالجة PDF.', 'Failed optimizing PDF.')
+      );
+    } finally {
+      setIsProcessing(false);
+      setProgressNote(null);
+    }
+  };
+
+  const handleRunProCompress = async () => {
+    if (!sourceBytes || isProcessing) return;
+    setErrorMsg(null);
+    setIsProcessing(true);
+    setProgressNote(t('جارٍ التحضير للضغط الذكي...', 'Preparing content-aware compression...'));
+    setOutputThumbs({});
+
+    try {
+      const result = await runCompressPdfPro({
+        sourceBytes,
+        baseName: sourceFileName || 'document.pdf',
+        config: proConfig,
+        optimizeOptions: {
+          removeBlankPages,
+          flattenForms,
+          repairStructure,
+          marginCrop: {
+            topPt: mmToPdfPoints(cropTopMm),
+            rightPt: mmToPdfPoints(cropRightMm),
+            bottomPt: mmToPdfPoints(cropBottomMm),
+            leftPt: mmToPdfPoints(cropLeftMm),
+          },
+          pageNumbers: {
+            enabled: numEnabled,
+            position: numPosition,
+            template: numTemplate,
+            startPage: numStartPage,
+            fontSize: numFontSize,
+            colorHex: numColor,
+          },
+          headerFooter: {
+            enabled: hfEnabled,
+            headerText,
+            footerText,
+            fontSize: hfFontSize,
+            colorHex: hfColor,
+          },
+          watermark: {
+            enabled: wmEnabled,
+            kind: wmKind,
+            text: wmText,
+            fontSize: wmFontSize,
+            colorHex: wmColor,
+            opacity: wmOpacity,
+            angleDeg: wmAngle,
+            tiled: wmTiled,
+            imageBytes: wmImageBytes,
+            imageMimeType: wmImageMime,
+            imageWidthFraction: wmImageFraction,
+          },
+        },
+        onPhase: (ar, en) => setProgressNote(t(ar, en)),
+      });
+
+      setOutputBytes(result.bytes);
+      setOutputReport({
+        originalBytes: result.report.originalBytes,
+        outputBytes: result.report.outputBytes,
+        savedBytes: result.report.savedBytes,
+        savedPercent: result.report.savedPercent,
+        originalPageCount: result.report.originalPageCount,
+        outputPageCount: result.report.outputPageCount,
+        removedBlankPageNumbers: result.report.removedBlankPageNumbers,
+        flattenedFieldCount: result.report.flattenedFieldCount,
+        repairedModeUsed: result.report.repairedModeUsed,
+        croppedPagesCount: result.report.croppedPagesCount,
+      });
+      setProReport(result.report);
+      setUsedRasterPass(result.report.usedFlatten);
+
+      const ctrl = new AbortController();
+      void renderPdfThumbnails(result.bytes, {
+        targetWidthPx: 260,
+        signal: ctrl.signal,
+        onPageRendered: (idx, url) => {
+          setOutputThumbs((prev) => ({ ...prev, [idx]: url }));
+        },
+      }).catch(() => {});
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : t('حدث خطأ أثناء الضغط الذكي.', 'Content-aware compression failed.')
       );
     } finally {
       setIsProcessing(false);
@@ -473,7 +579,18 @@ export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWor
         return;
       }
       setErrorMsg(null);
-      const next: BatchPdfItem[] = pdfs.map((file, idx) => ({
+      const remainingSlots = Math.max(0, MAX_BATCH_PDFS - batchItems.length);
+      if (remainingSlots === 0) {
+        setErrorMsg(
+          t(
+            `الحد الأقصى للدفعة هو ${MAX_BATCH_PDFS} ملف PDF.`,
+            `Batch limit is ${MAX_BATCH_PDFS} PDF files.`
+          )
+        );
+        return;
+      }
+      const accepted = pdfs.slice(0, remainingSlots);
+      const next: BatchPdfItem[] = accepted.map((file, idx) => ({
         id: `pdf-batch-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
         file,
         status: 'pending',
@@ -499,57 +616,81 @@ export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWor
         setBatchItems((prev) =>
           prev.map((row) => (row.id === item.id ? { ...row, progress: 55 } : row))
         );
-        const result = await runPdfCompressionAndOrganizeBrowser({
-          sourceBytes: bytes,
-          baseName: item.file.name,
-          compressionLevel,
-          optimizeOptions: {
-            removeBlankPages,
-            flattenForms,
-            repairStructure,
-            marginCrop: {
-              topPt: mmToPdfPoints(cropTopMm),
-              rightPt: mmToPdfPoints(cropRightMm),
-              bottomPt: mmToPdfPoints(cropBottomMm),
-              leftPt: mmToPdfPoints(cropLeftMm),
-            },
-            pageNumbers: {
-              enabled: numEnabled,
-              position: numPosition,
-              template: numTemplate,
-              startPage: numStartPage,
-              fontSize: numFontSize,
-              colorHex: numColor,
-            },
-            headerFooter: {
-              enabled: hfEnabled,
-              headerText,
-              footerText,
-              fontSize: hfFontSize,
-              colorHex: hfColor,
-            },
-            watermark: {
-              enabled: wmEnabled,
-              kind: wmKind,
-              text: wmText,
-              fontSize: wmFontSize,
-              colorHex: wmColor,
-              opacity: wmOpacity,
-              angleDeg: wmAngle,
-              tiled: wmTiled,
-              imageBytes: wmImageBytes,
-              imageMimeType: wmImageMime,
-              imageWidthFraction: wmImageFraction,
-            },
+        const optimizeOpts = {
+          removeBlankPages,
+          flattenForms,
+          repairStructure,
+          marginCrop: {
+            topPt: mmToPdfPoints(cropTopMm),
+            rightPt: mmToPdfPoints(cropRightMm),
+            bottomPt: mmToPdfPoints(cropBottomMm),
+            leftPt: mmToPdfPoints(cropLeftMm),
           },
-        });
-        setBatchItems((prev) =>
-          prev.map((row) =>
-            row.id === item.id
-              ? { ...row, status: 'done', progress: 100, outputBytes: result.bytes, outputSize: result.bytes.byteLength }
-              : row
-          )
-        );
+          pageNumbers: {
+            enabled: numEnabled,
+            position: numPosition,
+            template: numTemplate,
+            startPage: numStartPage,
+            fontSize: numFontSize,
+            colorHex: numColor,
+          },
+          headerFooter: {
+            enabled: hfEnabled,
+            headerText,
+            footerText,
+            fontSize: hfFontSize,
+            colorHex: hfColor,
+          },
+          watermark: {
+            enabled: wmEnabled,
+            kind: wmKind,
+            text: wmText,
+            fontSize: wmFontSize,
+            colorHex: wmColor,
+            opacity: wmOpacity,
+            angleDeg: wmAngle,
+            tiled: wmTiled,
+            imageBytes: wmImageBytes,
+            imageMimeType: wmImageMime,
+            imageWidthFraction: wmImageFraction,
+          },
+        };
+        if (activeTab === 'compress') {
+          const proRes = await runCompressPdfPro({
+            sourceBytes: bytes,
+            baseName: item.file.name,
+            config: proConfig,
+            optimizeOptions: optimizeOpts,
+          });
+          setBatchItems((prev) =>
+            prev.map((row) =>
+              row.id === item.id
+                ? {
+                    ...row,
+                    status: 'done',
+                    progress: 100,
+                    outputBytes: proRes.bytes,
+                    outputSize: proRes.bytes.byteLength,
+                    proReport: proRes.report,
+                  }
+                : row
+            )
+          );
+        } else {
+          const result = await runPdfCompressionAndOrganizeBrowser({
+            sourceBytes: bytes,
+            baseName: item.file.name,
+            compressionLevel,
+            optimizeOptions: optimizeOpts,
+          });
+          setBatchItems((prev) =>
+            prev.map((row) =>
+              row.id === item.id
+                ? { ...row, status: 'done', progress: 100, outputBytes: result.bytes, outputSize: result.bytes.byteLength }
+                : row
+            )
+          );
+        }
       } catch (err) {
         setBatchItems((prev) =>
           prev.map((row) =>
@@ -568,11 +709,34 @@ export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWor
     setIsBatchRunning(false);
   };
 
-  const handleDownloadBatchZip = () => {
+  const handleDownloadBatchZip = async () => {
     const done = batchItems.filter((item) => item.status === 'done' && item.outputBytes);
     if (done.length === 0 || isBatchZipping) return;
     setIsBatchZipping(true);
     try {
+      const hasProReports = done.some((i) => Boolean(i.proReport));
+      if (hasProReports) {
+        const { zipBlob, csvContent } = await buildBatchZipAndCsv({
+          items: batchItems.map((i) => ({
+            fileName: i.file.name,
+            originalBytes: i.file.size,
+            outputBytes: i.outputBytes,
+            report: i.proReport,
+            error: i.error,
+          })),
+        });
+        setLastBatchCsv(csvContent);
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'image-solutions-compressed-pdfs.zip';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+        return;
+      }
+
       const usedNames = new Set<string>();
       const entries: ZipEntryInput[] = done.map((item) => {
         const cleanBase = item.file.name.replace(/[/\\:*?"<>|]/g, '-');
@@ -598,6 +762,32 @@ export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWor
     } finally {
       setIsBatchZipping(false);
     }
+  };
+
+  const handleDownloadBatchCsv = async () => {
+    let csv = lastBatchCsv;
+    if (!csv) {
+      const built = await buildBatchZipAndCsv({
+        items: batchItems.map((i) => ({
+          fileName: i.file.name,
+          originalBytes: i.file.size,
+          outputBytes: i.outputBytes,
+          report: i.proReport,
+          error: i.error,
+        })),
+      });
+      csv = built.csvContent;
+      setLastBatchCsv(csv);
+    }
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'pdf-compression-savings-report.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
   };
 
   return (
@@ -722,22 +912,35 @@ export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWor
                 <span>{t('ضغط الكل الآن', 'Compress All')}</span>
               </button>
               {batchItems.some((item) => item.status === 'done') && (
-                <button
-                  type="button"
-                  disabled={isBatchZipping || isBatchRunning}
-                  onClick={handleDownloadBatchZip}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--btn-primary)] bg-[var(--purple-panel)]/35 px-4 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--purple-panel)] disabled:opacity-50 cursor-pointer"
-                >
-                  <Archive className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-                  <span>
-                    {isBatchZipping
-                      ? t('جارٍ التجميع...', 'Zipping...')
-                      : t(
-                          `تحميل الكل في ملف ZIP (${batchItems.filter((i) => i.status === 'done').length})`,
-                          `Download All as ZIP (${batchItems.filter((i) => i.status === 'done').length})`
-                        )}
-                  </span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    disabled={isBatchZipping || isBatchRunning}
+                    onClick={() => void handleDownloadBatchZip()}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--btn-primary)] bg-[var(--purple-panel)]/35 px-4 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--purple-panel)] disabled:opacity-50 cursor-pointer"
+                  >
+                    <Archive className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                    <span>
+                      {isBatchZipping
+                        ? t('جارٍ التجميع...', 'Zipping...')
+                        : t(
+                            `تحميل الكل في ملف ZIP (${batchItems.filter((i) => i.status === 'done').length})`,
+                            `Download All as ZIP (${batchItems.filter((i) => i.status === 'done').length})`
+                          )}
+                    </span>
+                  </button>
+                  {activeTab === 'compress' && (
+                    <button
+                      type="button"
+                      disabled={isBatchRunning}
+                      onClick={() => void handleDownloadBatchCsv()}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--btn-primary)] disabled:opacity-50 cursor-pointer"
+                    >
+                      <Download className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                      <span>{proStrings.csvReportBtn}</span>
+                    </button>
+                  )}
+                </>
               )}
               <button
                 type="button"
@@ -1596,8 +1799,30 @@ export function PdfOptimizeWorkbench({ initialTab = 'compress' }: PdfOptimizeWor
               )}
             </div>
           )}
+          {/* Content-Aware Pro Compression Panel (compress tab only) */}
+          {activeTab === 'compress' && (
+            <CompressPdfProPanel
+              lang={lang}
+              config={proConfig}
+              onChange={setProConfig}
+              onRunPro={() => void handleRunProCompress()}
+              isProcessing={isProcessing}
+              report={proReport}
+              onOpenCompare={() => setCompareOpen(true)}
+              hasCompareThumbs={Object.keys(thumbs).length > 0 && Object.keys(outputThumbs).length > 0}
+            />
+          )}
         </div>
       )}
+
+      <ThumbnailCompareModal
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        lang={lang}
+        beforeThumbs={thumbs}
+        afterThumbs={outputThumbs}
+        pageCount={Math.max(sourcePageCount, outputReport?.outputPageCount ?? 0)}
+      />
     </section>
   );
 }

@@ -840,78 +840,103 @@ export const SEO_FILE_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     toolId: 'subtitle-srt-vtt-converter',
     relatedSlugs: ['markdown-converter', 'file-metadata-inspector', 'yaml-xml-converter'],
     ar: {
-      name: 'تعديل ومزامنة وتحويل ملفات الترجمة SRT وWebVTT',
-      title: 'تعديل ومزامنة ملفات الترجمة SRT وWebVTT وASS أونلاين مجاناً | حلول الصور',
+      name: 'استوديو الترجمة الذكية ومزامنة SRT وWebVTT',
+      title: 'توليد الترجمة تلقائياً بالذكاء الاصطناعي (Whisper) ومزامنة SRT وWebVTT مجاناً | حلول الصور',
       description:
-        'حوّل بين ملفات الترجمة SRT وWebVTT وASS وLRC، وقدّم أو أخّر التوقيت بالميلي ثانية مع إصلاح ترميز الترجمة العربية Windows-1256 مجاناً محلياً.',
+        'استخرج ترجمة الفيديو والصوت تلقائياً بـ Whisper محلياً دون رفع ملفاتك، حرّر السطور على الموجة الصوتية، صحح الانجراف بنقطتين، وصدّر SRT وVTT وASS Karaoke وLRC وJSON مع إصلاح Windows-1256 العربي.',
       keywords: [
+        'توليد ترجمة الفيديو تلقائيا بالعربي',
+        'تفريغ الفيديو الى srt بالذكاء الاصطناعي محليا',
         'تحويل SRT إلى WebVTT',
-        'مزامنة ملف الترجمة',
-        'تقديم وتأخير توقيت الترجمة SRT',
-        'إصلاح حروف الترجمة العربية',
-        'subtitle sync editor online',
+        'مزامنة ملف الترجمة وتصحيح الانجراف',
+        'إصلاح حروف الترجمة العربية Windows-1256',
       ],
-      h1: 'تحويل ومزامنة ملفات الترجمة (SRT ↔ WebVTT ↔ ASS ↔ LRC)',
+      h1: 'استوديو الترجمة التلقائية (Whisper) ومزامنة ملفات SRT ↔ WebVTT ↔ ASS ↔ LRC',
       intro:
-        'عالج تأخير أو سبق الترجمة عبر إزاحة التوقيت بدقة الميلي ثانية، وحوّل بين SRT وWebVTT وASS وLRC مع استعادة النصوص العربية من ترميز Windows-1256 وإزالة الوسوم الزائدة.',
+        'حوّل الصوت والفيديو إلى ترجمة احترافية دقيقة الكلمات مباشرة داخل متصفحك عبر نموذج Whisper المحلي، وحرّر التوقيتات على الموجة الصوتية مع تصحيح الانجراف الزمني بنقطتين، فحص سرعة القراءة (CPS)، دمج ترجمتين، وتصدير كل الصيغ بحزمة ZIP.',
       steps: [
-        'ارفع ملف الترجمة (.srt، .vtt، .ass، .lrc) أو الصق الأسطر الزمنية.',
-        'أدخل مقدار الإزاحة بالثواني (+ أو -) واختر صيغة الهدف وخيار إصلاح العربية.',
-        'عاين الأسطر بعد المزامنة وحمّل ملف الترجمة الجاهز.',
+        'ارفع ملف فيديو/صوت لتوليد الترجمة تلقائياً عبر Whisper المحلي (بعد موافقتك على حفظ النموذج)، أو ارفع/ألصق ملف ترجمة (.srt، .vtt، .ass، .lrc، .json).',
+        'استخدم الموجة الصوتية والمشغل للمعاينة المباشرة، وقسّم أو ادمج السطور، وطبّق الإزاحة أو تصحيح الانجراف بنقطتين، وأصلح التداخلات وسرعة القراءة.',
+        'أضف ترجمة لغة ثانية عند الحاجة أو نسّق التشكيل والترقيم العربي، ثم نزّل الملف بالصيغة المطلوبة أو صدّر كل الصيغ في ملف ZIP واحد.',
       ],
       faqs: [
         {
-          question: 'كيف أصلح مشكلة ظهور الترجمة العربية برموز غير مفهومة؟',
+          question: 'كيف تعمل ميزة توليد الترجمة التلقائية (Whisper) داخل المتصفح دون خادم؟',
           answer:
-            'يفحص المحرك الملف تلقائياً ويفك ترميز Windows-1256 العربي ويحوله إلى UTF-8 نظيف مع خيار RTL.',
+            'بعد موافقتك الصريحة على نافذة التحميل التي تعرض حجم النموذج (Tiny ~75MB أو Base ~145MB أو Small ~480MB)، تُجلب ملفات النموذج من خادم التطبيق نفسه وتُحفظ في Cache API للعمل دون إنترنت. يُفك ترميز الصوت محلياً عبر Web Audio ويُحلل في Web Worker باستخدام WebGPU أو WASM دون مغادرة جهازك.',
         },
         {
-          question: 'هل يمكن تقديم أو تأخير الترجمة بمقدار أجزاء من الثانية؟',
+          question: 'ما هي دقة التعرّف التلقائي على اللهجات العربية والكلمات؟',
           answer:
-            'نعم، اكتب الإزاحة مثل 1.5 أو -0.75 ثانية وسيتم تحديث كل أسطر التوقيت بدقة تامة.',
+            'تتفاوت دقة التفريغ والتوقيتات على مستوى الكلمة حسب حجم النموذج المختار واللهجة وجودة التسجيل والضجيج المحيط؛ لذلك يُنصح باختيار نموذج Small للغة العربية ومراجعة السطور سريعاً داخل محرر الخط الزمني.',
         },
         {
-          question: 'هل تحذف الأداة وسوم الألوان والتنسيق مثل <i> و{...} من ASS؟',
+          question: 'كيف أصحح تأخر الترجمة التدريجي عن الفيلم (تأخر يتزايد بمرور الوقت)؟',
           answer:
-            'نعم، يتوفر خيار تنظيف الوسوم الزائدة لتحصل على ترجمة نقية ومقروءة.',
+            'استخدم أداة «تصحيح الانجراف الزمني بنقطتين»: أدخل التوقيت القديم والتوقيت الصحيح لأول جملة في بداية الفيديو ولجملة قريبة من نهايته، وسيعيد المحرك قياس كل السطور خطياً بدقة الميلي ثانية.',
+        },
+        {
+          question: 'هل تحافظ الأداة على اللغة العربية التالفة (Windows-1256) وعلامات الترقيم؟',
+          answer:
+            'نعم، يكتشف فاحص الترميز ملفات Windows-1256 وUTF-16 تلقائياً ويعيد بناء النص العربي السليم بترميز UTF-8 نظيف، مع أدوات مخصصة لإزالة التشكيل/التطويل وتوحيد علامات الترقيم (؟ ، ؛) وتغليف محارف الاتجاه RTL وتضمين UTF-8 BOM.',
+        },
+        {
+          question: 'ما فائدة تحذيرات سرعة القراءة (CPS) وإصلاح التداخلات؟',
+          answer:
+            'يحسب الاستوديو عدد الأحرف في الثانية لكل سطر وينبهك عند تجاوز 20 أو 25 حرفاً/ثانية لكي يتمكن المشاهد من القراءة بارتياح، كما يتيح إصلاح أي تداخل زمني بين السطور بضغطة واحدة.',
+        },
+        {
+          question: 'هل يمكن دمج ترجمتين في وقت واحد وتصدير ملفات كاريوكي ASS أو حزمة ZIP؟',
+          answer:
+            'نعم، في تبويب «ترجمة مزدوجة» يمكنك رفع ملف اللغة الثانية لدمجه زمنياً مع السطور الحالية، كما يمكنك التصدير بصيغ SRT وWebVTT وASS وASS Karaoke ({\\k}) وLRC وEnhanced LRC وTXT وJSON أو تنزيلها كلها في ملف ZIP واحد.',
         },
       ],
     },
     en: {
-      name: 'Subtitle Converter & Time-Shift Sync',
-      title: 'Subtitle Converter & Time-Shift Sync (SRT, WebVTT, ASS, LRC) Free | Image Solutions',
+      name: 'Pro Subtitle Studio & Local Whisper Auto-Captions',
+      title: 'Auto-Caption Video Offline (Whisper) & Subtitle Sync Editor (SRT, VTT, ASS, LRC) | Image Solutions',
       description:
-        'Convert subtitles between SRT, WebVTT, ASS, and LRC, shift cue timing by milliseconds, and repair Arabic Windows-1256 subtitle encoding locally for free.',
+        'Generate word-timed captions locally with on-device Whisper (WebGPU/WASM), edit on interactive waveform & video preview, fix two-anchor drift, merge bilingual tracks, check CPS, and export SRT/VTT/ASS Karaoke/LRC/JSON/ZIP.',
       keywords: [
+        'offline whisper auto captions browser',
         'srt to vtt converter',
-        'shift subtitle timing online',
-        'fix arabic subtitle encoding',
-        'ass to srt converter',
-        'subtitle sync editor free',
+        'two anchor subtitle drift fix',
+        'bilingual dual subtitle merger',
+        'fix arabic windows-1256 subtitles',
       ],
-      h1: 'Convert & Time-Shift Subtitles (SRT ↔ WebVTT ↔ ASS ↔ LRC)',
+      h1: 'Pro Subtitle Studio: Local Whisper Captions & Timeline Sync (SRT ↔ WebVTT ↔ ASS ↔ LRC)',
       intro:
-        'Fix out-of-sync movie or course captions with millisecond time offsets, convert seamlessly between SRT, WebVTT, ASS, and LRC, and repair garbled legacy Arabic encodings inside your browser.',
+        'Transcribe any video or audio file into word-timed captions 100% locally using on-device Whisper (Tiny, Base, or Small), fine-tune cues against an interactive waveform and live Canvas caption overlay, repair timing drift and overlaps, merge dual languages, and export every format.',
       steps: [
-        'Upload your .srt, .vtt, .ass, or .lrc subtitle file or paste raw cues.',
-        'Enter positive/negative seconds to shift timing and select target format.',
-        'Review synced timestamps and download your clean subtitle file.',
+        'Upload an audio/video file to generate word-timed captions locally with Whisper (cached offline after consent), or load/paste an existing .srt, .vtt, .ass, .lrc, or .json track.',
+        'Scrub the interactive waveform, preview Canvas caption burn-in styles, split/merge cues, check CPS speed warnings, or run two-anchor drift correction.',
+        'Optionally merge a second language track or normalize Arabic diacritics/punctuation, then download any format or a complete ZIP bundle.',
       ],
       faqs: [
         {
-          question: 'Can this repair unreadable Arabic subtitles from older Windows PCs?',
+          question: 'How does on-device Whisper auto-captioning protect my privacy?',
           answer:
-            'Yes, Windows-1256 encoding detection restores proper Arabic script and exports UTF-8 cleanly.',
+            'Audio is decoded locally in Web Audio and processed inside a browser Web Worker (WebGPU or WASM). After your consent in the size dialog, model weights are fetched strictly from this app origin and cached via Cache API for offline reuse—no media is ever uploaded.',
         },
         {
-          question: 'Can I strip styling tags like {\\an8} or <i> while converting?',
+          question: 'Does transcription accuracy depend on model size and dialect?',
           answer:
-            'Yes, toggle Tag Cleanup to remove formatting markup automatically.',
+            'Yes. Larger models (such as Small vs Tiny) generally yield better recognition for Arabic dialects and noisy speech, though results still benefit from quick review in the inline timeline editor.',
         },
         {
-          question: 'Does subtitle syncing run privately in the browser?',
+          question: 'How do I fix progressive subtitle drift where captions go out of sync near the end?',
           answer:
-            'Yes, all time math and encoding repair happen 100% locally.',
+            'Use Two-Anchor Timing Drift Correction by entering the old and true timestamps for one cue near the start and one near the end; the studio stretches or compresses every cue proportionally.',
+        },
+        {
+          question: 'Can it rescue garbled Windows-1256 Arabic `.srt` files and clean diacritics?',
+          answer:
+            'Yes. Automatic encoding detection rescues Windows-1256 and UTF-16 into clean UTF-8, and dedicated Arabic normalization tools strip tashkeel/tatweel, unify Arabic punctuation, and wrap Unicode RTL markers.',
+        },
+        {
+          question: 'What export formats and bilingual tools are included?',
+          answer:
+            'You can merge a secondary subtitle file for dual-language output and export SRT, WebVTT, ASS, ASS Karaoke (\\k tags), LRC, Enhanced LRC, TXT, JSON, or all formats bundled inside a single ZIP archive.',
         },
       ],
     },
@@ -1093,78 +1118,108 @@ export const SEO_FILE_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     toolId: 'json-formatter-validator',
     relatedSlugs: ['yaml-xml-converter', 'csv-to-json', 'text-diff-checker'],
     ar: {
-      name: 'منسق وفاحص وضغط JSON',
-      title: 'منسق وفاحص JSON أونلاين مجانًا – عرض الشجرة واكتشاف الأخطاء | حلول الصور',
+      name: 'استوديو وفاحص وتنسيق JSON الاحترافي',
+      title: 'منسق وفاحص JSON الاحترافي ومحرك استعلامات JSONPath وjq أونلاين مجاناً | حلول الصور',
       description:
-        'نسّق وجمّل وتحقق من صحة ملفات JSON واضغطها (Minify) ورتّب مفاتيحها أبجديًا مع عرض شجرة تفاعلية واكتشاف رقم السطر والعمود للخطأ محليًا 100%.',
+        'نسّق وتحقق من صحة JSON بالسطر والعمود، استعلم بـ JSONPath وjq، تحقق من مخطط JSON Schema، قارن الفروق Diff وPatch، وأصلح صياغة JSON التالفة محلياً 100%.',
       keywords: [
         'منسق JSON أونلاين',
-        'فحص أخطاء JSON',
-        'ضغط JSON minify',
-        'عرض شجرة JSON تفاعلية',
-        'json formatter validator online',
+        'فحص أخطاء JSON بالسطر والعمود',
+        'استعلامات JSONPath و jq بالعربي',
+        'مقارنة ملفات JSON diff patch',
+        'توليد مخطط JSON Schema',
       ],
-      h1: 'منسق وفاحص وضغط ملفات JSON مع عرض الشجرة التفاعلي',
+      h1: 'استوديو تنسيق وفحص JSON الشامل: استعلامات JSONPath وjq ومخطط Schema ومقارنة Diff',
       intro:
-        'الصق نص JSON أو ارفع ملف .json للتنسيق الفوري (مسافتان، 4 مسافات، أو Tab)، الضغط في سطر واحد، ترتيب المفاتيح أبجديًا، وتحديد رقم السطر والعمود لأي خطأ صياغة محليًا دون رفع بياناتك.',
+        'بيئة متكاملة لمطوري الويب ومحللي البيانات: نسّق وافحص صياغة JSON بدقة السطر والعمود، نفّذ استعلامات JSONPath وjq مع اقتراح المسارات، أصلح الفواصل وعلامات التنصيص المكسورة تلقائياً، تحقق من مخططات JSON Schema، وقارن الفروق الهيكلية مع تصدير RFC 6902 Patch وتوليد أكواد TypeScript وPython وGo وCSV.',
       steps: [
-        'الصق بيانات JSON أو ارفع ملف .json من جهازك أو جرّب البيانات النموذجية.',
-        'اختر التنسيق أو الضغط أو ترتيب المفاتيح أبجديًا، أو بدّل إلى وضع عرض الشجرة التفاعلية.',
-        'راجع حالة التحقق وإحصائيات الحجم والمفاتيح ثم انسخ النتيجة أو نزّلها كملف .json.',
+        'الصق كود JSON أو ارفع ملف .json أو جرّب البيانات النموذجية مع فحص فوري للصياغة.',
+        'استخدم أدوات التنسيق (2/4 مسافات أو Tab)، الضغط (Minify)، ترتيب المفاتيح، أو اضغط «إصلاح الصياغة» لمعالجة الفواصل الزائدة وعلامات التنصيص الفردية.',
+        'تصفح عبر شجرة العقد أو شبكة الجدول، ونفّذ استعلامات JSONPath وjq، أو تحقّق من مخطط Schema وقارن الفروق ثم صدّر بالصيغة التي تختارها.',
       ],
       faqs: [
         {
-          question: 'هل تحدد الأداة موضع خطأ JSON بدقة؟',
+          question: 'كيف يكتشف الاستوديو موضع خطأ صياغة JSON ويوفر زر الانتقال للخطأ؟',
           answer:
-            'نعم، تعرض رسالة واضحة باللون الأحمر تتضمن رقم السطر والعمود وسبب الخطأ مع مقتطف السطر دون تعطل الواجهة.',
+            'يحلل المحرك رسالة محلل JSON ويستخرج موقع البايت بدقة ليحوله إلى رقم السطر والعمود مع إبراز السطر المتأثر، كما يتيح زر «انتقال لمكان الخطأ» التمرير ووضع المؤشر عند نقطة الخطأ فوراً.',
         },
         {
-          question: 'هل يمكنني ترتيب جميع المفاتيح أبجديًا داخل الكائنات المتداخلة؟',
+          question: 'ما هي استعلامات JSONPath وjq المدعومة وكيف يمكن حفظها؟',
           answer:
-            'نعم، يرتب زر الترتيب جميع مفاتيح JSON بشكل متكرر أبجديًا مع الحفاظ على ترتيب عناصر المصفوفات.',
+            'يدعم محرك الاستعلامات معيار JSONPath (RFC 9535) ومحرك مرشحات jq بما يشمل الأنابيب (|)، واستخراج الحقول (.field)، ومطابقة المصفوفات (.[]), والدوال المدمجة (keys, length, map, select). يمكنك النقر على أي عقدة في الشجرة لنسخ مسارها وحفظ استعلاماتك المفضلة محلياً في المتصفح.',
         },
         {
-          question: 'هل تُرفع بيانات API أو ملفات الإعدادات لأي خادم؟',
+          question: 'ما الذي يفعله وضع «إصلاح التنسيق التالف» في JSON؟',
           answer:
-            'لا نهائيًا، تعمل جميع عمليات الفحص والتنسيق والعرض محليًا 100% داخل متصفحك.',
+            'يعالج تلقائياً الفواصل الزائدة اللاحقة (trailing commas)، علامات التنصيص الفردية، التعليقات (// و /* */)، المفاتيح غير المحاطة باقتباس، إغلاق الأقواس المفتوحة في الملفات المبتورة، وتحويل خطوط JSONL/NDJSON إلى مصفوفة صالحة.',
+        },
+        {
+          question: 'كيف تتعامل الأداة مع الأرقام الكبيرة جداً لمنع فقدان الدقة الحسابية؟',
+          answer:
+            'تستخدم الأداة تقنية التحليل اللاخساري (Lossless BigNum) للحفاظ على الأرقام الصحيحة الضخمة (مثل معرفات تويتر وسلاسل الكتل 64-bit) دون تقريبها أو تحويلها لقيم غير دقيقة بموجب قيود IEEE-754.',
+        },
+        {
+          question: 'كيف تعمل مقارنة الفروق الهيكلية (Structural JSON Diff) وتصدير Patch؟',
+          answer:
+            'تقارن الأداة مستندين مع تجاهل ترتيب المفاتيح، مع خيار مطابقة عناصر المصفوفات بواسطة حقل معرف مخصص (مثل id أو uuid)، وتوفر تصديراً رسمياً لترقيع التغييرات بتنسيق RFC 6902 JSON Patch.',
+        },
+        {
+          question: 'هل يمكن توليد واجهات TypeScript وأكواد Python وGo تلقائياً؟',
+          answer:
+            'نعم، يحلل الاستوديو بنية البيانات ويولد فوراً واجهات TypeScript Interfaces، وفئات Python Dataclass، وهياكل Go Struct، بالإضافة إلى تصدير جداول CSV وبيانات YAML بضغطة زر واحدة.',
         },
       ],
     },
     en: {
-      name: 'JSON Formatter, Validator & Minifier',
-      title: 'JSON Formatter, Validator & Tree Viewer Online Free | Image Solutions',
+      name: 'Pro JSON Formatter, Validator & Query Studio',
+      title: 'Pro JSON Formatter, Validator, JSONPath & jq Query Studio Online Free | Image Solutions',
       description:
-        'Beautify, validate, minify, sort keys, and inspect JSON in an interactive collapsible tree view with exact line/column error reporting — 100% browser-local.',
+        'Format, validate by line/column, query with JSONPath & jq, validate JSON Schema, compute structural diffs with RFC 6902 patch, repair broken JSON, and generate TypeScript/Python/Go types locally 100%.',
       keywords: [
-        'json formatter validator',
-        'beautify json online free',
-        'json minifier browser',
-        'json tree viewer collapsible',
-        'check json syntax line column',
+        'json formatter validator pro',
+        'jsonpath and jq filter online',
+        'json schema validator generator',
+        'structural json diff patch rfc 6902',
+        'repair broken json single quotes trailing commas',
       ],
-      h1: 'JSON Formatter, Strict Validator, Minifier & Interactive Tree Viewer',
+      h1: 'Pro JSON Studio: Formatting, Exact Validation, JSONPath/jq Queries, Schema & Diff',
       intro:
-        'Paste JSON or upload a `.json` file to beautify (2 spaces, 4 spaces, or Tab), minify into one line, sort keys alphabetically, inspect collapsible tree nodes, and pinpoint exact line/column syntax errors locally.',
+        'Comprehensive developer workbench: validate and format JSON with exact line/column error feedback, execute live JSONPath (RFC 9535) and jq queries with path autocompletion, repair corrupted syntax, validate Draft-07/2019/2020 schemas, diff documents, and generate TypeScript/Python/Go code.',
       steps: [
-        'Paste raw JSON, upload a `.json` file, or load the built-in sample payload.',
-        'Beautify, minify, sort keys recursively, or switch to the collapsible Tree View.',
-        'Inspect live byte/key/depth stats, then copy or download the clean `.json` file.',
+        'Paste raw JSON, upload a `.json` file, or load the built-in sample payload with instant syntax feedback.',
+        'Format (2/4 spaces or Tab), minify, sort keys, or click Repair Broken JSON to fix trailing commas and quotes.',
+        'Explore via collapsible Tree or Table view, run JSONPath/jq queries, validate schemas, diff revisions, and export code types.',
       ],
       faqs: [
         {
-          question: 'Does the validator pinpoint exact line and column numbers?',
+          question: 'How does the tool pinpoint syntax errors and support jumping to the exact error location?',
           answer:
-            'Yes, syntax errors display the exact line number, column number, reason, and offending line snippet without crashing the page.',
+            'The validator parses syntax error byte positions into exact line and column coordinates, displays the offending snippet, and features a "Jump to Error" button that scrolls and selects the error point.',
         },
         {
-          question: 'Does Sort Keys preserve array order?',
+          question: 'What JSONPath and jq query capabilities are supported?',
           answer:
-            'Yes, keys are sorted alphabetically across nested objects while array element ordering stays intact.',
+            'The studio runs RFC 9535 JSONPath alongside a pure-JS jq engine supporting pipes (|), field selectors, array slicing, map(), select(), keys, and length. You can click any node in Tree View to copy its path and save queries locally.',
         },
         {
-          question: 'Are API payloads or config files sent to a server?',
+          question: 'How does the automatic JSON Repair feature work?',
           answer:
-            'Never—all parsing, formatting, validation, and tree rendering run strictly in your browser.',
+            'Repair mode cleans trailing commas, normalizes single quotes to double quotes, strips comments, quotes naked object keys, closes unterminated braces/brackets on truncated files, and converts JSONL/NDJSON into arrays.',
+        },
+        {
+          question: 'How does exact big-number handling protect 64-bit integers from precision loss?',
+          answer:
+            'Our lossless big-number engine preserves integers exceeding Number.MAX_SAFE_INTEGER (such as Snowflake IDs and crypto balances) without IEEE-754 floating-point rounding.',
+        },
+        {
+          question: 'How does the structural JSON Diff work with array item matching?',
+          answer:
+            'The diff engine compares two documents regardless of key order, matches array items by a chosen key (e.g. id, uuid), and exports changes as standard RFC 6902 JSON Patch operations.',
+        },
+        {
+          question: 'Can I generate TypeScript, Python, Go, CSV, and YAML code directly from my JSON?',
+          answer:
+            'Yes, the Code Generation tab creates typed TypeScript interfaces, Python dataclasses, Go structs, CSV spreadsheets, and clean YAML with one-click copy and download.',
         },
       ],
     },
@@ -1425,78 +1480,108 @@ export const SEO_FILE_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     toolId: 'csv-list-cleaner',
     relatedSlugs: ['csv-to-excel', 'csv-to-json', 'fake-test-data-generator'],
     ar: {
-      name: 'منظف ومزيل تكرارات قوائم CSV و Excel',
-      title: 'إزالة التكرارات وتنظيف قوائم CSV و Excel مجانًا محليًا | حلول الملفات',
+      name: 'منظف ومزيل تكرارات قوائم CSV و Excel الذكي',
+      title: 'منظف ومزيل تكرارات قوائم CSV و Excel ذكي | مطابقة ضبابية ووصفات تنظيف محليًا',
       description:
-        'ارفع ملف CSV أو Excel أو الصق البيانات لإزالة الصفوف المكررة حسب أي عمود، وحذف الصفوف الفارغة وتوحيد المسافات، مع تقرير مفصل وتصدير CSV وXLSX.',
+        'نظّف ملفات CSV وExcel محليًا 100%: إزالة التكرارات التامة والضبابية، توحيد النصوص والأرقام العربية، تحويل الهواتف إلى E.164، فحص جودة الأعمدة، وتطبيق وصفات تنظيف آلية.',
       keywords: [
-        'إزالة تكرارات Excel',
-        'تنظيف ملف CSV أونلاين',
-        'حذف الصفوف المكررة',
-        'توحيد المسافات في الجداول',
-        'csv deduplicator cleaner',
+        'ازالة تكرارات CSV',
+        'تنظيف ملفات Excel',
+        'مطابقة ضبابية للجداول',
+        'فحص جودة اعمدة الاكسل',
+        'deduplicate csv excel online',
       ],
-      h1: 'منظف ومزيل تكرارات قوائم CSV و Excel (XLSX) محليًا',
+      h1: 'منظف ومزيل تكرارات قوائم CSV و Excel مع المطابقة الضبابية والتحليل النوعي',
       intro:
-        'أداة سريعة للموظفين والمسوقين لتنظيف قوائم العملاء والبريد الإلكتروني وأرقام الهواتف وإزالة التكرارات والصفوف الفارغة وتصدير جدول نظيف جاهز فورًا.',
+        'مساحة عمل متطورة لتنظيف وتدقيق جداول البيانات وقوائم العملاء محليًا في المتصفح: كشف التكرارات المتطابقة والتقريبية، توحيد الأسماء والهواتف، وتحليل جودة كل عمود مع تصدير نظيف بدون أي خادم.',
       steps: [
-        'ارفع ملف CSV أو TSV أو XLSX أو الصق القائمة مباشرة في مساحة الإدخال.',
-        'اختر العمود المرجعي لإزالة التكرار (مثل البريد أو الهاتف أو الصف بالكامل) وفعل خيارات حذف الفارغ وتوحيد المسافات.',
-        'راجع تقرير عدد السجلات المحذوفة ثم حمل القائمة النظيفة بصيغة CSV (UTF-8 BOM) أو Excel (.xlsx).',
+        'ارفع ملف CSV أو TSV أو XLSX أو الصق البيانات مباشرة مع إمكانية تصحيح الترميز (Windows-1256).',
+        'اختر وضع المطابقة (تطابق تام أو ضبابي Fuzzy)، وحدد أعمدة الفحص واستراتيجية الإبقاء ومعالجة النصوص العربية.',
+        'استعرض تحليل جودة الأعمدة، وطبّق خطوات التنظيف (قص المسافات، فصل الأسماء، ملء الفراغات)، ثم صدّر CSV أو Excel مع ورقة المكررات المحذوفة.',
       ],
       faqs: [
         {
-          question: 'هل تتعرف الأداة على الأرقام العربية واللاتينية أثناء كشف التكرار؟',
+          question: 'كيف تعمل المطابقة الضبابية (Fuzzy Matching) في اكتشاف الأسماء والمدخلات المكررة؟',
           answer:
-            'نعم، يمكنك تفعيل خيار توحيد الأرقام العربية الهندية (٠١٢) مع اللاتينية (012) لاكتشاف أرقام الهواتف المكررة بدقة.',
+            'تعتمد الأداة على خوارزميات Jaro-Winkler و Levenshtein مع تقنية التقسيم بالبادئات (Prefix Blocking) لقياس درجة التشابه بين النصوص، مما يتيح اكتشاف التكرارات الناتجة عن أخطاء إملائية أو اختلافات طفيفة في الكتابة بنسبة ثقة قابلة للتعديل.',
         },
         {
-          question: 'هل يعمل ملف CSV الناتج مع Excel باللغة العربية؟',
+          question: 'ما هي قواعد المعالجة اللغوية العربية المطبقة عند فحص التكرار؟',
           answer:
-            'نعم، يُضاف وسم UTF-8 BOM تلقائيًا حتى تفتح جميع الحروف العربية في Excel بدون رموز مشوهة.',
+            'تشمل إزالة التشكيل والتطويل، وتوحيد الهمزات (أ، إ، آ إلى ا)، وتوحيد الياء والألف المقصورة (ى إلى ي)، وتوحيد التاء المربوطة والهاء (ة إلى ه)، وتحويل الأرقام العربية الهندية (٠-٩) إلى أرقام قياسية لضمان مطابقة متكاملة.',
         },
         {
-          question: 'هل تُرفع قوائم عملائي أو بياناتي إلى أي خادم؟',
+          question: 'كيف يتم فحص وتحليل جودة الأعمدة (Column Profiling) واكتشاف الشذوذ؟',
           answer:
-            'لا مطلقًا؛ تتم قراءة الملف وتنظيفه وتصديره محليًا 100% داخل متصفحك.',
+            'يحلل المحرك كل عمود تلقائيًا لتحديد نوعه (بريد، هاتف، تاريخ، رقم قومي مصري، هوية سعودية، آيبان، إلخ)، ويحسب نسبة الخلايا الفارغة والقيم الفريدة وأكثر القيم تكرارًا، مع تنبيه فوري بالقيم الشاذة التي تخالف النسق العام للعمود.',
+        },
+        {
+          question: 'ما هي وصفات التنظيف (Cleaning Recipes) وكيف يمكن إعادة استخدامها؟',
+          answer:
+            'الوصفة هي سلسلة من خطوات التنظيف المتتالية (مثل قص المسافات، تغيير حالة الأحرف، فصل الأسماء، ملء الفراغات، واستبدال Regex) يمكن تطبيقها بنقرة واحدة وتصديرها كملف JSON لتطبيقها لاحقًا على ملفات أخرى تلقائيًا.',
+        },
+        {
+          question: 'كيف تحل الأداة مشكلة تشوه الحروف العربية (Mojibake) وتوافق Excel؟',
+          answer:
+            'توفر الأداة كشفًا ذكيًا لترميز Windows-1256 العربي مع زر إصلاح فوري للملفات المشوهة، وتضيف تلقائيًا وسم UTF-8 BOM عند تصدير CSV لفتح الحروف العربية في Microsoft Excel بدقة وبدون أي تشوه.',
+        },
+        {
+          question: 'هل يمكن تنزيل سجل السجلات المكررة التي تم حذفها في ورقة منفصلة؟',
+          answer:
+            'نعم، يتيح خيار التصدير إلى Excel (.xlsx) تضمين ورقة إضافية مخصصة تحتوي على جميع السجلات المكررة المحذوفة للرجوع إليها والتدقيق عليها في أي وقت.',
         },
       ],
     },
     en: {
-      name: 'CSV & Excel List Cleaner & Deduplicator',
-      title: 'Free CSV & Excel Duplicate Remover & List Cleaner | File Solutions',
+      name: 'Smart CSV & Excel List Cleaner & Deduplicator',
+      title: 'Smart CSV & Excel List Cleaner & Deduplicator | Fuzzy Matching & Recipe Studio',
       description:
-        'Upload CSV/XLSX files or paste lists to remove duplicates by any column, drop blank rows, trim extra spaces, view removal stats, and export clean CSV or XLSX.',
+        'Clean CSV and Excel files 100% locally: exact & fuzzy deduplication, Arabic normalization, E.164 phone formatting, column profiling, and automated cleaning recipes.',
       keywords: [
         'csv duplicate remover',
         'excel list cleaner online',
-        'deduplicate spreadsheet rows',
-        'trim whitespace csv tool',
+        'fuzzy deduplication spreadsheet',
+        'column profiling validation csv',
         'remove blank rows xlsx',
       ],
-      h1: 'CSV & Excel List Cleaner & Duplicate Row Remover',
+      h1: 'Smart CSV & Excel List Cleaner, Fuzzy Deduplicator & Column Profiler',
       intro:
-        'Clean marketing lists, CRM exports, and spreadsheets locally by removing duplicate rows on any chosen column, stripping blank lines, and exporting crisp CSV or XLSX files.',
+        'A comprehensive browser-local data preparation studio for spreadsheets and contact lists: detect exact and fuzzy duplicates, normalize names and phone numbers, inspect column distributions, and automate cleaning steps without any server upload.',
       steps: [
-        'Upload a CSV, TSV, or XLSX file or paste your delimited rows directly into the input box.',
-        'Pick the deduplication key column (or full row), choose keep-first or keep-last, and toggle blank-row and whitespace cleanup.',
-        'Review the live cleanup report and download your clean list as UTF-8 BOM CSV or Excel (.xlsx).',
+        'Upload a CSV, TSV, or XLSX file or paste raw rows, with automatic encoding detection and Windows-1256 mojibake repair.',
+        'Choose matching mode (exact or fuzzy Jaro-Winkler/Levenshtein), comparison columns, retention strategy, and Arabic/phone normalization.',
+        'Inspect column profiles and outliers, apply cleaning steps (whitespace trim, name splitting, blank filling), and export to CSV or multi-sheet Excel.',
       ],
       faqs: [
         {
-          question: 'Can I deduplicate strictly by email or phone column?',
+          question: 'How does fuzzy matching locate approximate duplicate rows?',
           answer:
-            'Yes—select any specific column header from the dropdown, or compare the entire row across all columns.',
+            'The engine uses Jaro-Winkler and Levenshtein algorithms with prefix blocking to compare candidate strings, identifying duplicate entries caused by typos or minor variations above your chosen similarity threshold.',
         },
         {
-          question: 'Does it preserve Arabic text when opening in Microsoft Excel?',
+          question: 'What Arabic language normalizations are available for deduplication?',
           answer:
-            'Yes—CSV exports include a UTF-8 BOM and XLSX exports automatically set right-to-left sheet layout for Arabic data.',
+            'It strips tashkeel diacritics and tatweel, unifies alef/hamza forms, harmonizes ya and alif maqsura, equates ta-marbuta with ha, and converts Arabic-Indic numerals to standard ASCII digits.',
         },
         {
-          question: 'Are uploaded spreadsheets sent to a remote server?',
+          question: 'What is column profiling and outlier detection?',
           answer:
-            'Never—parsing, deduplication, and exporting run strictly client-side in your browser.',
+            'Each column is scanned to infer types (email, phone, dates, Egyptian/Saudi national IDs, IBANs, etc.), computing null percentages, unique counts, top frequencies, and flagging anomalous cells that deviate from the expected pattern.',
+        },
+        {
+          question: 'What are cleaning recipes and how do I save them?',
+          answer:
+            'A recipe is a reproducible sequence of transformation steps (such as trimming spaces, casing, splitting names, or regex replacements) that can be saved as JSON and reapplied to future spreadsheets.',
+        },
+        {
+          question: 'How does it prevent Arabic mojibake in Microsoft Excel?',
+          answer:
+            'CSV exports automatically include a UTF-8 BOM, and native XLSX exports set right-to-left orientation, guaranteeing Arabic text opens cleanly without corruption in Excel.',
+        },
+        {
+          question: 'Can I export removed duplicate rows into a separate worksheet?',
+          answer:
+            'Yes—the Excel (.xlsx) export includes a dedicated "Removed Duplicates" sheet so you can audit all pruned rows alongside the cleaned dataset.',
         },
       ],
     },
@@ -1508,78 +1593,108 @@ export const SEO_FILE_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     toolId: 'video-to-audio',
     relatedSlugs: ['subtitle-sync-editor', 'file-metadata-inspector', 'archive-extractor-compressor'],
     ar: {
-      name: 'مُحوّل ومُستخرج الصوت وضغط الفيديو الخفيف',
-      title: 'ضغط الفيديو للواتساب واستخراج الصوت MP3 و WAV محلياً | حلول الملفات',
+      name: 'ضغط الفيديو بحجم مستهدف دقيق واستخراج الصوت Pro',
+      title: 'ضغط الفيديو إلى حجم محدد (8/10/16/25 MB) واستخراج MP3/M4A/OGG محلياً | حلول الملفات',
       description:
-        'اضغط حجم فيديو MP4 وWebM وMOV للواتساب والبريد مع اختيار الدقة ومعدل البت، أو استخرج المسار الصوتي بصيغة MP3 أو WAV محلياً 100% داخل متصفحك بدون رفع.',
+        'اضغط الفيديو داخل المتصفح لحجم دقيق مضمون (أقل من 8 MB أو 10/20 MB ديسكورد أو 16 MB واتساب أو 25 MB بريد) عبر WebCodecs أو استخرج الصوت بصيغ MP3 وWAV وM4A وOGG وOPUS مع موازنة EBU R128 ودعم حتى 20 ملفاً دفعة واحدة.',
       keywords: [
-        'ضغط الفيديو للواتساب',
-        'تقليل حجم الفيديو محلياً',
-        'استخراج الصوت من الفيديو',
-        'تحويل MP4 إلى MP3',
-        'video compressor audio extractor',
+        'ضغط الفيديو إلى حجم محدد',
+        'ضغط الفيديو للواتساب 16 ميجا',
+        'ضغط الفيديو للديسكورد 10 ميجا',
+        'استخراج الصوت من الفيديو mp3 m4a opus',
+        'موازنة الصوت ebu r128 محلياً',
       ],
-      h1: 'مُحوّل ومُستخرج الصوت وضغط الفيديو الخفيف محلياً',
+      h1: 'ضغط الفيديو بحجم مستهدف مضمون واستخراج الصوت الاحترافي محلياً',
       intro:
-        'أداة متكاملة بوضعين داخل متصفحك: اضغط حجم الفيديو بسهولة للمشاركة عبر الواتساب والبريد الإلكتروني مع التحكم بالدقة ومعدل البت، أو استخرج الصوت بصيغة MP3 أو WAV مع معاينة الموجة والقص.',
+        'محرك ضغط دقيق يعمل 100% داخل جهازك عبر WebCodecs وWeb Workers لضمان عدم تجاوز الحد المطلوب لواتساب وديسكورد والبريد الإلكتروني مع تقرير حجم مفصل، إلى جانب استخراج الصوت بصيغ MP3 وWAV وM4A وOGG وOPUS وموازنة EBU R128 ومعالجة حتى 20 ملفاً دفعة واحدة في أرشيف ZIP.',
       steps: [
-        'اسحب ملف الفيديو (MP4 أو WebM أو MOV) لتحليله تلقائياً (الأبعاد والمدة والموجة الصوتية).',
-        'اختر «ضغط الفيديو الخفيف» مع قالب واتساب/بريد، أو «استخراج الصوت» بصيغة MP3 أو WAV.',
-        'اضغط بدء المعالجة وعاين النتيجة وقارن الحجم الجديد بالأصلي ثم حمّل الملف مباشرة.',
+        'ارفع الفيديو لمعاينة الأبعاد والمدة والموجة الصوتية واكتشاف تسريع العتاد (GPU) وتقدير الميزانية.',
+        'اختر الحجم المستهدف (8/10/16/20/25/50 MB أو مخصص) والترميز (H.264/VP9/AV1)، أو انتقل لاستخراج الصوت Pro.',
+        'تابع نسبة الإنجاز والوقت المتبقي الفعلي ثم حمّل الفيديو أو الصوت أو تقرير الحجم أو أرشيف الدفعة ZIP مباشرة.',
       ],
       faqs: [
         {
-          question: 'هل يتم رفع ملف الفيديو إلى أي خادم خارجي؟',
+          question: 'كيف تضمن الأداة أن الفيديو المضغوط لا يتجاوز الحجم المستهدف (مثل 10 MB أو 16 MB)؟',
           answer:
-            'لا إطلاقاً — تتم عمليات ضغط الفيديو واستخراج الصوت MP3/WAV بالكامل محلياً داخل متصفحك دون رفع أي ملف.',
+            'يحسب المحرك ميزانية معدل البت بدقة بناءً على مدة الفيديو وهامش الأمان وحجم الحاوية وصوت المسار، ثم يشفّر الملف عبر WebCodecs ويفحص الحجم الفعلي الناتج، وإذا تجاوز الحد يعيد الضبط في جولة تحقق ثانية ليصل تحت السقف المحدد.',
         },
         {
-          question: 'هل أستطيع ضغط الفيديو لإرساله عبر الواتساب أو البريد؟',
+          question: 'هل تُرفع ملفاتي إلى أي خادم خارجي أثناء الضغط أو استخراج الصوت؟',
           answer:
-            'نعم، تتوفر قوالب سريعة جاهزة مثل واتساب (480p) وبريد إلكتروني (720p) وأصغر حجم (360p) مع كتم الصوت اختيارياً.',
+            'لا نهائياً؛ تتم جميع مراحل فك الترميز والتشفير والدمج داخل متصفحك (عبر Web Worker محلي وWebCodecs أو MediaRecorder الاحتياطي) دون إرسال أي بيانات عبر الشبكة.',
         },
         {
-          question: 'ما الفرق بين التصدير بصيغة MP3 وصيغة WAV؟',
+          question: 'ما صيغ الفيديو والترميزات المدعومة وماذا يحدث إن لم يدعم متصفحي WebCodecs؟',
           answer:
-            'صيغة MP3 أصغر حجمًا ومناسبة للمشاركة والبودكاست، بينما صيغة WAV تقدم جودة PCM أصلية غير مضغوطة مناسبة للمونتاج الاحترافي.',
+            'يدعم المحرك ترميزات H.264 (MP4) وVP9 (WebM) وAV1 مع كشف تلقائي لدعم تسريع العتاد، وفي المتصفحات القديمة ينتقل تلقائياً وبسلاسة إلى مسار MediaRecorder الاحتياطي دون انقطاع.',
+        },
+        {
+          question: 'ما الصيغ المتاحة في استخراج الصوت وما فائدة موازنة EBU R128؟',
+          answer:
+            'يمكنك الاستخراج بصيغ MP3 وWAV وM4A (AAC) وOGG وOPUS مع ضبط معدل العينة والبت والأحادية والقص، وتعمل موازنة EBU R128 (-16 LUFS) على توحيد شدة الصوت المسموعة وحماية الذروة من التشويه.',
+        },
+        {
+          question: 'هل يمكنني استخراج الصوت من عدة فيديوهات دفعة واحدة وتنزيلها في ملف واحد؟',
+          answer:
+            'نعم، تتيح لوحة الاستخراج الجماعي إضافة حتى 20 ملف فيديو أو صوت دفعة واحدة، وتطبيق الصيغة وإعدادات الموازنة المختارة عليها ثم تنزيلها داخل ملف ZIP مع تقرير استخراج JSON.',
+        },
+        {
+          question: 'هل تتوفر خيارات للتحكم في صوت الفيديو أثناء الضغط أو الحصول على تقرير؟',
+          answer:
+            'نعم، يمكنك الإبقاء على الصوت أو كتمه تماماً أو تحويله إلى صوت أحادي منخفض البت للمكالمات، كما يمكنك تحميل تقرير الحجم والإعدادات بصيغتي JSON وHTML بعد كل عملية.',
         },
       ],
     },
     en: {
-      name: 'Client-Side Audio Extractor & Video Compressor',
-      title: 'Compress Video & Extract Audio (MP4/WebM to MP3 & WAV) Locally | File Solutions',
+      name: 'Exact Target-Size Video Compressor & Pro Audio Extractor',
+      title: 'Compress Video to Exact MB Size (8/10/16/25 MB) & Extract MP3/M4A/OGG Locally | File Solutions',
       description:
-        'Shrink MP4, WebM, and MOV video size for WhatsApp/Email with resolution and bitrate controls, or extract MP3/WAV audio tracks 100% locally in your browser.',
+        'Hit exact file-size limits (under 8 MB, 10/20 MB Discord, 16 MB WhatsApp, 25 MB Email, custom MB) in a WebCodecs Worker with hardware acceleration detection, or extract MP3, WAV, M4A, OGG & OPUS audio with EBU R128 loudness and 20-file ZIP batch export.',
       keywords: [
-        'local video compressor',
-        'compress video for whatsapp',
-        'video to audio extractor',
-        'convert mp4 to mp3 locally',
-        'webm to wav converter',
+        'compress video to exact mb size',
+        'compress video under 10mb discord',
+        'compress video 16mb whatsapp',
+        'webcodecs video compressor local',
+        'extract m4a opus ogg mp3 ebu r128 batch zip',
       ],
-      h1: 'Local Video Compressor & MP3/WAV Audio Extractor',
+      h1: 'Exact Target-Size Video Compressor & Pro Audio Extractor',
       intro:
-        'Dual-mode browser studio: compress large videos for WhatsApp and email using resolution, bitrate, and FPS controls—or rip clean MP3/WAV audio tracks with waveform preview and trimming.',
+        'Client-side WebCodecs Worker engine with iterative size verification to hit Discord, WhatsApp, email, or custom MB targets reliably—plus Pro audio extraction to MP3, WAV, M4A (AAC), OGG, and OPUS with EBU R128 loudness normalization and 20-file ZIP batch processing.',
       steps: [
-        'Drop an MP4, WebM, MOV, or audio file to inspect resolution, duration, and waveform.',
-        'Pick Compress Video (WhatsApp/Email presets & bitrate slider) or Extract Audio (MP3/WAV).',
-        'Run locally, inspect size savings and inline preview, and download directly.',
+        'Drop a video or audio file to inspect resolution, duration, waveform, LUFS loudness, and hardware codec support.',
+        'Pick a target-size limit (8/10/16/20/25/50 MB or custom), codec (H.264/VP9/AV1), and resolution/audio cap—or switch to Pro Audio Extraction.',
+        'Track live pass progress and ETA, then download your compressed MP4/WebM, extracted audio, JSON/HTML size report, or 20-file batch ZIP.',
       ],
       faqs: [
         {
-          question: 'Are my videos uploaded to a server?',
+          question: 'How does the engine hit exact target MB sizes like 10 MB for Discord or 16 MB for WhatsApp?',
           answer:
-            'Never—both video compression (MediaRecorder) and MP3/WAV extraction run strictly client-side inside your browser.',
+            'It calculates exact video and audio bitrate budgets from duration and container overhead, encodes in a WebCodecs Worker, checks real byte size, and automatically runs a tightened verification pass if an output ever overshoots.',
         },
         {
-          question: 'Can I shrink video size for WhatsApp or email?',
+          question: 'Are my files uploaded to a server?',
           answer:
-            'Yes—use the WhatsApp (480p), Email (720p), or Ultra Small (360p) presets with optional audio muting.',
+            'Never—all WebCodecs transcoding, Mediabunny muxing, EBU R128 audio analysis, and batch ZIP packaging run 100% locally inside your browser.',
         },
         {
-          question: 'Should I choose MP3 or WAV output?',
+          question: 'What codecs are supported and what happens if WebCodecs is unavailable?',
           answer:
-            'Choose MP3 for compact, shareable audio and podcasts; choose WAV for uncompressed 16-bit PCM editing quality.',
+            'You can choose H.264 (MP4), VP9 (WebM), or AV1 (MP4) with automatic hardware-acceleration probing, and the engine automatically falls back to browser MediaRecorder if WebCodecs is unavailable.',
+        },
+        {
+          question: 'Which audio formats and normalization modes are supported?',
+          answer:
+            'Export MP3, lossless WAV, M4A (AAC), OGG, or OPUS with bitrate/sample-rate/channel/trim controls and optional EBU R128 (-16 LUFS) true-peak-limited normalization.',
+        },
+        {
+          question: 'Can I batch extract audio from multiple videos at once?',
+          answer:
+            'Yes—queue up to 20 video or audio files and export them together with an extraction manifest inside a single ZIP archive.',
+        },
+        {
+          question: 'Can I inspect encoding results after compression?',
+          answer:
+            'Every target-size compression provides a PASS/OVER target status badge alongside downloadable JSON and self-contained HTML size reports.',
         },
       ],
     },
@@ -1756,9 +1871,9 @@ export const SEO_FILE_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
     relatedSlugs: ['screen-audio-webcam-recorder', 'video-to-audio', 'audio-trimmer-ringtone-maker'],
     ar: {
       name: 'مُقطّع ومُغيّر أبعاد الفيديو الاحترافي',
-      title: 'مُقطّع ومُغيّر أبعاد الفيديو أون لاين (16:9، 9:16، 1:1 محلي 100%)',
+      title: 'مُقطّع ومُغيّر أبعاد الفيديو أون لاين (16:9، 9:16، 1:1 محلي 100% بدون علامة مائية)',
       description:
-        'قص الفيديو بدقة عبر خط زمني تفاعلي وغيّر أبعاده لـ YouTube وReels وTikTok مع خلفية ضبابية ذكية أو لون موحد وتصدير WebM/MP4 محلياً بدون علامة مائية.',
+        'أداة متقدمة لقص الفيديوهات وتغيير أبعادها لمنصات تيك توك، ريلز، وشورتس مع خلفية ضبابية ذكية، تتبع الموضوع بالذكاء الاصطناعي، تقطيع فوري، وإضافة نصوص وتأثيرات محلياً 100%.',
       keywords: [
         'تقطيع الفيديو اون لاين',
         'تغيير ابعاد الفيديو ريلز تيك توك',
@@ -1766,29 +1881,39 @@ export const SEO_FILE_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
         'تحويل فيديو 16:9 الى 9:16',
         'مقطع فيديو محلي في المتصفح',
       ],
-      h1: 'مُقطّع ومُغيّر أبعاد الفيديو الاحترافي (محلي 100% بدون رفع)',
+      h1: 'مُقطّع ومُغيّر أبعاد الفيديو الاحترافي (بدون علامة مائية، معالجة محلية 100%)',
       intro:
-        'قص مقاطع الفيديو وغيّر نسب أبعادها فوراً لمنصات YouTube وInstagram وTikTok وShorts مباشرة داخل متصفحك بدون رفع وبدون علامات مائية. يضم خطاً زمنياً تفاعلياً مع تشغيل المقطع المحدد، وخلفية ضبابية ذكية، وتعبئة بلون موحد، وقص ملء الإطار، وخيار كتم الصوت، وتصدير WebM/MP4.',
+        'قص مقاطع الفيديو وغيّر نسب أبعادها فوراً لمنصات YouTube وInstagram وTikTok وShorts مباشرة داخل متصفحك بدون رفع وبدون علامات مائية. يضم خطاً زمنياً تفاعلياً، وتقطيعاً فوريار، وخلفية ضبابية ذكية، وإضافة نصوص وتأثيرات، وتصدير WebM/MP4 وGIF.',
       steps: [
         'ارفع الفيديو بالسحب والإفلات أو اضغط «فيديو تجريبي» لإنشاء مقطع فوري محلياً بدون أي رفع لخادم.',
         'حدد نقطتي البداية والنهاية على الخط الزمني التفاعلي واختر نسبة الأبعاد (16:9، 9:16، 1:1، 4:5، مخصص) ونمط الخلفية والصوت.',
-        'اضغط «تصدير الفيديو» لمشاهدة التقدم المباشر، ثم عاين المقطع النهائي وحمّله بصيغة WebM أو MP4.',
+        'اضغط «تصدير الفيديو» لمشاهدة التقدم المباشر، ثم عاين المقطع النهائي وحمّله بصيغة WebM أو MP4 أو GIF.',
       ],
       faqs: [
         {
           question: 'هل تُرفع الفيديوهات إلى أي خادم خارجي؟',
           answer:
-            'لا إطلاقاً؛ تتم معالجة وتقطيع وتغيير أبعاد وتصدير الفيديو 100% محلياً داخل ذاكرة المتصفح.',
+            'لا إطلاقاً؛ تتم معالجة وتقطيع وتغيير أبعاد وتصدير الفيديو 100% محلياً داخل ذاكرة المتصفح دون إرسال أي بايت للشبكة.',
         },
         {
           question: 'كيف أحوّل فيديو أفقي 16:9 إلى 9:16 دون قص المشهد؟',
           answer:
-            'اختر قالب 9:16 ونمط «خلفية ضبابية ذكية» ليظهر الفيديو كاملاً في المنتصف فوق خلفية متناسقة مموهة.',
+            'اختر قالب 9:16 ونمط «خلفية ضبابية ذكية» ليظهر الفيديو كاملاً في المنتصف فوق خلفية متناسقة مموهة مأخوذة من نفس المشهد.',
         },
         {
-          question: 'هل يدعم التصدير بصيغة MP4 وWebM بدون علامة مائية؟',
+          question: 'هل يدعم التصدير بصيغة MP4 وWebM وGIF بدون علامة مائية؟',
           answer:
-            'نعم، يدعم التصدير بصيغتي WebM وMP4 بدون أي علامة مائية، مع تحويل تلقائي إلى WebM إن لم يدعم المتصفح ترميز MP4 مباشرة.',
+            'نعم، يدعم التصدير بصيغ WebM وMP4 وGIF المتحرك بدون أي علامة مائية، مع تحويل تلقائي إلى WebM إن لم يدعم المتصفح ترميز MP4 مباشرة.',
+        },
+        {
+          question: 'هل تتضمن الأداة ميزات متقدمة مثل السرعة وإضافة النصوص؟',
+          answer:
+            'نعم، تتيح الأداة التحكم بالسرعة، تلاشي الصوت، تدوير الفيديو وقلبه، وإضافة نصوص وعلامات مائية آمنة بالكامل.',
+        },
+        {
+          question: 'كيف يعمل وضع التقطيع الفوري والتتبع الذكي؟',
+          answer:
+            'يعتمد التقطيع الفوري على استخراج الحزم بدون إعادة ضغط حيثما أمكن، بينما يقوم التتبع الذكي باكتشاف المواضيع الحيوية لتوسيط الإطار تلقائياً.',
         },
       ],
     },

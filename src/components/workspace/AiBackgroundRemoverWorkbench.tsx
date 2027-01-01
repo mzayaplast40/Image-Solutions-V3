@@ -4,9 +4,11 @@ import {
   Brush,
   Check,
   Copy,
+  Cpu,
   Download,
   Eraser,
   Eye,
+  FolderKanban,
   ImagePlus,
   Layers,
   Loader2,
@@ -14,6 +16,7 @@ import {
   Pipette,
   RotateCcw,
   Scissors,
+  Search,
   Sparkles,
   SplitSquareHorizontal,
   Trash2,
@@ -22,7 +25,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
-import { AI_BG_REMOVER_UI } from '../../i18n/aiBgRemoverStrings.ts';
+import { AI_BG_REMOVER_PRO_UI, AI_BG_REMOVER_UI } from '../../i18n/aiBgRemoverStrings.ts';
 import { PHASE2_STRINGS } from '../../i18n/phase2FormatsAndChromaStrings.ts';
 import { PHASE3_STRINGS } from '../../i18n/phase3ViralAndSeoStrings.ts';
 import { ShareResultCardButton } from './ShareResultCardModal.tsx';
@@ -47,11 +50,50 @@ import {
   type BgReplaceMode,
   type BgReplaceOptions,
 } from '../../lib/aiBgRemoverEngine.ts';
+import {
+  buildBatchZipBlob,
+  createBatchItemsFromFiles,
+  revokeBatchItemUrls,
+  runBatchQueue,
+} from '../../lib/bgRemoverPro/batchQueue.ts';
+import {
+  computeSubjectFootBounds,
+  drawAutoContactShadow,
+  drawBlurredOriginalBackdrop,
+  exportCutoutBlob,
+  harmonizeForegroundRgba,
+  parseHexColor,
+  runHairAndEdgePipeline,
+  sampleBackdropAverageColor,
+} from '../../lib/bgRemoverPro/mattingEngine.ts';
+import {
+  clearBestEdgesModelCache,
+  loadAndCacheBestEdgesModel,
+  probeBestEdgesModel,
+  type DownloadModelProgress,
+  type ModelProbeStatus,
+} from '../../lib/bgRemoverPro/modelLoader.ts';
+import {
+  DEFAULT_HAIR_REFINE_OPTIONS,
+  DEFAULT_STUDIO_OUTPUT_OPTIONS,
+  type BatchItem,
+  type ExecutionProvider,
+  type ExportFormat,
+  type ExportScale,
+  type HairRefineOptions,
+  type ModelTier,
+  type StudioBgMode,
+  type StudioOutputOptions,
+} from '../../lib/bgRemoverPro/types.ts';
+import { BestEdgesWorkerClient } from '../../lib/bgRemoverPro/workerClient.ts';
+import { BatchQueuePanel } from './bgRemoverPro/BatchQueuePanel.tsx';
+import { BeforeAfterLoupe } from './bgRemoverPro/BeforeAfterLoupe.tsx';
+import { ModelConsentModal } from './bgRemoverPro/ModelConsentModal.tsx';
 import { QuickShortcutsStrip, StickyActionToolbar } from './ExcelWorkspaceChrome.tsx';
 import { ZoomPanViewport } from './ZoomPanViewport.tsx';
 import { isRtlLanguage } from '../../i18n/languages.ts';
 
-type RightTab = 'segment' | 'chroma' | 'replace' | 'brush';
+type RightTab = 'segment' | 'chroma' | 'replace' | 'brush' | 'batch';
 type BrushMode = 'none' | 'keep' | 'erase';
 
 const MAX_WORKING_EDGE = 1280;
@@ -100,6 +142,7 @@ function drawCoverImage(
 export function AiBackgroundRemoverWorkbench() {
   const { lang } = useApp();
   const ui = AI_BG_REMOVER_UI[lang] || AI_BG_REMOVER_UI.en;
+  const proUi = AI_BG_REMOVER_PRO_UI[lang] || AI_BG_REMOVER_PRO_UI.en;
   const p2c = PHASE2_STRINGS[lang]?.chroma ?? PHASE2_STRINGS.en.chroma;
   const isRtl = isRtlLanguage(lang);
 
@@ -107,14 +150,21 @@ export function AiBackgroundRemoverWorkbench() {
   const bgImageInputRef = useRef<HTMLInputElement | null>(null);
   const outputCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const cutoutCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const sourceCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bgLayerCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const srcImageDataRef = useRef<ImageData | null>(null);
   const chromaRgbaRef = useRef<Uint8ClampedArray | null>(null);
   const baseAlphaRef = useRef<Uint8ClampedArray | null>(null);
+  const effectiveAlphaRef = useRef<Uint8ClampedArray | null>(null);
   const userMaskRef = useRef<Int8Array | null>(null);
   const maskHistoryRef = useRef<Int8Array[]>([]);
   const bgImageElRef = useRef<HTMLImageElement | null>(null);
   const isDrawingRef = useRef(false);
+
+  const workerClientRef = useRef<BestEdgesWorkerClient | null>(null);
+  const modelAbortRef = useRef<AbortController | null>(null);
+  const batchAbortRef = useRef<AbortController | null>(null);
 
   const [sourceName, setSourceName] = useState('');
   const [sourceDims, setSourceDims] = useState<{ w: number; h: number } | null>(null);
@@ -124,11 +174,47 @@ export function AiBackgroundRemoverWorkbench() {
 
   const [settings, setSettings] = useState<BgRemoverSettings>(DEFAULT_BG_REMOVER_SETTINGS);
   const [replaceOpts, setReplaceOpts] = useState<BgReplaceOptions>(DEFAULT_BG_REPLACE_OPTIONS);
+  const [blurOriginalMode, setBlurOriginalMode] = useState(false);
+  const [hairOpts, setHairOpts] = useState<HairRefineOptions>(DEFAULT_HAIR_REFINE_OPTIONS);
+  const [studioOpts, setStudioOpts] = useState<StudioOutputOptions>(DEFAULT_STUDIO_OUTPUT_OPTIONS);
   const [rightTab, setRightTab] = useState<RightTab>('segment');
   const [brushMode, setBrushMode] = useState<BrushMode>('none');
   const [brushSize, setBrushSize] = useState(28);
   const [compareMode, setCompareMode] = useState(false);
   const [comparePos, setComparePos] = useState(50);
+
+  // Loupe magnifier state
+  const [loupeEnabled, setLoupeEnabled] = useState(false);
+  const [loupeState, setLoupeState] = useState<{
+    visible: boolean;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  }>({ visible: false, x: 0, y: 0, w: 0, h: 0 });
+
+  // Model tier & consent modal state
+  const [modelTier, setModelTier] = useState<ModelTier>('fast');
+  const [activeProvider, setActiveProvider] = useState<ExecutionProvider>('cpu');
+  const [modelProbe, setModelProbe] = useState<ModelProbeStatus | null>(null);
+  const [consentOpen, setConsentOpen] = useState(false);
+  const [consentPhase, setConsentPhase] = useState<
+    'idle' | 'downloading' | 'initializing' | 'missing' | 'error'
+  >('idle');
+  const [downloadProgress, setDownloadProgress] = useState<DownloadModelProgress | null>(null);
+  const [consentError, setConsentError] = useState<string | null>(null);
+
+  // Export state
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('png');
+  const [exportScale, setExportScale] = useState<ExportScale>(1);
+  const [isExporting, setIsExporting] = useState(false);
+
+  // Batch queue state (up to 50 images)
+  const [batchItems, setBatchItems] = useState<BatchItem[]>([]);
+  const batchItemsRef = useRef<BatchItem[]>([]);
+  batchItemsRef.current = batchItems;
+  const [isBatchRunning, setIsBatchRunning] = useState(false);
+  const [isZipping, setIsZipping] = useState(false);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [fgRatio, setFgRatio] = useState(0);
@@ -147,6 +233,67 @@ export function AiBackgroundRemoverWorkbench() {
   const [chromaSeedPoint, setChromaSeedPoint] = useState<{ x: number; y: number } | null>(null);
   const [chromaRemovedPct, setChromaRemovedPct] = useState(0);
 
+  // Clean up worker, abort controllers, and object URLs on unmount
+  useEffect(() => {
+    void probeBestEdgesModel().then((status) => setModelProbe(status));
+    return () => {
+      modelAbortRef.current?.abort();
+      batchAbortRef.current?.abort();
+      workerClientRef.current?.dispose();
+      workerClientRef.current = null;
+      for (const item of batchItemsRef.current) {
+        revokeBatchItemUrls(item);
+      }
+      if (bgCustomUrl) {
+        URL.revokeObjectURL(bgCustomUrl);
+      }
+    };
+  }, []);
+
+  const studioBgMode: StudioBgMode = blurOriginalMode ? 'blur-bg' : replaceOpts.mode;
+
+  const paintBackdropLayer = useCallback(
+    (
+      w: number,
+      h: number,
+      origCanvas: HTMLCanvasElement | null,
+      targetCanvas: HTMLCanvasElement
+    ): { hasBg: boolean; avgColor: RgbColor | null } => {
+      targetCanvas.width = w;
+      targetCanvas.height = h;
+      const bCtx = targetCanvas.getContext('2d');
+      if (!bCtx) return { hasBg: false, avgColor: null };
+      bCtx.clearRect(0, 0, w, h);
+
+      if (blurOriginalMode && origCanvas) {
+        drawBlurredOriginalBackdrop(bCtx, origCanvas, w, h, studioOpts.blurBgStrength);
+        return { hasBg: true, avgColor: sampleBackdropAverageColor(targetCanvas) };
+      }
+      if (replaceOpts.mode === 'solid') {
+        bCtx.fillStyle = replaceOpts.solidColor;
+        bCtx.fillRect(0, 0, w, h);
+        return { hasBg: true, avgColor: parseHexColor(replaceOpts.solidColor) };
+      }
+      if (replaceOpts.mode === 'gradient') {
+        drawGradientRect(
+          bCtx,
+          w,
+          h,
+          replaceOpts.gradientStart,
+          replaceOpts.gradientEnd,
+          replaceOpts.gradientAngle
+        );
+        return { hasBg: true, avgColor: sampleBackdropAverageColor(targetCanvas) };
+      }
+      if (replaceOpts.mode === 'image' && bgImageElRef.current) {
+        drawCoverImage(bCtx, bgImageElRef.current, w, h, replaceOpts.bgBlur);
+        return { hasBg: true, avgColor: sampleBackdropAverageColor(targetCanvas) };
+      }
+      return { hasBg: false, avgColor: null };
+    },
+    [blurOriginalMode, replaceOpts, studioOpts.blurBgStrength]
+  );
+
   const renderComposite = useCallback(() => {
     const src = srcImageDataRef.current;
     const baseAlpha = baseAlphaRef.current;
@@ -157,16 +304,60 @@ export function AiBackgroundRemoverWorkbench() {
     if (outCanvas.width !== w) outCanvas.width = w;
     if (outCanvas.height !== h) outCanvas.height = h;
 
-    // Build decontaminated cutout on offscreen canvas (preserve defringed RGB from Instant Chroma Key when active)
+    const isChroma = chromaRgbaRef.current !== null;
     const activeRgba = chromaRgbaRef.current ?? src.data;
+
+    // 1. Hair & edge refinement (guided filter alpha matting + shift-edge + feather + de-halo)
+    let refinedAlpha: Uint8ClampedArray;
+    let refinedRgba: Uint8ClampedArray;
+    if (!isChroma) {
+      const refined = runHairAndEdgePipeline(activeRgba, baseAlpha, w, h, {
+        ...hairOpts,
+        dehalo: settings.dehalo,
+      });
+      refinedAlpha = refined.alpha;
+      refinedRgba = refined.rgba;
+    } else {
+      refinedAlpha = new Uint8ClampedArray(baseAlpha);
+      refinedRgba = new Uint8ClampedArray(activeRgba);
+    }
+
+    // Apply user Keep/Erase brush strokes onto refined alpha
+    const userMask = userMaskRef.current;
     const cutoutBytes = applyMatteAndDecontaminate(
-      activeRgba,
-      baseAlpha,
-      userMaskRef.current,
+      refinedRgba,
+      refinedAlpha,
+      userMask,
       w,
       h,
-      chromaRgbaRef.current ? 0 : settings.dehalo
+      0
     );
+
+    const finalAlpha = new Uint8ClampedArray(w * h);
+    for (let i = 0; i < w * h; i++) {
+      finalAlpha[i] = cutoutBytes[i * 4 + 3];
+    }
+    effectiveAlphaRef.current = finalAlpha;
+
+    // 2. Backdrop layer (needed before light harmonization)
+    let bgCanvas = bgLayerCanvasRef.current;
+    if (!bgCanvas) {
+      bgCanvas = document.createElement('canvas');
+      bgLayerCanvasRef.current = bgCanvas;
+    }
+    const backdrop = paintBackdropLayer(w, h, sourceCanvasRef.current, bgCanvas);
+
+    // 3. Light-color harmonization matching foreground tint to new backdrop
+    const fgDataBytes =
+      studioOpts.harmonizeEnabled && backdrop.hasBg && backdrop.avgColor
+        ? harmonizeForegroundRgba(
+            cutoutBytes,
+            finalAlpha,
+            backdrop.avgColor,
+            studioOpts.harmonizeStrength
+          )
+        : cutoutBytes;
+
     let fgCanvas = cutoutCanvasRef.current;
     if (!fgCanvas) {
       fgCanvas = document.createElement('canvas');
@@ -176,24 +367,35 @@ export function AiBackgroundRemoverWorkbench() {
     if (fgCanvas.height !== h) fgCanvas.height = h;
     const fgCtx = fgCanvas.getContext('2d');
     if (fgCtx) {
-      fgCtx.putImageData(new ImageData(cutoutBytes, w, h), 0, 0);
+      fgCtx.putImageData(
+        new ImageData(new Uint8ClampedArray(fgDataBytes), w, h),
+        0,
+        0
+      );
     }
 
     const ctx = outCanvas.getContext('2d');
     if (!ctx) return;
     ctx.clearRect(0, 0, w, h);
 
-    // Background layer
-    if (replaceOpts.mode === 'solid') {
-      ctx.fillStyle = replaceOpts.solidColor;
-      ctx.fillRect(0, 0, w, h);
-    } else if (replaceOpts.mode === 'gradient') {
-      drawGradientRect(ctx, w, h, replaceOpts.gradientStart, replaceOpts.gradientEnd, replaceOpts.gradientAngle);
-    } else if (replaceOpts.mode === 'image' && bgImageElRef.current) {
-      drawCoverImage(ctx, bgImageElRef.current, w, h, replaceOpts.bgBlur);
+    if (backdrop.hasBg) {
+      ctx.drawImage(bgCanvas, 0, 0);
     }
 
-    // Foreground cutout layer (with optional studio shadow)
+    // 4. Auto soft elliptical contact shadow under subject base
+    if (studioOpts.contactShadow) {
+      const bounds = computeSubjectFootBounds(finalAlpha, w, h);
+      drawAutoContactShadow(
+        ctx,
+        bounds,
+        w,
+        h,
+        studioOpts.contactShadowOpacity,
+        studioOpts.contactShadowBlur
+      );
+    }
+
+    // 5. Foreground cutout layer (with optional studio drop shadow)
     ctx.save();
     if (replaceOpts.shadowEnabled) {
       ctx.shadowColor = `rgba(15, 23, 42, ${replaceOpts.shadowOpacity})`;
@@ -205,18 +407,55 @@ export function AiBackgroundRemoverWorkbench() {
     ctx.restore();
 
     setResultDataUrl(outCanvas.toDataURL('image/png'));
-  }, [replaceOpts, settings.dehalo]);
+  }, [hairOpts, paintBackdropLayer, replaceOpts, settings.dehalo, studioOpts]);
+
+  const computeFgPct = (alpha: Uint8ClampedArray): number => {
+    let fg = 0;
+    for (let i = 0; i < alpha.length; i++) {
+      if (alpha[i] > 128) fg++;
+    }
+    return Math.round((fg / Math.max(1, alpha.length)) * 1000) / 10;
+  };
 
   const runSegmentation = useCallback(
-    (nextSettings: BgRemoverSettings) => {
+    (nextSettings: BgRemoverSettings, tierOverride?: ModelTier) => {
       const src = srcImageDataRef.current;
       if (!src) return;
+      const tier = tierOverride ?? modelTier;
       setIsProcessing(true);
+
+      if (tier === 'best-edges' && workerClientRef.current?.isReady) {
+        const client = workerClientRef.current;
+        void client
+          .segment(src.data, src.width, src.height)
+          .then((res) => {
+            chromaRgbaRef.current = null;
+            baseAlphaRef.current = res.alpha;
+            setActiveProvider(res.provider);
+            setFgRatio(computeFgPct(res.alpha));
+            setElapsedMs(res.durationMs);
+            renderComposite();
+          })
+          .catch(() => {
+            // Automatic fallback to Fast tier if inference fails
+            const seg = segmentForegroundMask(src.data, src.width, src.height, nextSettings);
+            chromaRgbaRef.current = null;
+            baseAlphaRef.current = seg.alpha;
+            setActiveProvider('cpu');
+            setFgRatio(seg.foregroundRatio);
+            setElapsedMs(seg.elapsedMs);
+            renderComposite();
+          })
+          .finally(() => setIsProcessing(false));
+        return;
+      }
+
       requestAnimationFrame(() => {
         try {
           const seg = segmentForegroundMask(src.data, src.width, src.height, nextSettings);
           chromaRgbaRef.current = null;
           baseAlphaRef.current = seg.alpha;
+          setActiveProvider('cpu');
           setFgRatio(seg.foregroundRatio);
           setElapsedMs(seg.elapsedMs);
           renderComposite();
@@ -225,7 +464,7 @@ export function AiBackgroundRemoverWorkbench() {
         }
       });
     },
-    [renderComposite]
+    [modelTier, renderComposite]
   );
 
   const runInstantChroma = useCallback(
@@ -279,12 +518,12 @@ export function AiBackgroundRemoverWorkbench() {
     ]
   );
 
-  // Re-run composite whenever background replacement or dehalo changes
+  // Re-run composite whenever background replacement, hair refinement, or studio options change
   useEffect(() => {
     if (srcImageDataRef.current && baseAlphaRef.current) {
       renderComposite();
     }
-  }, [replaceOpts, renderComposite]);
+  }, [replaceOpts, blurOriginalMode, hairOpts, studioOpts, renderComposite]);
 
   const loadCanvasSource = useCallback(
     (canvas: HTMLCanvasElement, label: string) => {
@@ -299,6 +538,7 @@ export function AiBackgroundRemoverWorkbench() {
       wCtx.drawImage(canvas, 0, 0, w, h);
 
       const imgData = wCtx.getImageData(0, 0, w, h);
+      sourceCanvasRef.current = work;
       srcImageDataRef.current = imgData;
       userMaskRef.current = new Int8Array(w * h);
       maskHistoryRef.current = [];
@@ -363,10 +603,12 @@ export function AiBackgroundRemoverWorkbench() {
     <K extends keyof BgRemoverSettings>(key: K, value: BgRemoverSettings[K]) => {
       setSettings((prev) => {
         const next = { ...prev, [key]: value };
+        if (key === 'edgeSmoothness') {
+          setHairOpts((hPrev) => ({ ...hPrev, feather: Number(value) }));
+        }
         if (key !== 'dehalo') {
           runSegmentation(next);
         } else {
-          // dehalo only recomposites without re-clustering
           requestAnimationFrame(() => renderComposite());
         }
         return next;
@@ -374,6 +616,97 @@ export function AiBackgroundRemoverWorkbench() {
     },
     [renderComposite, runSegmentation]
   );
+
+  // Switch between Fast & Best Edges (BiRefNet_lite) with explicit user consent
+  const handleSelectModelTier = useCallback(
+    async (tier: ModelTier) => {
+      if (tier === 'fast') {
+        setModelTier('fast');
+        setActiveProvider('cpu');
+        if (srcImageDataRef.current) runSegmentation(settings, 'fast');
+        return;
+      }
+      if (workerClientRef.current?.isReady) {
+        setModelTier('best-edges');
+        setActiveProvider(workerClientRef.current.executionProvider);
+        if (srcImageDataRef.current) runSegmentation(settings, 'best-edges');
+        return;
+      }
+      setConsentError(null);
+      setDownloadProgress(null);
+      const status = await probeBestEdgesModel();
+      setModelProbe(status);
+      setConsentPhase(status.state === 'missing' ? 'missing' : 'idle');
+      setConsentOpen(true);
+    },
+    [runSegmentation, settings]
+  );
+
+  const handleConfirmDownloadModel = useCallback(async () => {
+    modelAbortRef.current?.abort();
+    const ac = new AbortController();
+    modelAbortRef.current = ac;
+    setConsentError(null);
+    setConsentPhase('downloading');
+    setDownloadProgress({ loadedBytes: 0, totalBytes: null, percent: 0 });
+
+    try {
+      const buffer = await loadAndCacheBestEdgesModel(
+        (p) => setDownloadProgress(p),
+        ac.signal
+      );
+      if (ac.signal.aborted) return;
+
+      setConsentPhase('initializing');
+      const client = new BestEdgesWorkerClient();
+      const provider = await client.init(buffer, true);
+      if (ac.signal.aborted) {
+        client.dispose();
+        return;
+      }
+
+      workerClientRef.current?.dispose();
+      workerClientRef.current = client;
+      setActiveProvider(provider);
+      setModelTier('best-edges');
+      setModelProbe({ state: 'cached', sizeBytes: buffer.byteLength });
+      setConsentOpen(false);
+      setConsentPhase('idle');
+      if (srcImageDataRef.current) {
+        runSegmentation(settings, 'best-edges');
+      }
+    } catch (err) {
+      if (ac.signal.aborted) return;
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.startsWith('MODEL_MISSING:')) {
+        setConsentPhase('missing');
+        setModelProbe({
+          state: 'missing',
+          requiredFiles: ['public/models/birefnet-lite/model.onnx'],
+          url: '/models/birefnet-lite/model.onnx',
+        });
+      } else {
+        setConsentPhase('error');
+        setConsentError(msg);
+      }
+    }
+  }, [runSegmentation, settings]);
+
+  const handleCancelConsent = useCallback(() => {
+    modelAbortRef.current?.abort();
+    setConsentOpen(false);
+    setConsentPhase('idle');
+  }, []);
+
+  const handleClearModelCache = useCallback(async () => {
+    await clearBestEdgesModelCache();
+    workerClientRef.current?.dispose();
+    workerClientRef.current = null;
+    setModelTier('fast');
+    setActiveProvider('cpu');
+    const status = await probeBestEdgesModel();
+    setModelProbe(status);
+  }, []);
 
   const paintAtPointer = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -440,14 +773,29 @@ export function AiBackgroundRemoverWorkbench() {
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
+      if (loupeEnabled && brushMode === 'none') {
+        const rect = e.currentTarget.getBoundingClientRect();
+        setLoupeState({
+          visible: true,
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+          w: rect.width,
+          h: rect.height,
+        });
+      }
       if (!isDrawingRef.current) return;
       paintAtPointer(e);
     },
-    [paintAtPointer]
+    [brushMode, loupeEnabled, paintAtPointer]
   );
 
   const handlePointerUp = useCallback(() => {
     isDrawingRef.current = false;
+  }, []);
+
+  const handlePointerLeave = useCallback(() => {
+    isDrawingRef.current = false;
+    setLoupeState((prev) => (prev.visible ? { ...prev, visible: false } : prev));
   }, []);
 
   const handleUndoBrush = useCallback(() => {
@@ -467,27 +815,236 @@ export function AiBackgroundRemoverWorkbench() {
   }, [renderComposite]);
 
   const handleDownload = useCallback(
-    (format: 'png' | 'webp') => {
-      const canvas = outputCanvasRef.current;
-      if (!canvas) return;
-      const mime = format === 'png' ? 'image/png' : 'image/webp';
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) return;
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          const base = sourceName.replace(/\.[^.]+$/, '') || 'cutout';
-          a.href = url;
-          a.download = `${base}-no-bg.${format}`;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-        },
-        mime,
-        format === 'webp' ? 0.94 : undefined
-      );
+    async (formatOverride?: ExportFormat, scaleOverride?: ExportScale) => {
+      const src = srcImageDataRef.current;
+      const srcCanvas = sourceCanvasRef.current;
+      const fgCanvas = cutoutCanvasRef.current;
+      const finalAlpha = effectiveAlphaRef.current;
+      if (!src || !srcCanvas || !fgCanvas || !finalAlpha) return;
+
+      const format = formatOverride ?? exportFormat;
+      const scale = scaleOverride ?? exportScale;
+      setIsExporting(true);
+      try {
+        const bgCanvas = document.createElement('canvas');
+        const backdrop = paintBackdropLayer(src.width, src.height, srcCanvas, bgCanvas);
+        const blob = await exportCutoutBlob({
+          sourceCanvas: srcCanvas,
+          foregroundCanvas: fgCanvas,
+          alpha: finalAlpha,
+          width: src.width,
+          height: src.height,
+          bgCanvas: backdrop.hasBg ? bgCanvas : null,
+          format,
+          scale,
+          studioOptions: studioOpts,
+          dropShadow: {
+            enabled: replaceOpts.shadowEnabled,
+            blur: replaceOpts.shadowBlur,
+            offsetX: 0,
+            offsetY: Math.round(replaceOpts.shadowBlur * 0.45),
+            opacity: Math.round(replaceOpts.shadowOpacity * 100),
+          },
+          jpgFallbackColor: replaceOpts.mode === 'solid' ? replaceOpts.solidColor : '#ffffff',
+        });
+        bgCanvas.width = 0;
+        bgCanvas.height = 0;
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const base = sourceName.replace(/\.[^.]+$/, '') || 'cutout';
+        const ext = format === 'mask' ? 'png' : format;
+        const suffix = format === 'mask' ? 'mask' : scale > 1 ? `no-bg-${scale}x` : 'no-bg';
+        a.href = url;
+        a.download = `${base}-${suffix}.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+      } catch {
+        setError(ui.errorLoad);
+      } finally {
+        setIsExporting(false);
+      }
     },
-    [sourceName]
+    [exportFormat, exportScale, paintBackdropLayer, replaceOpts, sourceName, studioOpts, ui.errorLoad]
   );
+
+  // Batch queue handlers (max 50 files, concurrency-safe)
+  const handleAddBatchFiles = useCallback((files: FileList | File[]) => {
+    setBatchItems((prev) => [...prev, ...createBatchItemsFromFiles(files, prev.length)]);
+  }, []);
+
+  const handleRemoveBatchItem = useCallback((id: string) => {
+    setBatchItems((prev) => {
+      const target = prev.find((i) => i.id === id);
+      if (target) revokeBatchItemUrls(target);
+      return prev.filter((i) => i.id !== id);
+    });
+  }, []);
+
+  const handleClearBatch = useCallback(() => {
+    setBatchItems((prev) => {
+      for (const item of prev) revokeBatchItemUrls(item);
+      return [];
+    });
+  }, []);
+
+  const handleStartBatch = useCallback(async () => {
+    const items = batchItemsRef.current;
+    if (items.length === 0) return;
+    batchAbortRef.current?.abort();
+    const ac = new AbortController();
+    batchAbortRef.current = ac;
+    setIsBatchRunning(true);
+
+    const useBest = modelTier === 'best-edges' && workerClientRef.current?.isReady;
+    const concurrency = useBest ? 1 : 2;
+
+    try {
+      await runBatchQueue(
+        items,
+        concurrency,
+        async (item, onProgress) => {
+          onProgress(18);
+          const loaded = await loadImageOrHeicFromFile(item.file);
+          const scaleFactor = Math.min(1, MAX_WORKING_EDGE / Math.max(loaded.width, loaded.height));
+          const w = Math.max(2, Math.round(loaded.width * scaleFactor));
+          const h = Math.max(2, Math.round(loaded.height * scaleFactor));
+          const workCanvas = document.createElement('canvas');
+          workCanvas.width = w;
+          workCanvas.height = h;
+          const wCtx = workCanvas.getContext('2d');
+          if (!wCtx) throw new Error('Canvas unavailable');
+          wCtx.drawImage(loaded.image, 0, 0, w, h);
+          URL.revokeObjectURL(loaded.objectUrl);
+
+          const imgData = wCtx.getImageData(0, 0, w, h);
+          onProgress(40);
+
+          let rawAlpha: Uint8ClampedArray;
+          if (useBest && workerClientRef.current?.isReady) {
+            const res = await workerClientRef.current.segment(imgData.data, w, h);
+            rawAlpha = res.alpha;
+          } else {
+            const seg = segmentForegroundMask(imgData.data, w, h, settings);
+            rawAlpha = seg.alpha;
+          }
+          onProgress(70);
+
+          const refined = runHairAndEdgePipeline(imgData.data, rawAlpha, w, h, {
+            ...hairOpts,
+            dehalo: settings.dehalo,
+          });
+          const cutoutBytes = applyMatteAndDecontaminate(
+            refined.rgba,
+            refined.alpha,
+            null,
+            w,
+            h,
+            0
+          );
+          const bgCanvas = document.createElement('canvas');
+          const backdrop = paintBackdropLayer(w, h, workCanvas, bgCanvas);
+          const fgData =
+            studioOpts.harmonizeEnabled && backdrop.hasBg && backdrop.avgColor
+              ? harmonizeForegroundRgba(
+                  cutoutBytes,
+                  refined.alpha,
+                  backdrop.avgColor,
+                  studioOpts.harmonizeStrength
+                )
+              : cutoutBytes;
+
+          const fgCanvas = document.createElement('canvas');
+          fgCanvas.width = w;
+          fgCanvas.height = h;
+          const fCtx = fgCanvas.getContext('2d');
+          if (!fCtx) throw new Error('Foreground canvas unavailable');
+          fCtx.putImageData(new ImageData(new Uint8ClampedArray(fgData), w, h), 0, 0);
+
+          onProgress(88);
+          const blob = await exportCutoutBlob({
+            sourceCanvas: workCanvas,
+            foregroundCanvas: fgCanvas,
+            alpha: refined.alpha,
+            width: w,
+            height: h,
+            bgCanvas: backdrop.hasBg ? bgCanvas : null,
+            format: exportFormat,
+            scale: exportScale,
+            studioOptions: studioOpts,
+            dropShadow: {
+              enabled: replaceOpts.shadowEnabled,
+              blur: replaceOpts.shadowBlur,
+              offsetX: 0,
+              offsetY: Math.round(replaceOpts.shadowBlur * 0.45),
+              opacity: Math.round(replaceOpts.shadowOpacity * 100),
+            },
+            jpgFallbackColor: replaceOpts.mode === 'solid' ? replaceOpts.solidColor : '#ffffff',
+          });
+
+          workCanvas.width = 0;
+          workCanvas.height = 0;
+          fgCanvas.width = 0;
+          fgCanvas.height = 0;
+          bgCanvas.width = 0;
+          bgCanvas.height = 0;
+
+          return {
+            blob,
+            fgRatio: computeFgPct(refined.alpha),
+            width: w,
+            height: h,
+          };
+        },
+        (id, patch) => {
+          setBatchItems((prev) =>
+            prev.map((it) => (it.id === id ? { ...it, ...patch } : it))
+          );
+        },
+        ac.signal
+      );
+    } finally {
+      setIsBatchRunning(false);
+    }
+  }, [
+    exportFormat,
+    exportScale,
+    hairOpts,
+    modelTier,
+    paintBackdropLayer,
+    replaceOpts,
+    settings,
+    studioOpts,
+  ]);
+
+  const handleRetryBatchItem = useCallback(
+    (id: string) => {
+      setBatchItems((prev) =>
+        prev.map((it) =>
+          it.id === id ? { ...it, status: 'queued', progress: 0, error: null } : it
+        )
+      );
+      setTimeout(() => void handleStartBatch(), 30);
+    },
+    [handleStartBatch]
+  );
+
+  const handleDownloadBatchZip = useCallback(async () => {
+    setIsZipping(true);
+    try {
+      const zipBlob = await buildBatchZipBlob(batchItemsRef.current, exportFormat);
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `background-removed-batch-${exportFormat}.zip`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    } catch {
+      setError(ui.errorLoad);
+    } finally {
+      setIsZipping(false);
+    }
+  }, [exportFormat, ui.errorLoad]);
 
   const handleCopy = useCallback(() => {
     const canvas = outputCanvasRef.current;
@@ -505,9 +1062,11 @@ export function AiBackgroundRemoverWorkbench() {
   }, []);
 
   const handleResetAll = useCallback(() => {
+    sourceCanvasRef.current = null;
     srcImageDataRef.current = null;
     chromaRgbaRef.current = null;
     baseAlphaRef.current = null;
+    effectiveAlphaRef.current = null;
     userMaskRef.current = null;
     maskHistoryRef.current = [];
     setUndoCount(0);
@@ -516,17 +1075,26 @@ export function AiBackgroundRemoverWorkbench() {
     setOriginalDataUrl(null);
     setResultDataUrl(null);
     setCompareMode(false);
+    setLoupeEnabled(false);
     setBrushMode('none');
+    setBlurOriginalMode(false);
     setChromaSeedPoint(null);
     setChromaRemovedPct(0);
     setSettings(DEFAULT_BG_REMOVER_SETTINGS);
     setReplaceOpts(DEFAULT_BG_REPLACE_OPTIONS);
+    setHairOpts(DEFAULT_HAIR_REFINE_OPTIONS);
+    setStudioOpts(DEFAULT_STUDIO_OUTPUT_OPTIONS);
     setError(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
   }, []);
 
   const applyQuickPreset = useCallback(
-    (preset: 'transparent' | 'id-white' | 'ecommerce') => {
+    (preset: 'transparent' | 'id-white' | 'ecommerce' | 'blur-bg') => {
+      if (preset === 'blur-bg') {
+        setBlurOriginalMode(true);
+        return;
+      }
+      setBlurOriginalMode(false);
       if (preset === 'transparent') {
         setReplaceOpts((prev) => ({ ...prev, mode: 'transparent', shadowEnabled: false }));
       } else if (preset === 'id-white') {
@@ -646,24 +1214,50 @@ export function AiBackgroundRemoverWorkbench() {
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
               <span className="hidden sm:inline">{copied ? ui.copied : ui.copyImage}</span>
             </button>
+            <div className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 text-[10px] font-bold">
+              {(['png', 'webp', 'jpg', 'mask'] as ExportFormat[]).map((fmt) => (
+                <button
+                  key={fmt}
+                  type="button"
+                  onClick={() => setExportFormat(fmt)}
+                  className={`rounded-md px-1.5 py-1 uppercase transition-colors ${
+                    exportFormat === fmt
+                      ? 'bg-[var(--purple-panel)] text-[var(--accent-text)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {fmt === 'mask' ? proUi.downloadMask.replace(' PNG', '') : fmt}
+                </button>
+              ))}
+            </div>
+            <div className="hidden items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 text-[10px] font-bold sm:inline-flex">
+              {([1, 2, 3, 4] as ExportScale[]).map((sc) => (
+                <button
+                  key={sc}
+                  type="button"
+                  onClick={() => setExportScale(sc)}
+                  dir="ltr"
+                  className={`rounded-md px-1.5 py-1 font-mono-tabular transition-colors ${
+                    exportScale === sc
+                      ? 'bg-[var(--purple-panel)] text-[var(--accent-text)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {sc}×
+                </button>
+              ))}
+            </div>
             <button
               type="button"
-              disabled={!hasImage}
-              onClick={() => handleDownload('webp')}
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-40"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">{ui.downloadWebp}</span>
-              <span className="md:hidden">WebP</span>
-            </button>
-            <button
-              type="button"
-              disabled={!hasImage}
-              onClick={() => handleDownload('png')}
+              disabled={!hasImage || isExporting}
+              onClick={() => void handleDownload()}
               className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg brand-gradient px-3.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-40"
             >
-              <Download className="h-3.5 w-3.5" />
-              <span>{ui.downloadPng}</span>
+              {isExporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+              <span>
+                {proUi.downloadBtn} {exportFormat.toUpperCase()}
+                {exportScale > 1 ? ` ${exportScale}×` : ''}
+              </span>
             </button>
           </>
         }
@@ -674,7 +1268,7 @@ export function AiBackgroundRemoverWorkbench() {
           type="button"
           onClick={() => applyQuickPreset('transparent')}
           className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-            replaceOpts.mode === 'transparent'
+            !blurOriginalMode && replaceOpts.mode === 'transparent'
               ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
           }`}
@@ -685,7 +1279,7 @@ export function AiBackgroundRemoverWorkbench() {
           type="button"
           onClick={() => applyQuickPreset('id-white')}
           className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-            replaceOpts.mode === 'solid' && replaceOpts.solidColor === '#ffffff' && !replaceOpts.shadowEnabled
+            !blurOriginalMode && replaceOpts.mode === 'solid' && replaceOpts.solidColor === '#ffffff' && !replaceOpts.shadowEnabled
               ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
           }`}
@@ -696,29 +1290,58 @@ export function AiBackgroundRemoverWorkbench() {
           type="button"
           onClick={() => applyQuickPreset('ecommerce')}
           className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-            replaceOpts.mode === 'solid' && replaceOpts.shadowEnabled
+            !blurOriginalMode && replaceOpts.mode === 'solid' && replaceOpts.shadowEnabled
               ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
           }`}
         >
           {ui.ecommercePreset}
         </button>
+        <button
+          type="button"
+          onClick={() => applyQuickPreset('blur-bg')}
+          className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+            blurOriginalMode
+              ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+          }`}
+        >
+          {proUi.bgBlurOriginal}
+        </button>
         {hasImage && (
-          <button
-            type="button"
-            onClick={() => {
-              setCompareMode((v) => !v);
-              setBrushMode('none');
-            }}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-              compareMode
-                ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
-            }`}
-          >
-            {compareMode ? <Eye className="h-3 w-3" /> : <SplitSquareHorizontal className="h-3 w-3" />}
-            <span>{compareMode ? ui.resultView : ui.compareView}</span>
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setCompareMode((v) => !v);
+                setBrushMode('none');
+              }}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                compareMode
+                  ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+              }`}
+            >
+              {compareMode ? <Eye className="h-3 w-3" /> : <SplitSquareHorizontal className="h-3 w-3" />}
+              <span>{compareMode ? ui.resultView : ui.compareView}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLoupeEnabled((v) => !v);
+                setBrushMode('none');
+                setCompareMode(false);
+              }}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                loupeEnabled
+                  ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+              }`}
+            >
+              <Search className="h-3 w-3" />
+              <span>{proUi.loupeToggle}</span>
+            </button>
+          </>
         )}
       </QuickShortcutsStrip>
 
@@ -915,22 +1538,39 @@ export function AiBackgroundRemoverWorkbench() {
                     <canvas ref={outputCanvasRef} className="hidden" />
                   </div>
                 ) : (
-                  <canvas
-                    ref={outputCanvasRef}
-                    onPointerDown={handlePointerDown}
-                    onPointerMove={handlePointerMove}
-                    onPointerUp={handlePointerUp}
-                    onPointerLeave={handlePointerUp}
-                    className={`max-h-[520px] max-w-full rounded-xl object-contain shadow-md touch-none ${
-                      rightTab === 'chroma' && brushMode === 'none'
-                        ? 'cursor-crosshair'
-                        : brushMode === 'none'
-                        ? 'cursor-default'
-                        : brushMode === 'keep'
-                        ? 'cursor-cell'
-                        : 'cursor-crosshair'
-                    }`}
-                  />
+                  <div className="relative inline-block max-w-full">
+                    <canvas
+                      ref={outputCanvasRef}
+                      onPointerDown={handlePointerDown}
+                      onPointerMove={handlePointerMove}
+                      onPointerUp={handlePointerUp}
+                      onPointerLeave={handlePointerLeave}
+                      className={`max-h-[520px] max-w-full rounded-xl object-contain shadow-md touch-none ${
+                        rightTab === 'chroma' && brushMode === 'none'
+                          ? 'cursor-crosshair'
+                          : loupeEnabled && brushMode === 'none'
+                          ? 'cursor-none'
+                          : brushMode === 'none'
+                          ? 'cursor-default'
+                          : brushMode === 'keep'
+                          ? 'cursor-cell'
+                          : 'cursor-crosshair'
+                      }`}
+                    />
+                    {loupeEnabled && originalDataUrl && resultDataUrl && (
+                      <BeforeAfterLoupe
+                        visible={loupeState.visible}
+                        x={loupeState.x}
+                        y={loupeState.y}
+                        width={loupeState.w}
+                        height={loupeState.h}
+                        originalSrc={originalDataUrl}
+                        cutoutSrc={resultDataUrl}
+                        originalLabel={ui.originalLabel}
+                        cutoutLabel={ui.cutoutLabel}
+                      />
+                    )}
+                  </div>
                 )}
                 </ZoomPanViewport>
               </div>
@@ -940,6 +1580,11 @@ export function AiBackgroundRemoverWorkbench() {
                   {ui.brushHint}
                 </div>
               )}
+              {loupeEnabled && brushMode === 'none' && !compareMode && (
+                <div className="border-t border-[var(--border-subtle)] bg-[var(--purple-panel)]/40 px-4 py-2 text-[11px] font-medium text-[var(--text-primary)]">
+                  {proUi.loupeHint}
+                </div>
+              )}
             </div>
           </div>
 
@@ -947,13 +1592,14 @@ export function AiBackgroundRemoverWorkbench() {
           <div className="space-y-4 lg:col-span-5">
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
               {/* Control Tabs */}
-              <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl bg-[var(--bg-page)] p-1 sm:grid-cols-4">
+              <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-[var(--bg-page)] p-1 sm:grid-cols-5">
                 {(
                   [
                     { id: 'segment', label: ui.tabSegment, Icon: Scissors },
                     { id: 'chroma', label: p2c.tabLabel, Icon: Wand2 },
                     { id: 'replace', label: ui.tabReplace, Icon: Layers },
                     { id: 'brush', label: ui.tabBrush, Icon: Brush },
+                    { id: 'batch', label: proUi.tabBatch, Icon: FolderKanban },
                   ] as const
                 ).map(({ id, label, Icon }) => (
                   <button
@@ -964,6 +1610,7 @@ export function AiBackgroundRemoverWorkbench() {
                       if (id !== 'brush') setBrushMode('none');
                       else {
                         setCompareMode(false);
+                        setLoupeEnabled(false);
                         if (brushMode === 'none') setBrushMode('erase');
                       }
                       if (id === 'chroma' && srcImageDataRef.current) {
@@ -973,7 +1620,7 @@ export function AiBackgroundRemoverWorkbench() {
                         runSegmentation(settings);
                       }
                     }}
-                    className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-1.5 text-[11px] font-bold transition-colors ${
+                    className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-1 text-[10px] font-bold transition-colors ${
                       rightTab === id
                         ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] shadow-sm'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1183,6 +1830,47 @@ export function AiBackgroundRemoverWorkbench() {
 
               {rightTab === 'segment' && (
                 <div className="space-y-4">
+                  {/* Model Tier Switcher (Fast / Best Edges BiRefNet_lite) */}
+                  <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="inline-flex items-center gap-1.5 font-bold text-[var(--text-primary)]">
+                        <Cpu className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                        {proUi.tierLabel}
+                      </span>
+                      <span className="font-mono-tabular text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        {activeProvider.toUpperCase()}
+                        {modelProbe?.state === 'cached' ? ` · ${proUi.modelCachedBadge}` : ''}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => void handleSelectModelTier('fast')}
+                        className={`rounded-lg border px-2.5 py-2 text-[11px] font-bold transition-colors ${
+                          modelTier === 'fast'
+                            ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {proUi.tierFast}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleSelectModelTier('best-edges')}
+                        className={`rounded-lg border px-2.5 py-2 text-[11px] font-bold transition-colors ${
+                          modelTier === 'best-edges'
+                            ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {proUi.tierBestEdges}
+                      </button>
+                    </div>
+                    <p className="text-[10px] leading-snug text-[var(--text-secondary)]">
+                      {modelTier === 'fast' ? proUi.tierFastHint : proUi.tierBestHint}
+                    </p>
+                  </div>
+
                   {/* Hint Mode */}
                   <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                     {(
@@ -1209,7 +1897,7 @@ export function AiBackgroundRemoverWorkbench() {
                   </div>
 
                   {/* Sliders */}
-                  <div className="space-y-3.5 text-xs">
+                  <div className="space-y-3 text-xs">
                     <div>
                       <div className="mb-1 flex justify-between font-semibold text-[var(--text-primary)]">
                         <span>{ui.sensitivity}</span>
@@ -1226,15 +1914,37 @@ export function AiBackgroundRemoverWorkbench() {
                     </div>
                     <div>
                       <div className="mb-1 flex justify-between font-semibold text-[var(--text-primary)]">
-                        <span>{ui.edgeSmooth}</span>
-                        <span className="font-mono-tabular text-[var(--accent-text)]">{settings.edgeSmoothness} px</span>
+                        <span>{proUi.shiftEdgeLabel}</span>
+                        <span dir="ltr" className="font-mono-tabular text-[var(--accent-text)]">
+                          {hairOpts.shiftEdge > 0 ? `+${hairOpts.shiftEdge}` : hairOpts.shiftEdge} px
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={-12}
+                        max={12}
+                        step={1}
+                        value={hairOpts.shiftEdge}
+                        onChange={(e) =>
+                          setHairOpts((prev) => ({ ...prev, shiftEdge: Number(e.target.value) }))
+                        }
+                        className="w-full accent-[var(--btn-primary)]"
+                      />
+                    </div>
+                    <div>
+                      <div className="mb-1 flex justify-between font-semibold text-[var(--text-primary)]">
+                        <span>{proUi.featherLabel}</span>
+                        <span dir="ltr" className="font-mono-tabular text-[var(--accent-text)]">{hairOpts.feather} px</span>
                       </div>
                       <input
                         type="range"
                         min={0}
-                        max={8}
-                        value={settings.edgeSmoothness}
-                        onChange={(e) => updateSegmentSetting('edgeSmoothness', Number(e.target.value))}
+                        max={10}
+                        step={0.5}
+                        value={hairOpts.feather}
+                        onChange={(e) =>
+                          setHairOpts((prev) => ({ ...prev, feather: Number(e.target.value) }))
+                        }
                         className="w-full accent-[var(--btn-primary)]"
                       />
                     </div>
@@ -1267,6 +1977,23 @@ export function AiBackgroundRemoverWorkbench() {
                       />
                     </div>
 
+                    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3 font-medium text-[var(--text-primary)]">
+                      <input
+                        type="checkbox"
+                        checked={hairOpts.alphaMatting}
+                        onChange={(e) =>
+                          setHairOpts((prev) => ({ ...prev, alphaMatting: e.target.checked }))
+                        }
+                        className="mt-0.5 h-4 w-4 accent-[var(--btn-primary)]"
+                      />
+                      <span className="space-y-0.5">
+                        <span className="block font-semibold">{proUi.alphaMattingLabel}</span>
+                        <span className="block text-[10px] text-[var(--text-secondary)]">
+                          {proUi.alphaMattingHint}
+                        </span>
+                      </span>
+                    </label>
+
                     <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3 font-medium text-[var(--text-primary)]">
                       <input
                         type="checkbox"
@@ -1282,22 +2009,30 @@ export function AiBackgroundRemoverWorkbench() {
 
               {rightTab === 'replace' && (
                 <div className="space-y-4">
-                  {/* Mode buttons */}
-                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  {/* Mode buttons (including portrait-style Blur Original backdrop) */}
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
                     {(
                       [
                         { id: 'transparent', label: ui.bgTransparent },
                         { id: 'solid', label: ui.bgSolid },
                         { id: 'gradient', label: ui.bgGradient },
+                        { id: 'blur-bg', label: proUi.bgBlurOriginal },
                         { id: 'image', label: ui.bgImage },
-                      ] as Array<{ id: BgReplaceMode; label: string }>
+                      ] as Array<{ id: StudioBgMode; label: string }>
                     ).map((m) => (
                       <button
                         key={m.id}
                         type="button"
-                        onClick={() => setReplaceOpts((prev) => ({ ...prev, mode: m.id }))}
-                        className={`rounded-lg border px-2 py-2 text-[11px] font-bold transition-colors ${
-                          replaceOpts.mode === m.id
+                        onClick={() => {
+                          if (m.id === 'blur-bg') {
+                            setBlurOriginalMode(true);
+                          } else {
+                            setBlurOriginalMode(false);
+                            setReplaceOpts((prev) => ({ ...prev, mode: m.id as BgReplaceMode }));
+                          }
+                        }}
+                        className={`rounded-lg border px-1.5 py-2 text-[10px] font-bold transition-colors ${
+                          studioBgMode === m.id
                             ? 'border-[var(--btn-primary)] bg-[var(--purple-panel)] text-[var(--accent-text)]'
                             : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                         }`}
@@ -1307,7 +2042,28 @@ export function AiBackgroundRemoverWorkbench() {
                     ))}
                   </div>
 
-                  {replaceOpts.mode === 'solid' && (
+                  {blurOriginalMode && (
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-3 text-xs">
+                      <div className="mb-1 flex justify-between font-semibold text-[var(--text-primary)]">
+                        <span>{proUi.blurBgStrength}</span>
+                        <span dir="ltr" className="font-mono-tabular text-[var(--accent-text)]">
+                          {studioOpts.blurBgStrength} px
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={4}
+                        max={40}
+                        value={studioOpts.blurBgStrength}
+                        onChange={(e) =>
+                          setStudioOpts((prev) => ({ ...prev, blurBgStrength: Number(e.target.value) }))
+                        }
+                        className="w-full accent-[var(--btn-primary)]"
+                      />
+                    </div>
+                  )}
+
+                  {!blurOriginalMode && replaceOpts.mode === 'solid' && (
                     <div className="space-y-3">
                       <div className="grid grid-cols-4 gap-2">
                         {SOLID_BG_PRESETS.map((p) => (
@@ -1341,7 +2097,7 @@ export function AiBackgroundRemoverWorkbench() {
                     </div>
                   )}
 
-                  {replaceOpts.mode === 'gradient' && (
+                  {!blurOriginalMode && replaceOpts.mode === 'gradient' && (
                     <div className="space-y-3">
                       <div className="grid grid-cols-3 gap-2">
                         {GRADIENT_BG_PRESETS.map((g) => (
@@ -1411,7 +2167,7 @@ export function AiBackgroundRemoverWorkbench() {
                     </div>
                   )}
 
-                  {replaceOpts.mode === 'image' && (
+                  {!blurOriginalMode && replaceOpts.mode === 'image' && (
                     <div className="space-y-3">
                       <button
                         type="button"
@@ -1447,8 +2203,95 @@ export function AiBackgroundRemoverWorkbench() {
                     </div>
                   )}
 
-                  {/* Drop Shadow */}
-                  <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-3 text-xs">
+                  {/* Studio Contact Shadow, Drop Shadow & Light-Color Harmonization */}
+                  <div className="space-y-3 border-t border-[var(--border-subtle)] pt-3 text-xs">
+                    <label className="flex cursor-pointer items-center gap-2.5 font-semibold text-[var(--text-primary)]">
+                      <input
+                        type="checkbox"
+                        checked={studioOpts.contactShadow}
+                        onChange={(e) =>
+                          setStudioOpts((prev) => ({ ...prev, contactShadow: e.target.checked }))
+                        }
+                        className="h-4 w-4 accent-[var(--btn-primary)]"
+                      />
+                      <span>{proUi.contactShadowToggle}</span>
+                    </label>
+                    {studioOpts.contactShadow && (
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <div className="mb-1 flex justify-between text-[11px] font-medium text-[var(--text-secondary)]">
+                            <span>{proUi.contactShadowOpacity}</span>
+                            <span className="font-mono-tabular">{studioOpts.contactShadowOpacity}%</span>
+                          </div>
+                          <input
+                            type="range"
+                            min={10}
+                            max={85}
+                            value={studioOpts.contactShadowOpacity}
+                            onChange={(e) =>
+                              setStudioOpts((prev) => ({
+                                ...prev,
+                                contactShadowOpacity: Number(e.target.value),
+                              }))
+                            }
+                            className="w-full accent-[var(--btn-primary)]"
+                          />
+                        </div>
+                        <div>
+                          <div className="mb-1 flex justify-between text-[11px] font-medium text-[var(--text-secondary)]">
+                            <span>{proUi.contactShadowBlur}</span>
+                            <span className="font-mono-tabular">{studioOpts.contactShadowBlur} px</span>
+                          </div>
+                          <input
+                            type="range"
+                            min={6}
+                            max={50}
+                            value={studioOpts.contactShadowBlur}
+                            onChange={(e) =>
+                              setStudioOpts((prev) => ({
+                                ...prev,
+                                contactShadowBlur: Number(e.target.value),
+                              }))
+                            }
+                            className="w-full accent-[var(--btn-primary)]"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <label className="flex cursor-pointer items-center gap-2.5 font-semibold text-[var(--text-primary)]">
+                      <input
+                        type="checkbox"
+                        checked={studioOpts.harmonizeEnabled}
+                        onChange={(e) =>
+                          setStudioOpts((prev) => ({ ...prev, harmonizeEnabled: e.target.checked }))
+                        }
+                        className="h-4 w-4 accent-[var(--btn-primary)]"
+                      />
+                      <span>{proUi.harmonizeToggle}</span>
+                    </label>
+                    {studioOpts.harmonizeEnabled && (
+                      <div>
+                        <div className="mb-1 flex justify-between text-[11px] font-medium text-[var(--text-secondary)]">
+                          <span>{proUi.harmonizeStrength}</span>
+                          <span className="font-mono-tabular">{studioOpts.harmonizeStrength}%</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={5}
+                          max={90}
+                          value={studioOpts.harmonizeStrength}
+                          onChange={(e) =>
+                            setStudioOpts((prev) => ({
+                              ...prev,
+                              harmonizeStrength: Number(e.target.value),
+                            }))
+                          }
+                          className="w-full accent-[var(--btn-primary)]"
+                        />
+                      </div>
+                    )}
+
                     <label className="flex cursor-pointer items-center gap-2.5 font-semibold text-[var(--text-primary)]">
                       <input
                         type="checkbox"
@@ -1569,10 +2412,45 @@ export function AiBackgroundRemoverWorkbench() {
                   </div>
                 </div>
               )}
+
+              {rightTab === 'batch' && (
+                <BatchQueuePanel
+                  ui={proUi}
+                  items={batchItems}
+                  isRunning={isBatchRunning}
+                  isZipping={isZipping}
+                  exportFormat={exportFormat}
+                  exportScale={exportScale}
+                  onAddFiles={handleAddBatchFiles}
+                  onStart={() => void handleStartBatch()}
+                  onCancel={() => batchAbortRef.current?.abort()}
+                  onClear={handleClearBatch}
+                  onRemoveItem={handleRemoveBatchItem}
+                  onRetryItem={handleRetryBatchItem}
+                  onDownloadZip={() => void handleDownloadBatchZip()}
+                />
+              )}
             </div>
           </div>
         </div>
       )}
+
+      <ModelConsentModal
+        open={consentOpen}
+        isRtl={isRtl}
+        ui={proUi}
+        probe={modelProbe}
+        phase={consentPhase}
+        progress={downloadProgress}
+        errorText={consentError}
+        onConfirmDownload={() => void handleConfirmDownloadModel()}
+        onCancel={handleCancelConsent}
+        onUseFast={() => {
+          setModelTier('fast');
+          setConsentOpen(false);
+        }}
+        onClearCache={() => void handleClearModelCache()}
+      />
     </div>
   );
 }
