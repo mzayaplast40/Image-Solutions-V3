@@ -667,7 +667,7 @@ async function startServer() {
 
   const downloadsDir = path.resolve(__dirname, 'public', 'downloads');
   app.use(
-    '/downloads',
+    ['/downloads', '/tools/downloads'],
     express.static(downloadsDir, {
       setHeaders: (res, filePath) => {
         if (filePath.endsWith('.zip')) {
@@ -679,13 +679,13 @@ async function startServer() {
   );
 
   // Serve local Tesseract worker, WASM core, and bundled ara/eng traineddata for zero-latency offline OCR
-  app.get('/tesseract/worker.min.js', (_req, res) => {
+  app.get(['/tesseract/worker.min.js', '/tools/tesseract/worker.min.js'], (_req, res) => {
     res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=86400');
     res.sendFile(path.resolve(__dirname, 'node_modules/tesseract.js/dist/worker.min.js'));
   });
   app.use(
-    '/tesseract/core',
+    ['/tesseract/core', '/tools/tesseract/core'],
     express.static(path.resolve(__dirname, 'node_modules/tesseract.js-core'), {
       maxAge: '1d',
       setHeaders: (res, filePath) => {
@@ -695,20 +695,20 @@ async function startServer() {
       },
     })
   );
-  app.get('/tesseract/lang/ara.traineddata.gz', (_req, res) => {
+  app.get(['/tesseract/lang/ara.traineddata.gz', '/tools/tesseract/lang/ara.traineddata.gz'], (_req, res) => {
     res.setHeader('Content-Type', 'application/octet-stream');
     res.setHeader('Cache-Control', 'public, max-age=604800');
     res.sendFile(
       path.resolve(__dirname, 'node_modules/@tesseract.js-data/ara/4.0.0_best_int/ara.traineddata.gz')
     );
   });
-  app.get('/tesseract/lang/eng.traineddata.gz', (_req, res) => {
+  app.get(['/tesseract/lang/eng.traineddata.gz', '/tools/tesseract/lang/eng.traineddata.gz'], (_req, res) => {
     res.setHeader('Content-Type', 'application/octet-stream');
     res.setHeader('Cache-Control', 'public, max-age=604800');
     res.sendFile(path.resolve(__dirname, 'node_modules/@tesseract.js-data/eng/4.0.0/eng.traineddata.gz'));
   });
 
-  app.get('/sw.js', (_req, res) => {
+  app.get(['/sw.js', '/tools/sw.js'], (_req, res) => {
     const swProdPath = path.resolve(__dirname, 'dist', 'sw.js');
     const swPublicPath = path.resolve(__dirname, 'public', 'sw.js');
     const swPath = process.env.NODE_ENV === 'production' && fs.existsSync(swProdPath) ? swProdPath : swPublicPath;
@@ -718,7 +718,7 @@ async function startServer() {
     res.sendFile(swPath);
   });
 
-  app.get(['/manifest.json', '/manifest.webmanifest'], (_req, res) => {
+  app.get(['/manifest.json', '/manifest.webmanifest', '/tools/manifest.json', '/tools/manifest.webmanifest'], (_req, res) => {
     const mfProdPath = path.resolve(__dirname, 'dist', 'manifest.json');
     const mfPublicPath = path.resolve(__dirname, 'public', 'manifest.json');
     const mfPath = process.env.NODE_ENV === 'production' && fs.existsSync(mfProdPath) ? mfProdPath : mfPublicPath;
@@ -727,19 +727,19 @@ async function startServer() {
     res.sendFile(mfPath);
   });
 
-  app.get('/robots.txt', (req, res) => {
+  app.get(['/robots.txt', '/tools/robots.txt'], (req, res) => {
     const origin = getPublicOrigin(req);
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.type('text/plain; charset=utf-8').send(buildRobotsTxt(origin));
   });
 
-  app.get('/sitemap.xml', (req, res) => {
+  app.get(['/sitemap.xml', '/tools/sitemap.xml'], (req, res) => {
     const origin = getPublicOrigin(req);
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.type('application/xml; charset=utf-8').send(buildSitemapXml(origin));
   });
 
-  app.get('/llms.txt', (req, res) => {
+  app.get(['/llms.txt', '/tools/llms.txt'], (req, res) => {
     const origin = getPublicOrigin(req);
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.type('text/plain; charset=utf-8').send(buildLlmsTxt(origin));
@@ -926,6 +926,7 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
+    app.use('/tools', express.static(distDir));
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       if (fs.existsSync(distIndexHtml)) {

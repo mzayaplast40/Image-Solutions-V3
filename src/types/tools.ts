@@ -206,7 +206,8 @@ export interface ToolDefinition {
     | 'face-plate-anonymizer'
     | 'long-screenshot-stitcher'
     | 'image-to-svg-vectorizer'
-    | 'photo-3d-parallax-depth';
+    | 'photo-3d-parallax-depth'
+    | 'pitch-deck-generator';
   stepsAr: string[];
   stepsEn: string[];
   featuresAr: string[];

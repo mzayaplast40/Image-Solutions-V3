@@ -11,15 +11,14 @@ const CACHE_ENGINES = `image-solutions-engines-${CACHE_VERSION}`;
 const ACTIVE_CACHES = new Set([CACHE_SHELL, CACHE_RUNTIME, CACHE_FONTS, CACHE_ENGINES]);
 
 const APP_SHELL_URLS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/manifest.webmanifest',
-  '/favicon.svg',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/pwa-maskable-512x512.png',
-  '/apple-touch-icon.png',
+  './',
+  './index.html',
+  './manifest.json',
+  './favicon.svg',
+  './pwa-192x192.png',
+  './pwa-512x512.png',
+  './pwa-maskable-512x512.png',
+  './apple-touch-icon.png',
 ];
 
 const IMMUTABLE_ASSET_RE =
@@ -29,7 +28,7 @@ const STATIC_ASSET_RE =
 
 function extractHtmlAssets(html) {
   const urls = new Set();
-  const attrRe = /(?:src|href)=["'](\/assets\/[^"'?#]+(?:\.(?:js|mjs|css|woff2?|wasm)))["']/gi;
+  const attrRe = /(?:src|href)=["'](\/(?:tools\/)?assets\/[^"'?#]+(?:\.(?:js|mjs|css|woff2?|wasm)))["']/gi;
   let match;
   while ((match = attrRe.exec(html)) !== null) {
     urls.add(match[1]);
@@ -49,7 +48,7 @@ self.addEventListener('install', (event) => {
           APP_SHELL_URLS.map(async (url) => {
             const response = await fetch(new Request(url, { cache: 'reload' }));
             if (response.ok) {
-              if (url === '/' || url === '/index.html') {
+              if (url === './' || url === './index.html' || url === '/' || url === '/index.html') {
                 const cloneForParse = response.clone();
                 try {
                   const html = await cloneForParse.text();
@@ -178,15 +177,15 @@ async function networkFirstNavigation(request) {
   try {
     const response = await fetch(request);
     if (response && response.ok) {
-      shellCache.put('/index.html', response.clone()).catch(() => {});
+      shellCache.put('./index.html', response.clone()).catch(() => {});
     }
     return response;
   } catch {
     const cachedRoute = await shellCache.match(request);
     if (cachedRoute) return cachedRoute;
-    const cachedIndex = await shellCache.match('/index.html');
+    const cachedIndex = await shellCache.match('./index.html');
     if (cachedIndex) return cachedIndex;
-    const cachedRoot = await shellCache.match('/');
+    const cachedRoot = await shellCache.match('./');
     if (cachedRoot) return cachedRoot;
 
     return new Response(
@@ -209,19 +208,21 @@ self.addEventListener('fetch', (event) => {
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
+  const appPath = url.pathname.startsWith('/tools/') ? url.pathname.slice(6) : url.pathname;
+
   // Bypass Vite dev-server internals, HMR pings, and unbundled dev source modules
   if (
-    url.pathname.startsWith('/@') ||
-    url.pathname.startsWith('/__vite') ||
+    appPath.startsWith('/@') ||
+    appPath.startsWith('/__vite') ||
     url.pathname.includes('node_modules/.vite') ||
-    (url.pathname.startsWith('/src/') && !url.pathname.startsWith('/src/assets/')) ||
+    (appPath.startsWith('/src/') && !appPath.startsWith('/src/assets/')) ||
     url.searchParams.has('t')
   ) {
     return;
   }
 
   // Never cache server API routes or dynamic hosted images
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/i/')) {
+  if (appPath.startsWith('/api/') || appPath.startsWith('/i/')) {
     event.respondWith(
       fetch(request).catch(
         () =>
@@ -262,7 +263,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Local OCR worker, WASM core & traineddata for offline OCR
-  if (url.pathname.startsWith('/tesseract/')) {
+  if (appPath.startsWith('/tesseract/')) {
     event.respondWith(cacheFirst(request, CACHE_ENGINES));
     return;
   }
@@ -274,7 +275,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Other same-origin static assets (manifest, icons, CSS, unbundled src/assets, chunks)
-  if (STATIC_ASSET_RE.test(url.pathname) || url.pathname.startsWith('/src/assets/')) {
+  if (STATIC_ASSET_RE.test(url.pathname) || appPath.startsWith('/src/assets/')) {
     event.respondWith(staleWhileRevalidate(request, CACHE_RUNTIME));
   }
 });

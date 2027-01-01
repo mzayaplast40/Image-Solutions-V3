@@ -1,6 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Clock, FileSpreadsheet, FileText, FolderKanban, Image, Star, Type, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Crown,
+  FileSpreadsheet,
+  FileText,
+  FolderKanban,
+  Image,
+  Presentation,
+  Star,
+  Type,
+  X,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import { GlobalDropOverlay } from '../components/home/GlobalDropOverlay.tsx';
 import { HeroPrismBackdrop } from '../components/home/HeroPrismBackdrop.tsx';
@@ -13,6 +27,7 @@ import { ToolCard } from '../components/tools/ToolCard.tsx';
 import { getToolSeoHref } from '../config/seo-tools-config.ts';
 import { AdSlot } from '../components/ads/AdSlot.tsx';
 import { getLocalizedSection, isRtlLanguage } from '../i18n/languages.ts';
+import { FLAGSHIP_SPOTLIGHT_STRINGS } from '../i18n/pitchDeckStrings.ts';
 import {
   getLocalizedCategory,
   getLocalizedTool,
@@ -36,6 +51,7 @@ const SECTION_ICONS = {
 const INITIAL_VISIBLE_COUNT = 32;
 
 const FEATURED_TOOL_ORDER = [
+  'pitch-deck-generator',
   'favicon-app-icon-generator',
   'color-blindness-simulator',
   'pdf-assets-extractor',
@@ -233,6 +249,10 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
   };
 
   const ArrowIcon = isRtlLanguage(lang) ? ArrowLeft : ArrowRight;
+  const spotlight = FLAGSHIP_SPOTLIGHT_STRINGS[lang] || FLAGSHIP_SPOTLIGHT_STRINGS.en;
+  const pitchDeckTool = toolById.get('pitch-deck-generator');
+  const excelStudioTool = toolById.get('excel-table-studio');
+  const wordPdfTool = toolById.get('word-pdf-converter');
 
   return (
     <div>
@@ -406,6 +426,142 @@ export function HomePage({ forcedLang }: HomePageProps = {}) {
                 </div>
               </div>
             )}
+          </div>
+        </section>
+      )}
+
+      {/* Flagship Enterprise Suites Spotlight */}
+      {pitchDeckTool && (
+        <section
+          aria-labelledby="flagship-suites-heading"
+          className="mx-auto max-w-[1280px] px-4 pt-12 md:px-8"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--nav-hover-gold)]">
+                <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{spotlight.badge}</span>
+              </p>
+              <h2
+                id="flagship-suites-heading"
+                className="mt-1 text-2xl font-bold text-[var(--text-primary)] md:text-3xl"
+              >
+                {spotlight.sectionTitle}
+              </h2>
+              <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)] md:text-base">
+                {spotlight.sectionSubtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* Pinned Flagship Card: Pitch Deck & Presentation Generator */}
+            <Link
+              to={getToolSeoHref(pitchDeckTool, forcedLang)}
+              onPointerEnter={() => { void loadToolPage(); }}
+              onFocus={() => { void loadToolPage(); }}
+              className="section-card-glow group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-amber-500/40 bg-gradient-to-br from-[#0B0F19] via-[#131829] to-[#1D160B] p-6 sm:p-7 text-slate-50 shadow-lg transition hover:border-amber-400/75 lg:col-span-7"
+            >
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-400/15 text-amber-300">
+                    <Presentation className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <span className="rounded-lg border border-amber-400/50 bg-amber-400/15 px-3 py-1 font-mono text-[11px] font-extrabold tracking-wider text-amber-300">
+                    {spotlight.newProBadge}
+                  </span>
+                </div>
+
+                <h3 className="mt-5 text-xl font-bold tracking-tight text-white sm:text-2xl">
+                  {spotlight.pitchDeckTitle}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
+                  {spotlight.pitchDeckDesc}
+                </p>
+
+                <ul className="mt-5 space-y-2">
+                  {spotlight.pitchDeckHighlights.map((item) => (
+                    <li key={item} className="flex items-center gap-2.5 text-xs font-medium text-amber-100/90 sm:text-sm">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
+                <span className="font-mono text-xs font-semibold text-slate-300">
+                  PPTX · HTML · 16L RTL
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-xs font-extrabold text-slate-950 transition group-hover:bg-amber-300">
+                  <span>{spotlight.launchCta}</span>
+                  <ArrowIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </div>
+            </Link>
+
+            {/* Companion Enterprise Suites */}
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+              {excelStudioTool && (
+                <Link
+                  to={getToolSeoHref(excelStudioTool, forcedLang)}
+                  onPointerEnter={() => { void loadToolPage(); }}
+                  onFocus={() => { void loadToolPage(); }}
+                  className="section-card-glow group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition hover:border-[var(--btn-primary)]/60 hover:bg-[var(--bg-elevated)]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500">
+                        <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-text)]">
+                        {spotlight.proBadge}
+                      </span>
+                    </div>
+                    <h3 className="mt-3.5 text-base font-bold text-[var(--text-primary)]">
+                      {spotlight.excelSuiteTitle}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {spotlight.excelSuiteDesc}
+                    </p>
+                  </div>
+                  <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-text)]">
+                    <span>{spotlight.launchCta}</span>
+                    <ArrowIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </div>
+                </Link>
+              )}
+
+              {wordPdfTool && (
+                <Link
+                  to={getToolSeoHref(wordPdfTool, forcedLang)}
+                  onPointerEnter={() => { void loadToolPage(); }}
+                  onFocus={() => { void loadToolPage(); }}
+                  className="section-card-glow group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition hover:border-[var(--btn-primary)]/60 hover:bg-[var(--bg-elevated)]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--purple-panel)] text-[var(--accent-text)]">
+                        <FileText className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-text)]">
+                        {spotlight.proBadge}
+                      </span>
+                    </div>
+                    <h3 className="mt-3.5 text-base font-bold text-[var(--text-primary)]">
+                      {spotlight.wordPdfTitle}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {spotlight.wordPdfDesc}
+                    </p>
+                  </div>
+                  <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-text)]">
+                    <span>{spotlight.launchCta}</span>
+                    <ArrowIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </div>
+                </Link>
+              )}
+            </div>
           </div>
         </section>
       )}

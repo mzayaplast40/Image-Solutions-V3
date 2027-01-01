@@ -162,15 +162,26 @@ const APP_ROUTES = (
         element={<ToolPage forcedLang={code} />}
       />
     ))}
+    {(['image', 'pdf', 'file', 'text', 'excel', 'color-design'] as const).map((secId) => (
+      <Route key={`sec-tool-${secId}`} path={`/${secId}/:slug`} element={<ToolPage />} />
+    ))}
     <Route path="/:slug" element={<ToolPage />} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </>
 );
 
+function resolveRouterBasename(): string {
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/tools')) {
+    return '/tools';
+  }
+  return '/';
+}
+
 export default function App() {
+  const routerBasename = resolveRouterBasename();
   return (
     <AppProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={routerBasename}>
         <NavigationManager />
         <div className="flex min-h-screen flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
           <Header />

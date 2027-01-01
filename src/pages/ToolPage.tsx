@@ -242,6 +242,9 @@ const BulkTextTransformerWorkbench = lazy(() =>
 const ProQrScannerWorkbench = lazy(() =>
   import('../components/workspace/ProQrScannerWorkbench.tsx').then((m) => ({ default: m.ProQrScannerWorkbench }))
 );
+const PitchDeckGeneratorWorkbench = lazy(() =>
+  import('../components/workspace/PitchDeckGeneratorWorkbench.tsx').then((m) => ({ default: m.PitchDeckGeneratorWorkbench }))
+);
 const AiBackgroundRemoverWorkbench = lazy(() =>
   import('../components/workspace/AiBackgroundRemoverWorkbench.tsx').then((m) => ({ default: m.AiBackgroundRemoverWorkbench }))
 );
@@ -1141,6 +1144,10 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
       return <BarcodeGenScannerWorkbench />;
     }
 
+    if (tool.workbenchMode === 'pitch-deck-generator') {
+      return <PitchDeckGeneratorWorkbench />;
+    }
+
     if (tool.workbenchMode === 'ai-background-remover') {
       return <AiBackgroundRemoverWorkbench />;
     }
@@ -1767,7 +1774,8 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
               tool.id === 'pdf-assets-extractor' ||
               tool.id === 'password-generator-analyzer' ||
               tool.id === 'favicon-app-icon-generator' ||
-              tool.id === 'color-blindness-simulator'
+              tool.id === 'color-blindness-simulator' ||
+              tool.id === 'pitch-deck-generator'
             }
           >
             {renderWorkspace()}

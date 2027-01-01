@@ -15,7 +15,7 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
     });
 
     navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
+      .register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
       .then((registration) => {
         registration.update().catch(() => {});
         registration.addEventListener('updatefound', () => {
