@@ -15,6 +15,8 @@ import {
 } from '../i18n/languages.ts';
 import { getLocalizedTool } from '../i18n/toolCatalogTranslations.ts';
 import { PHASE3_STRINGS } from '../i18n/phase3ViralAndSeoStrings.ts';
+import { DIAGRAM_STUDIO_SEO_BY_LANG } from '../i18n/diagramStudioStrings.ts';
+import { AI_CAPTION_STUDIO_SEO } from '../i18n/aiCaptionStudioStrings.ts';
 import type { Language, SectionDefinition, ToolDefinition } from '../types/tools.ts';
 
 export type HreflangPaths = Record<Language, string> & {
@@ -177,15 +179,27 @@ export function buildToolStructuredData(
         ? seoConfig.ar
         : seoConfig.en
       : null;
+  const diagramSeo = tool.id === 'diagram-studio' ? DIAGRAM_STUDIO_SEO_BY_LANG[lang] : undefined;
+  const captionSeo = tool.id === 'ai-caption-studio' ? AI_CAPTION_STUDIO_SEO[lang] : undefined;
   const locTool = getLocalizedTool(tool, lang);
-  const toolLabel = seoLocale ? seoLocale.h1 : locTool.name;
-  const description = seoLocale
-    ? seoLocale.description
-    : lang === 'ar'
-    ? tool.longDescAr
-    : lang === 'en'
-    ? tool.longDescEn
-    : locTool.shortDesc;
+  const toolLabel = captionSeo
+    ? captionSeo.h1
+    : diagramSeo
+      ? diagramSeo.h1
+      : seoLocale
+        ? seoLocale.h1
+        : locTool.name;
+  const description = captionSeo
+    ? captionSeo.metaDescription
+    : diagramSeo
+      ? diagramSeo.description
+      : seoLocale
+        ? seoLocale.description
+        : lang === 'ar'
+          ? tool.longDescAr
+          : lang === 'en'
+            ? tool.longDescEn
+            : locTool.shortDesc;
 
   const localizedFaqs =
     seoLocale && seoLocale.faqs.length > 0
@@ -276,8 +290,9 @@ export function buildToolStructuredData(
   }
 
   // Emit HowTo schema across all 16 languages matching the visible numbered steps.
-  const howToSteps =
-    seoLocale && seoLocale.steps.length > 0
+  const howToSteps = diagramSeo
+    ? diagramSeo.steps
+    : seoLocale && seoLocale.steps.length > 0
       ? seoLocale.steps
       : lang === 'ar'
         ? tool.stepsAr

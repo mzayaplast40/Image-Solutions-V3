@@ -245,6 +245,12 @@ const ProQrScannerWorkbench = lazy(() =>
 const PitchDeckGeneratorWorkbench = lazy(() =>
   import('../components/workspace/PitchDeckGeneratorWorkbench.tsx').then((m) => ({ default: m.PitchDeckGeneratorWorkbench }))
 );
+const DiagramStudioWorkbench = lazy(() =>
+  import('../tools/diagram-studio/DiagramStudioWorkbench.tsx').then((m) => ({ default: m.DiagramStudioWorkbench }))
+);
+const AiCaptionStudioWorkbench = lazy(() =>
+  import('../tools/ai-caption-studio/AiCaptionStudioWorkbench.tsx').then((m) => ({ default: m.AiCaptionStudioWorkbench }))
+);
 const AiBackgroundRemoverWorkbench = lazy(() =>
   import('../components/workspace/AiBackgroundRemoverWorkbench.tsx').then((m) => ({ default: m.AiBackgroundRemoverWorkbench }))
 );
@@ -523,8 +529,10 @@ import {
 } from '../config/seo-tools-config.ts';
 import { AdSlot } from '../components/ads/AdSlot.tsx';
 import { isAdExcludedTool } from '../config/adsConfig.ts';
-import { getLocalizedSection } from '../i18n/languages.ts';
+import { getLocalizedSection, isRtlLanguage } from '../i18n/languages.ts';
 import { getLocalizedTool, TOOL_STATUS_LABELS } from '../i18n/toolCatalogTranslations.ts';
+import { DIAGRAM_STUDIO_SEO_BY_LANG } from '../i18n/diagramStudioStrings.ts';
+import { AI_CAPTION_STUDIO_SEO } from '../i18n/aiCaptionStudioStrings.ts';
 import { applyPageSeo, buildToolStructuredData } from '../lib/seo.ts';
 import { SECTIONS, TOOLS, getToolBySlug } from '../registry/tools.ts';
 import type { Language } from '../types/tools.ts';
@@ -607,25 +615,36 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
         : `/tools/${tool.section}/${tool.slug}`;
 
       const locTool = getLocalizedTool(tool, effectiveLang);
-      const pageTitle =
-        effectiveLang === 'ar' || effectiveLang === 'en'
-          ? seoLocale
-            ? seoLocale.title
-            : t(tool.seo.titleAr, tool.seo.titleEn)
-          : `${locTool.name} | ${ui.brandTitle}`;
-      const pageDescription =
-        effectiveLang === 'ar' || effectiveLang === 'en'
-          ? seoLocale
-            ? seoLocale.description
-            : t(tool.seo.descriptionAr, tool.seo.descriptionEn)
-          : `${locTool.shortDesc} — ${locTool.engineLabel}. ${ui.inputFormats}: ${tool.supportedInputFormats.join(', ')}.`;
+      const diagramSeo = tool.id === 'diagram-studio' ? DIAGRAM_STUDIO_SEO_BY_LANG[effectiveLang] : undefined;
+      const captionSeo = tool.id === 'ai-caption-studio' ? AI_CAPTION_STUDIO_SEO[effectiveLang] : undefined;
+      const pageTitle = captionSeo
+        ? captionSeo.title
+        : diagramSeo
+          ? diagramSeo.title
+          : effectiveLang === 'ar' || effectiveLang === 'en'
+            ? seoLocale
+              ? seoLocale.title
+              : t(tool.seo.titleAr, tool.seo.titleEn)
+            : `${locTool.name} | ${ui.brandTitle}`;
+      const pageDescription = captionSeo
+        ? captionSeo.metaDescription
+        : diagramSeo
+          ? diagramSeo.description
+          : effectiveLang === 'ar' || effectiveLang === 'en'
+            ? seoLocale
+              ? seoLocale.description
+              : t(tool.seo.descriptionAr, tool.seo.descriptionEn)
+            : `${locTool.shortDesc} — ${locTool.engineLabel}. ${ui.inputFormats}: ${tool.supportedInputFormats.join(', ')}.`;
 
-      const pageKeywords =
-        effectiveLang === 'ar' || effectiveLang === 'en'
-          ? seoLocale
-            ? seoLocale.keywords
-            : undefined
-          : [locTool.name, locTool.category, ui.brandTitle];
+      const pageKeywords = captionSeo
+        ? captionSeo.keywords
+        : diagramSeo
+          ? diagramSeo.keywords
+          : effectiveLang === 'ar' || effectiveLang === 'en'
+            ? seoLocale
+              ? seoLocale.keywords
+              : undefined
+            : [locTool.name, locTool.category, ui.brandTitle];
 
       applyPageSeo({
         title: pageTitle,
@@ -1146,6 +1165,14 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
 
     if (tool.workbenchMode === 'pitch-deck-generator') {
       return <PitchDeckGeneratorWorkbench />;
+    }
+
+    if (tool.workbenchMode === 'diagram-studio') {
+      return <DiagramStudioWorkbench lang={lang} />;
+    }
+
+    if (tool.workbenchMode === 'ai-caption-studio') {
+      return <AiCaptionStudioWorkbench lang={lang} isRtl={isRtlLanguage(lang)} />;
     }
 
     if (tool.workbenchMode === 'ai-background-remover') {
@@ -1775,7 +1802,9 @@ export function ToolPage({ forcedLang }: ToolPageProps = {}) {
               tool.id === 'password-generator-analyzer' ||
               tool.id === 'favicon-app-icon-generator' ||
               tool.id === 'color-blindness-simulator' ||
-              tool.id === 'pitch-deck-generator'
+              tool.id === 'pitch-deck-generator' ||
+              tool.id === 'diagram-studio' ||
+              tool.id === 'ai-caption-studio'
             }
           >
             {renderWorkspace()}

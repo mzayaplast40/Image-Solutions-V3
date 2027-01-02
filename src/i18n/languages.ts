@@ -27,6 +27,8 @@ import { INFINITE_ZOOM_FAQS_BY_LANG } from './infiniteZoomStrings.ts';
 import { WEBSITE_IMAGE_ANALYZER_FAQS_BY_LANG } from './websiteImageAnalyzerStrings.ts';
 import { ECOMMERCE_STUDIO_FAQS_BY_LANG } from './ecommerceStudioStrings.ts';
 import { REMOVE_OBJECT_FAQS_BY_LANG, UPSCALE_IMAGE_FAQS_BY_LANG } from './stageI9Strings.ts';
+import { DIAGRAM_STUDIO_FAQS_BY_LANG } from './diagramStudioStrings.ts';
+import { AI_CAPTION_STUDIO_SEO } from './aiCaptionStudioStrings.ts';
 import { getLocalizedTool } from './toolCatalogTranslations.ts';
 import { getToolsBySection } from '../registry/tools.ts';
 
@@ -1409,6 +1411,15 @@ export function buildLocalizedToolFaqs(
   }
   if (tool.id === 'ecommerce-product-photo-studio' && ECOMMERCE_STUDIO_FAQS_BY_LANG[lang]) {
     return ECOMMERCE_STUDIO_FAQS_BY_LANG[lang]!;
+  }
+  if (tool.id === 'diagram-studio' && DIAGRAM_STUDIO_FAQS_BY_LANG[lang]) {
+    return DIAGRAM_STUDIO_FAQS_BY_LANG[lang];
+  }
+  if (tool.id === 'ai-caption-studio' && AI_CAPTION_STUDIO_SEO[lang]) {
+    return AI_CAPTION_STUDIO_SEO[lang].faqs.map((item) => ({
+      question: item.q,
+      answer: item.a,
+    }));
   }
   const inFmt = tool.supportedInputFormats.join(', ');
   const outFmt = tool.supportedOutputFormats.join(', ');

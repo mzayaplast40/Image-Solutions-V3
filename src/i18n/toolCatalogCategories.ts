@@ -295,6 +295,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': 'Video y códigos de inserción',
     'Video Editing & Merging': 'Edición y unión de video',
     'Video Trimming & Resizing': 'Recorte y cambio de tamaño de video',
+    'Diagrams & Design': 'Diagramas y Diseño',
   },
   fr: {
     'AI Image Generation': 'Génération d’images IA',
@@ -379,6 +380,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': 'Vidéo et intégration',
     'Video Editing & Merging': 'Montage et fusion vidéo',
     'Video Trimming & Resizing': 'Découpe et redimensionnement vidéo',
+    'Diagrams & Design': 'Diagrammes et Conception',
   },
   de: {
     'AI Image Generation': 'KI-Bildgenerierung',
@@ -463,6 +465,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': 'Video & Einbettung',
     'Video Editing & Merging': 'Videoschnitt & Zusammenführen',
     'Video Trimming & Resizing': 'Video kürzen & skalieren',
+    'Diagrams & Design': 'Diagramme & Design',
   },
   pt: {
     'AI Image Generation': 'Geração de imagens IA',
@@ -547,6 +550,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': 'Vídeo e incorporação',
     'Video Editing & Merging': 'Edição e fusão de vídeo',
     'Video Trimming & Resizing': 'Corte e redimensionamento de vídeo',
+    'Diagrams & Design': 'Diagramas e Design',
   },
   ru: {
     'AI Image Generation': 'ИИ-генерация изображений',
@@ -631,6 +635,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': 'Видео и встраивание',
     'Video Editing & Merging': 'Монтаж и объединение видео',
     'Video Trimming & Resizing': 'Обрезка и размер видео',
+    'Diagrams & Design': 'Диаграммы и дизайн',
   },
   zh: {
     'AI Image Generation': 'AI 图像生成',
@@ -715,6 +720,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': '视频与嵌入代码',
     'Video Editing & Merging': '视频剪辑与合并',
     'Video Trimming & Resizing': '视频裁剪与缩放',
+    'Diagrams & Design': '图表与设计',
   },
   ja: {
     'AI Image Generation': 'AI 画像生成',
@@ -799,6 +805,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': '動画・埋め込みコード',
     'Video Editing & Merging': '動画編集・結合',
     'Video Trimming & Resizing': '動画カット・リサイズ',
+    'Diagrams & Design': '図表・デザイン',
   },
   ko: {
     'AI Image Generation': 'AI 이미지 생성',
@@ -883,6 +890,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': '비디오 및 임베드 도구',
     'Video Editing & Merging': '비디오 편집 및 병합',
     'Video Trimming & Resizing': '비디오 자르기 및 크기 조정',
+    'Diagrams & Design': '다이어그램 및 디자인',
   },
   hi: {
     'AI Image Generation': 'AI इमेज जनरेशन',
@@ -967,6 +975,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': 'वीडियो और एम्बेड टूल',
     'Video Editing & Merging': 'वीडियो संपादन और मर्ज',
     'Video Trimming & Resizing': 'वीडियो ट्रिमिंग और रीसाइज़',
+    'Diagrams & Design': 'आरेख और डिज़ाइन',
   },
   tr: {
     'AI Image Generation': 'Yapay Zeka Görsel Üretimi',
@@ -1051,6 +1060,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': 'Video ve Gömme Araçları',
     'Video Editing & Merging': 'Video Düzenleme ve Birleştirme',
     'Video Trimming & Resizing': 'Video Kırpma ve Boyutlandırma',
+    'Diagrams & Design': 'Diyagramlar ve Tasarım',
   },
   it: {
     'AI Image Generation': 'Generazione immagini IA',
@@ -1135,6 +1145,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': 'Video e codici embed',
     'Video Editing & Merging': 'Montaggio e unione video',
     'Video Trimming & Resizing': 'Taglio e ridimensionamento video',
+    'Diagrams & Design': 'Diagrammi e Design',
   },
   bn: {
     'AI Image Generation': 'AI ছবি তৈরি',
@@ -1219,6 +1230,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': 'ভিডিও ও এম্বেড টুল',
     'Video Editing & Merging': 'ভিডিও সম্পাদনা ও মার্জ',
     'Video Trimming & Resizing': 'ভিডিও কাটিং ও রিসাইজ',
+    'Diagrams & Design': 'ডায়াগ্রাম ও ডিজাইন',
   },
   id: {
     'AI Image Generation': 'Pembuatan Gambar AI',
@@ -1303,6 +1315,7 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': 'Video & Alat Semat',
     'Video Editing & Merging': 'Edit & Penggabungan Video',
     'Video Trimming & Resizing': 'Pemotongan & Ukuran Video',
+    'Diagrams & Design': 'Diagram & Desain',
   },
   ur: {
     'AI Image Generation': 'AI تصویر سازی',
@@ -1387,5 +1400,6 @@ export const CATEGORY_TRANSLATIONS: Record<NonArEnLang, Record<string, string>> 
     'Video & Embed Tools': 'ویڈیو اور ایمبیڈ ٹولز',
     'Video Editing & Merging': 'ویڈیو تدوین اور انضمام',
     'Video Trimming & Resizing': 'ویڈیو کٹنگ اور سائز تبدیلی',
+    'Diagrams & Design': 'ڈایاگرامز اور ڈیزائن',
   },
 };

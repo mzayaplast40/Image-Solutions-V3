@@ -9,6 +9,8 @@ import { TOOL_CATALOG_RU_TR_HI } from './toolCatalogRuTrHi.ts';
 import { TOOL_CATALOG_ZH_JA_KO } from './toolCatalogZhJaKo.ts';
 import { TOOL_CATALOG_IT_BN_ID } from './toolCatalogItBnId.ts';
 import { TOOL_CATALOG_UR } from './toolCatalogUr.ts';
+import { DIAGRAM_STUDIO_SEO_BY_LANG } from './diagramStudioStrings.ts';
+import { AI_CAPTION_STUDIO_SEO } from './aiCaptionStudioStrings.ts';
 
 export { TOOL_STATUS_LABELS } from './toolCatalogCategories.ts';
 
@@ -37,6 +39,28 @@ export function getLocalizedTool(tool: ToolDefinition, lang: Language) {
     tool.engineLocation === 'server'
       ? statusLabels.serverEngine
       : statusLabels.localEngine;
+
+  if (tool.id === 'diagram-studio' && DIAGRAM_STUDIO_SEO_BY_LANG[lang]) {
+    const seoLoc = DIAGRAM_STUDIO_SEO_BY_LANG[lang];
+    return {
+      name: seoLoc.name,
+      shortDesc: seoLoc.description,
+      category: getLocalizedCategory(tool.categoryAr, tool.categoryEn, lang),
+      statusLabel: isAvailable ? statusLabels.active : statusLabels.comingSoon,
+      engineLabel,
+    };
+  }
+
+  if (tool.id === 'ai-caption-studio' && AI_CAPTION_STUDIO_SEO[lang]) {
+    const capLoc = AI_CAPTION_STUDIO_SEO[lang];
+    return {
+      name: capLoc.h1,
+      shortDesc: capLoc.shortDesc,
+      category: getLocalizedCategory(tool.categoryAr, tool.categoryEn, lang),
+      statusLabel: isAvailable ? statusLabels.active : statusLabels.comingSoon,
+      engineLabel,
+    };
+  }
 
   if (lang === 'ar') {
     return {

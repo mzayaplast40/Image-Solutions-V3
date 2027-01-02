@@ -12,6 +12,8 @@ import { isAdExcludedTool } from '../../config/adsConfig.ts';
 import { buildLocalizedToolFaqs, isRtlLanguage } from '../../i18n/languages.ts';
 import { getLocalizedTool } from '../../i18n/toolCatalogTranslations.ts';
 import { PHASE3_STRINGS } from '../../i18n/phase3ViralAndSeoStrings.ts';
+import { DIAGRAM_STUDIO_SEO_BY_LANG } from '../../i18n/diagramStudioStrings.ts';
+import { AI_CAPTION_STUDIO_SEO } from '../../i18n/aiCaptionStudioStrings.ts';
 import { TOOLS } from '../../registry/tools.ts';
 import type { Language, ToolDefinition } from '../../types/tools.ts';
 
@@ -27,12 +29,50 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const locale = lang === 'ar' ? seoConfig.ar : seoConfig.en;
-  const isRichLocale = lang === 'ar' || lang === 'en';
+  const diagramSeo = tool.id === 'diagram-studio' ? DIAGRAM_STUDIO_SEO_BY_LANG[lang] : undefined;
+  const captionSeo = tool.id === 'ai-caption-studio' ? AI_CAPTION_STUDIO_SEO[lang] : undefined;
+  const isRichLocale = lang === 'ar' || lang === 'en' || Boolean(diagramSeo) || Boolean(captionSeo);
   const locTool = getLocalizedTool(tool, lang);
-  const displayName = isRichLocale ? locale.name : locTool.name;
-  const displayH1 = isRichLocale ? locale.h1 : locTool.name;
-  const displayIntro = isRichLocale ? locale.intro : locTool.shortDesc;
-  const faqs = isRichLocale ? locale.faqs : buildLocalizedToolFaqs(tool, lang);
+  const displayName = captionSeo
+    ? captionSeo.h1
+    : diagramSeo
+      ? diagramSeo.name
+      : isRichLocale
+        ? locale.name
+        : locTool.name;
+  const displayH1 = captionSeo
+    ? captionSeo.h1
+    : diagramSeo
+      ? diagramSeo.h1
+      : isRichLocale
+        ? locale.h1
+        : locTool.name;
+  const displayIntro = captionSeo
+    ? captionSeo.shortDesc
+    : diagramSeo
+      ? diagramSeo.intro
+      : isRichLocale
+        ? locale.intro
+        : locTool.shortDesc;
+  const displayDescription = captionSeo
+    ? captionSeo.metaDescription
+    : diagramSeo
+      ? diagramSeo.description
+      : locale.description;
+  const displayKeywords = captionSeo
+    ? captionSeo.keywords
+    : diagramSeo
+      ? diagramSeo.keywords
+      : locale.keywords;
+  const faqs = captionSeo
+    ? captionSeo.faqs.map((f) => ({ question: f.q, answer: f.a }))
+    : diagramSeo
+      ? buildLocalizedToolFaqs(tool, lang).length > 0 && lang !== 'ar' && lang !== 'en'
+        ? buildLocalizedToolFaqs(tool, lang)
+        : locale.faqs
+      : lang === 'ar' || lang === 'en'
+        ? locale.faqs
+        : buildLocalizedToolFaqs(tool, lang);
   const ArrowIcon = isRtlLanguage(lang) ? ArrowLeft : ArrowRight;
 
   const buildHref = (slug: string) => (langPrefix ? `/${langPrefix}/${slug}` : `/${slug}`);
@@ -161,7 +201,11 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
     ],
   };
 
-  const displaySteps = isRichLocale ? locale.steps : localizedStepsByLang[lang];
+  const displaySteps = diagramSeo
+    ? diagramSeo.steps
+    : isRichLocale
+      ? locale.steps
+      : localizedStepsByLang[lang];
 
   return (
     <article className="mt-12 space-y-12 border-t border-[var(--border-subtle)] pt-10">
@@ -194,7 +238,7 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
 
         {isRichLocale && (
           <p className="mt-2.5 max-w-4xl text-sm leading-relaxed text-[var(--text-secondary)]">
-            {locale.description}
+            {displayDescription}
           </p>
         )}
 
@@ -205,7 +249,7 @@ export function ToolSeoSection({ seoConfig, tool, langPrefix }: ToolSeoSectionPr
               <Tag className="h-3.5 w-3.5 text-[var(--accent-text)]" />
               {ui.keywordsLabel}
             </span>
-            {locale.keywords.map((kw) => (
+            {displayKeywords.map((kw) => (
               <span
                 key={kw}
                 className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]"

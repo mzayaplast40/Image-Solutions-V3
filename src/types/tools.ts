@@ -207,7 +207,9 @@ export interface ToolDefinition {
     | 'long-screenshot-stitcher'
     | 'image-to-svg-vectorizer'
     | 'photo-3d-parallax-depth'
-    | 'pitch-deck-generator';
+    | 'pitch-deck-generator'
+    | 'diagram-studio'
+    | 'ai-caption-studio';
   stepsAr: string[];
   stepsEn: string[];
   featuresAr: string[];

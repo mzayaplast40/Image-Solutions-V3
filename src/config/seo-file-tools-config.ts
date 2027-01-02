@@ -2068,4 +2068,228 @@ export const SEO_FILE_TOOLS_CONFIG: Record<string, SeoToolConfigEntry> = {
       ],
     },
   },
+  'diagram-studio': {
+    slug: 'diagram-studio',
+    category: 'files',
+    toolId: 'diagram-studio',
+    relatedSlugs: ['pitch-deck-generator', 'pdf-editor', 'merge-pdf'],
+    ar: {
+      name: 'استوديو المخططات الانسيابية والهياكل التنظيمية',
+      title: 'صانع مخططات انسيابية وهيكل تنظيمي وخرائط ذهنية مجاني – من Mermaid بدون رفع',
+      description:
+        'أنشئ المخططات الانسيابية والهياكل التنظيمية مجاناً داخل متصفحك بخصوصية تامة ودعم RTL، من النص أو Mermaid مع تصدير SVG وPNG وPDF بدون علامة مائية أو تسجيل.',
+      keywords: [
+        'صانع مخططات انسيابية مجاني',
+        'رسم هيكل تنظيمي اونلاين',
+        'تحويل mermaid الى مخطط',
+        'خرائط ذهنية عربي RTL',
+        'استوديو المخططات والرسوم التوضيحية',
+      ],
+      h1: 'استوديو المخططات الانسيابية والهياكل التنظيمية والخرائط الذهنية',
+      intro:
+        'منصة متكاملة تعمل محلياً 100% داخل متصفحك لتحويل النصوص، أكواد Mermaid، مخططات draw.io، وجداول CSV إلى مخططات انسيابية، هياكل تنظيمية، خرائط ذهنية، وجداول Gantt مع دعم عربي وأردو RTL أصيل.',
+      steps: [
+        'اكتب أو الصق كود Mermaid أو جدول CSV أو نصاً متدرجاً، أو اختر من 32+ قالباً جاهزاً بالعربية والإنجليزية.',
+        'حرّر المخطط بالسحب والإفلات، فعّل اتجاه RTL والممرات والترتيب التلقائي، وخصّص الألوان والأشكال.',
+        'صدّر المخطط فوراً بصيغة SVG قابلة للتحرير أو PNG عالية الدقة أو PDF للطباعة أو صفحة HTML تفاعلية.',
+      ],
+      faqs: [
+        {
+          question: 'هل الأداة مجانية تماماً وتحافظ على خصوصية مخططاتي دون رفع؟',
+          answer:
+            'نعم، الاستوديو مجاني 100% ويعمل بالكامل داخل متصفحك (Client-Side) باستخدام Web Workers وIndexedDB، ولا تغادر مخططاتك أو بياناتك جهازك إطلاقاً.',
+        },
+        {
+          question: 'كيف أحوّل النص أو كود Mermaid إلى مخطط انسيابي؟',
+          answer:
+            'الصق كود Mermaid أو أي قائمة نصية متدرجة في محرر الكود على الجانب، وسيرسم المحرك المخطط فوراً مع مزامنة ثنائية الاتجاه عند السحب أو التعديل على اللوحة.',
+        },
+        {
+          question: 'هل تدعم الأداة اللغة العربية والأردو واتجاه RTL بشكل صحيح؟',
+          answer:
+            'نعم، تستخدم الأداة خطوطاً مدمجة محلياً (Cairo وIBM Plex وNoto Nastaliq Urdu) مع unicode-bidi: plaintext وتبديل كامل لاتجاه المخطط (RL) والممرات والجدول الزمني.',
+        },
+        {
+          question: 'كيف أنشئ هيكلاً تنظيمياً من جدول Excel أو ملف CSV؟',
+          answer:
+            'ألصق أو استورد ملف CSV بأعمدة (الاسم، المسمى، المدير، القسم) ليُبنى الهيكل التنظيمي تلقائياً مع حساب عدد المرؤوسين وكشف التكرار والحلقات.',
+        },
+        {
+          question: 'ما هي صيغ التصدير المتاحة؟ وهل تُضاف علامات مائية؟',
+          answer:
+            'يمكنك التصدير دون أي علامة مائية بصيغ SVG قابل لإعادة التعديل، PNG فائق الدقة، PDF جاهز للطباعة (ملاءمة أو تقسيم صفحات)، HTML5 تفاعلي، Mermaid، و.drawio.',
+        },
+        {
+          question: 'هل يمكنني استيراد ملفات draw.io والعمل بدون إنترنت؟',
+          answer:
+            'نعم، يدعم الاستوديو استيراد ملفات .drawio و.xml (بما فيها المضغوطة) ويعمل تطبيق PWA بالكامل دون اتصال بالإنترنت.',
+        },
+      ],
+    },
+    en: {
+      name: 'Flowchart, Org Chart & Mind Map Studio',
+      title: 'Free Flowchart, Org Chart & Mind Map Maker – Mermaid to Diagram, No Upload',
+      description:
+        'Create flowcharts, org charts, mind maps, swimlanes, and Gantt charts free in your browser. Mermaid or drag-and-drop, Arabic RTL support, SVG/PNG/PDF export.',
+      keywords: [
+        'free flowchart maker',
+        'mermaid to diagram',
+        'org chart from csv',
+        'arabic rtl diagram studio',
+        'offline mind map tool',
+      ],
+      h1: 'Free Flowchart, Org Chart & Mind Map Studio',
+      intro:
+        'A 100% browser-local diagramming studio converting Mermaid syntax, Markdown outlines, CSV org tables, and .drawio files into interactive flowcharts, org charts, mind maps, Gantt timelines, and ERDs with native Arabic/Urdu RTL typography and zero uploads.',
+      steps: [
+        'Write or paste Mermaid code, a CSV org sheet, or an outline—or pick from 32+ templates.',
+        'Edit visually with drag-and-drop shapes, swimlanes, smart orthogonal connectors, and RTL layout mirroring.',
+        'Export crisp native SVG, high-DPI PNG, print-ready tiled PDF, draw.io XML, or an offline interactive HTML5 viewer.',
+      ],
+      faqs: [
+        {
+          question: 'Is this diagram studio really free and private with zero uploads?',
+          answer:
+            'Yes—everything runs 100% inside your browser using local Web Workers and IndexedDB. Your diagrams, org charts, and CSV data never leave your device, with zero watermarks or sign-up.',
+        },
+        {
+          question: 'How do I turn text or Mermaid code into a flowchart?',
+          answer:
+            'Switch to Split or Code view, write or paste Mermaid syntax (flowchart, mindmap, gantt, timeline, erDiagram) or an indented Markdown outline, and both the code and visual canvas stay synchronized automatically.',
+        },
+        {
+          question: 'Does it support Arabic and right-to-left (RTL) diagrams correctly?',
+          answer:
+            'Yes. Labels use bundled Arabic and Urdu fonts with per-paragraph unicode-bidi: plaintext shaping, word-boundary wrapping, and an RTL diagram switch that mirrors flow direction, org trees, mind maps, and Gantt axes.',
+        },
+        {
+          question: 'How do I build an org chart from a spreadsheet or CSV?',
+          answer:
+            'Paste or import a CSV with name, title, manager, and optional department/photo/email columns. The studio builds a tidy hierarchical tree with headcount roll-up badges and duplicate or cycle detection.',
+        },
+        {
+          question: 'Which export formats are supported (SVG, PNG, PDF, Mermaid, HTML)?',
+          answer:
+            'You can export pure editable SVG (no foreignObject), 1x–4x high-DPI PNG, print-ready fitted or multi-page tiled PDF, Mermaid code, .drawio XML, CSV/Markdown, and an offline interactive HTML5 viewer.',
+        },
+        {
+          question: 'Can I import draw.io files and work offline?',
+          answer:
+            'Yes. Upload uncompressed or compressed .drawio / .xml files directly on the canvas, and use the studio anytime offline with automatic local IndexedDB project saving.',
+        },
+      ],
+    },
+  },
+  'ai-caption-studio': {
+    slug: 'ai-caption-studio',
+    category: 'files',
+    toolId: 'ai-caption-studio',
+    relatedSlugs: ['subtitle-srt-vtt-converter', 'video-to-audio', 'audio-visualizer-audiogram'],
+    ar: {
+      name: 'استوديو الترجمة التلقائية وتفريغ الفيديو بالذكاء الاصطناعي',
+      title: 'استوديو الترجمة التلقائية وتفريغ الفيديو بالذكاء الاصطناعي (مجاناً وبخصوصية تامة) — Functivo',
+      description:
+        'حوّل الفيديو والصوت إلى نصوص وترجمة احترافية متحركة لـ TikTok و Reels والبودكاست داخل متصفحك 100% بدون رفع الملفات لأي خادم. مجاني تماماً ويدعم العربية.',
+      keywords: [
+        'استوديو الترجمة التلقائية للفيديو',
+        'تفريغ الفيديو والصوت إلى نص مجاناً',
+        'ترجمة ريلز وتيك توك تلقائياً بالعربي',
+        'تعديل الفيديو عبر تعديل النص',
+        'تحويل الصوت لنص بدون نت',
+      ],
+      h1: 'استوديو الترجمة التلقائية وتفريغ الفيديو بالذكاء الاصطناعي',
+      intro:
+        'منصة ذكية تعمل 100% محلياً داخل متصفحك لتفريغ الصوت والفيديو بـ 99+ لغة، وقص الفيديو مباشرة عبر تحرير النص، وتصميم ترجمة متحركة بـ 36 قالباً والخطوط العربية والأردية، وتصدير MP4 وWebM وSRT وASS وDOCX بدون رفع أي ملفات.',
+      steps: [
+        'اسحب ملف الفيديو أو الصوت، سجّل بالميكروفون، أو جرّب المقطع التجريبي الفوري ثم شغّل نموذج Whisper محلياً.',
+        'عدّل النص أو احذف كلمات التردد والصمت ليُقص الفيديو تلقائياً، واختر من 36 نمط ترجمة متحركة.',
+        'صدّر فيديو MP4/WebM بالترجمة المدمجة أو ملفات SRT وVTT وASS وDOCX وEDL مباشرة من جهازك.',
+      ],
+      faqs: [
+        {
+          question: 'هل يتم رفع ملفات الفيديو أو الصوت إلى أي خادم؟',
+          answer:
+            'إطلاقاً. جميع عمليات فصل الصوت، كشف الكلام، تشغيل نموذج Whisper AI، تحرير النص، وتصدير الفيديو عبر WebCodecs تتم 100% محلياً داخل متصفحك دون مغادرة ملفاتك لجهازك.',
+        },
+        {
+          question: 'لماذا يقوم التشغيل الأول بتنزيل نموذج الذكاء الاصطناعي (~75 إلى 480 ميجابايت)؟',
+          answer:
+            'لأن التفريغ يعمل مباشرة على جهازك بدون خوادم سحابية، يتم حفظ ملفات النموذج المضغوطة داخل ذاكرة المتصفح مرة واحدة فقط بعد موافقتك، وبعدها يعمل الاستوديو فوراً وحتى بدون إنترنت.',
+        },
+        {
+          question: 'هل يدعم العربية (الفصحى واللهجات) والكلام المختلط عربي وإنجليزي؟',
+          answer:
+            'نعم. يوفّر نموذجا Small و Medium دقة عالية للفصحى واللهجات العربية والمحتوى المختلط مع الإنجليزية، مع معجم مصطلحات مخصص وخطوط عربية أصلية (Cairo و Tajawal و Noto Naskh و Noto Nastaliq Urdu) دون تقطع الحروف.',
+        },
+        {
+          question: 'ما هي صيغ الفيديو والصوت والترجمة المدعومة؟',
+          answer:
+            'يدعم استيراد MP4 و WebM و MOV و MP3 و WAV و M4A و OGG وتسجيل الميكروفون، وتصدير فيديو MP4 و WebM بترجمة مدمجة إضافةً إلى ملفات SRT و VTT و ASS كاريوكي و LRC و TXT و Markdown و DOCX و CSV و JSON و EDL.',
+        },
+        {
+          question: 'هل يمكنني تعديل النص لقص أجزاء من الفيديو مباشرة؟',
+          answer:
+            'نعم. عند حذف أي كلمة أو إزالة كلمات التردد أو حذف الصمت تلقائياً، ينشئ الاستوديو قائمة قص غير تدميرية تطبق تلقائياً على المعاينة وتصدير الفيديو النهائي مع تلاشي صوتي ناعم.',
+        },
+        {
+          question: 'ما سرعة المعالجة؟',
+          answer:
+            'عند توفر WebGPU في المتصفح تصل السرعة إلى 4×–12× أسرع من الزمن الحقيقي، وفي وضع المعالج WASM يعمل نموذجا Tiny و Base بسرعة كبيرة بينما يمنحك Small و Medium أقصى دقة.',
+        },
+      ],
+    },
+    en: {
+      name: 'AI Video Captions & Transcription Studio',
+      title: 'Free AI Video Captions & Audio Transcription Studio (Private, In-Browser) — Functivo',
+      description:
+        'Auto-transcribe video and audio in 99+ languages and add animated TikTok, Reels & Shorts captions 100% locally in your browser. Zero upload, private.',
+      keywords: [
+        'ai video captions generator',
+        'offline whisper transcription browser',
+        'arabic video subtitles generator',
+        'tiktok reels animated captions free',
+        'edit video by editing text free',
+      ],
+      h1: 'AI Video Captions & Transcription Studio',
+      intro:
+        'A 100% browser-local AI transcription and animated captions studio with zero uploads: run Whisper ONNX via WebGPU/WASM, cut video by deleting transcript words and pauses, style 36 kinetic presets with RTL fonts, and export MP4, WebM, SRT, VTT, ASS, DOCX, and EDL.',
+      steps: [
+        'Drop a video/audio file, record via microphone, or load the 1-click sample clip and run local Whisper transcription.',
+        'Edit words, remove fillers/silences to cut video non-destructively, and customize 36 animated caption presets.',
+        'Export hardware-accelerated MP4/WebM burned-in video, viral clip cuts, or SRT/VTT/ASS/DOCX/EDL files 100% locally.',
+      ],
+      faqs: [
+        {
+          question: 'Are my videos and audio uploaded to a server?',
+          answer:
+            'Never. Audio extraction, voice activity detection, Whisper AI speech recognition, transcript editing, and WebCodecs MP4/WebM rendering all run 100% locally inside your browser. Your media never leaves your device.',
+        },
+        {
+          question: 'Why does the first transcription download a Whisper AI model (~75–480 MB)?',
+          answer:
+            'Because transcription executes locally on your CPU or GPU without cloud APIs, the quantized ONNX Whisper weights must be cached in your browser once. Subsequent sessions load instantly from the local Cache API, even offline.',
+        },
+        {
+          question: 'Does it support Arabic (MSA and dialects) and mixed Arabic+English speech?',
+          answer:
+            'Yes. Selecting Small or Medium with Arabic (or Auto-Detect) handles Modern Standard Arabic, regional dialects, and mixed Arabic+English code-switching. Custom glossary terms and RTL caption fonts (Cairo, Tajawal, Noto Naskh, Noto Nastaliq Urdu) ensure clean connected rendering.',
+        },
+        {
+          question: 'Which video, audio, and subtitle formats are supported?',
+          answer:
+            'Inputs include MP4, WebM, MOV, MP3, WAV, M4A, OGG, and direct microphone recording. Exports cover MP4 (H.264+AAC), WebM (VP9+Opus), SRT, VTT, ASS (Karaoke), LRC, TXT, Markdown, DOCX, CSV, JSON, and CMX 3600 EDL cut lists.',
+        },
+        {
+          question: 'Can I edit the transcript to cut parts of the video?',
+          answer:
+            'Yes. Deleting words, removing filler words, or auto-trimming silent pauses updates a non-destructive cut list. Both the timeline playback and final MP4/WebM video export automatically splice out deleted sections with smooth audio crossfades.',
+        },
+        {
+          question: 'How fast does it run?',
+          answer:
+            'On devices with WebGPU enabled, Whisper typically runs at 4x–12x faster than real time. On WebAssembly CPU fallback, Tiny and Base models transcribe quickly while Small and Medium trade extra time for higher multilingual accuracy.',
+        },
+      ],
+    },
+  },
 };
